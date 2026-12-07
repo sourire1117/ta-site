@@ -1,0 +1,44 @@
+-- TA 交易助教：資料庫結構
+-- 在 Supabase → SQL Editor 貼上整段，按 Run。可以重複執行。
+
+-- ① 資金紀錄：每一筆考試費、出金、入金、餘額
+create table if not exists public.records (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  date date not null,
+  company text not null,
+  category text not null check (category in ('CFD考試', '期貨考試', '券商Live', '交易輔助程式')),
+  type text not null check (type in ('考試費', '重置費', '訂閱費', '其他費用', 'Propfirm出金', '券商入金', '券商出金', '券商餘額')),
+  usd numeric(14, 2) not null,
+  account_size text,
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists records_user_date on public.records (user_id, date);
+
+-- ② AI 使用紀錄：用來限制每人每天的次數
+create table if not exists public.ai_usage (
+  id bigserial primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  files int not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists ai_usage_user_time on public.ai_usage (user_id, created_at);
+
+-- ③ 權限：每個人只能讀寫自己的資料（Row Level Security）
+alter table public.records enable row level security;
+alter table public.ai_usage enable row level security;
+
+drop policy if exists "own records select" on public.records;
+drop policy if exists "own records insert" on public.records;
+drop policy if exists "own records update" on public.records;
+drop policy if exists "own records delete" on public.records;
+create policy "own records select" on public.records for select to authenticated using (user_id = auth.uid());
+create policy "own records insert" on public.records for insert to authenticated with check (user_id = auth.uid());
+create policy "own records update" on public.records for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own records delete" on public.records for delete to authenticated using (user_id = auth.uid());
+
+drop policy if exists "own usage select" on public.ai_usage;
+drop policy if exists "own usage insert" on public.ai_usage;
+create policy "own usage select" on public.ai_usage for select to authenticated using (user_id = auth.uid());
+create policy "own usage insert" on public.ai_usage for insert to authenticated with check (user_id = auth.uid());

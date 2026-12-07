@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { supabaseServer } from "@/lib/supabase/server";
+import NavTabs from "./NavTabs";
+import SignOut from "./SignOut";
+
+export default async function Header() {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  const name = (user?.user_metadata?.full_name as string) || user?.email || "";
+  const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  return (
+    <header className="top">
+      <div className="wrap">
+        <Link href="/" className="logo"><b>TA</b><span>TA<small> · 交易助教</small></span></Link>
+        <NavTabs />
+        {user ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
+            {avatar ? <img src={avatar} alt="" width={32} height={32} style={{ borderRadius: "50%" }} referrerPolicy="no-referrer" /> : null}
+            <span>{name}</span>
+            <SignOut />
+          </div>
+        ) : (
+          <Link href="/login" className="btn light sm">用 Google 登入</Link>
+        )}
+      </div>
+    </header>
+  );
+}

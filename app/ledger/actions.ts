@@ -1,0 +1,47 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { supabaseServer } from "@/lib/supabase/server";
+import { CATEGORIES, TYPES, signed, type Category, type RecType } from "@/lib/constants";
+
+export type NewRec = { date: string; company: string; category: Category; type: RecType; amount: number; account_size?: string; note?: string };
+
+function clean(r: NewRec) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error("日期格式錯誤");
+  if (!CATEGORIES.includes(r.category)) throw new Error("總分類錯誤");
+  if (!TYPES.includes(r.type)) throw new Error("類型錯誤");
+  const company = String(r.company || "").trim().slice(0, 80);
+  if (!company) throw new Error("請填公司");
+  const n = Number(r.amount);
+  if (!Number.isFinite(n) || Math.abs(n) > 10_000_000) throw new Error("金額錯誤");
+  return {
+    date: r.date,
+    company,
+    category: r.category,
+    type: r.type,
+    usd: signed(r.type, n),
+    account_size: r.account_size?.slice(0, 40) || null,
+    note: r.note?.slice(0, 200) || null,
+  };
+}
+
+export async function addRecords(rows: NewRec[]) {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "請先登入" };
+  try {
+    const clean_rows = rows.slice(0, 200).map(clean);
+    const { error } = await supabase.from("records").insert(clean_rows);
+    if (error) return { error: error.message };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  revalidatePath("/ledger");
+  return { ok: true };
+}
+
+export async function deleteRecord(id: string) {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from("records").delete().eq("id", id);
+  revalidatePath("/ledger");
+  return error ? { error: error.message } : { ok: true };
+}
