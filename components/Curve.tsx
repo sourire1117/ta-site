@@ -42,7 +42,7 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
             <text x={x(d) + 4} y={H - 8} fill="#8a97a6" fontSize="12">{d.slice(0, 4)}</text>
           </g>
         ))}
-        <text x={L} y={H - 8} fill="#8a97a6" fontSize="12">{new Date(t0).toISOString().slice(0, 7)}</text>
+        {years.length && x(years[0]) - L < 70 ? null : <text x={L} y={H - 8} fill="#8a97a6" fontSize="12">{new Date(t0).toISOString().slice(0, 7)}</text>}
         {series.map((s) => (
           <path key={s.name} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={s.bold ? 3 : 1.8} strokeLinejoin="round" opacity={s.bold ? 1 : 0.9} />
         ))}
