@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { fmtTWD, fmtUSD, INCOME, type Rec } from "@/lib/constants";
-import Curve, { PALETTE, type Series } from "@/components/Curve";
+import Curve, { type Series } from "@/components/Curve";
 import AIUpload from "./AIUpload";
 import AddForm from "./AddForm";
 import RecordTable from "./RecordTable";
@@ -24,16 +24,11 @@ export default async function Ledger() {
   const cum = (rows: Rec[]) => { let a = 0; return rows.map((r) => ({ d: r.date, v: (a += r.usd) })); };
   const isExam = (r: Rec) => r.category === "CFD考試" || r.category === "期貨考試";
   const totalSeries: Series[] = [{ name: "整體總盈虧", color: all < 0 ? "#d58a92" : "#6fb3a1", points: cum(R), bold: true }];
-  const examCos = [...new Set(R.filter(isExam).map((r) => r.company))];
-  const examSeries: Series[] = [
-    { name: "考試總和", color: "#e2e8ef", points: cum(R.filter(isExam)), bold: true },
-    ...examCos.map((c, i) => ({ name: c, color: PALETTE[i % PALETTE.length], points: cum(R.filter((r) => isExam(r) && r.company === c)) })),
-  ];
-  const brokers = [...new Set(R.filter((r) => r.category === "券商Live").map((r) => r.company))];
-  const brokerSeries: Series[] = [
-    { name: "券商總和", color: "#e2e8ef", points: cum(R.filter((r) => r.category === "券商Live")), bold: true },
-    ...(brokers.length > 1 ? brokers.map((c, i) => ({ name: c, color: PALETTE[i % PALETTE.length], points: cum(R.filter((r) => r.category === "券商Live" && r.company === c)) })) : []),
-  ];
+  // 考試 vs 券商：各一條線
+  const splitSeries: Series[] = [
+    { name: "考試", color: "#8fb0d4", points: cum(R.filter(isExam)), bold: true },
+    { name: "券商", color: "#cbb07a", points: cum(R.filter((r) => r.category === "券商Live")), bold: true },
+  ].filter((s) => s.points.length);
 
   return (
     <main>
@@ -53,8 +48,7 @@ export default async function Ledger() {
         {R.length > 1 ? (
           <>
             <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總；零線以下就是還沒回水"><Curve series={totalSeries} /></ChartCard>
-            <ChartCard title="考試曲線" sub="白色粗線是考試總和，其他每條線是一家考試公司"><Curve series={examSeries} height={320} /></ChartCard>
-            {brokerSeries[0].points.length ? <ChartCard title="券商曲線" sub="入金是負、出金和目前餘額是正">{<Curve series={brokerSeries} />}</ChartCard> : null}
+            <ChartCard title="考試與券商曲線" sub="藍線是考試（考試費、重置費、Propfirm 出金），金線是券商（入金、出金、目前餘額）"><Curve series={splitSeries} height={300} /></ChartCard>
           </>
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
