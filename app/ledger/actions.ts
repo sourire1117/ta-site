@@ -18,7 +18,8 @@ function clean(r: NewRec) {
     company,
     category: r.category,
     type: r.type,
-    usd: signed(r.type, n),
+    // 負數代表反方向（例如訂閱費退款），其餘照類型決定正負
+    usd: signed(r.type, Math.abs(n)) * (n < 0 ? -1 : 1),
     account_size: r.account_size?.slice(0, 40) || null,
     note: r.note?.slice(0, 200) || null,
   };

@@ -23,7 +23,7 @@ export default function CsvImport() {
   return (
     <details className="card" style={{ marginTop: 18 }}>
       <summary style={{ cursor: "pointer", fontWeight: 600 }}>匯入 CSV（從 Notion 或舊網站搬資料）</summary>
-      <p className="mut" style={{ fontSize: 14 }}>欄位順序：日期, 公司, 總分類, 類型, 金額USD, 帳戶規模, 備註。第一列是標題。</p>
+      <p className="mut" style={{ fontSize: 14 }}>欄位順序：日期, 公司, 總分類, 類型, 金額USD, 帳戶規模, 備註。第一列是標題。金額填正數；退款填負數。</p>
       <input type="file" accept=".csv,text/csv" onChange={async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
         const rows = parse((await f.text()).replace(/^﻿/, "")).slice(1);
@@ -31,7 +31,7 @@ export default function CsvImport() {
         for (const [date, company, category, type, usd, size, note] of rows) {
           const d = (date || "").trim().replace(/\//g, "-");
           if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !CATEGORIES.includes(category as Category) || !TYPES.includes(type as RecType) || !Number.isFinite(Number(usd))) { bad++; continue; }
-          recs.push({ date: d, company, category: category as Category, type: type as RecType, amount: Math.abs(Number(usd)), account_size: size, note });
+          recs.push({ date: d, company, category: category as Category, type: type as RecType, amount: Number(usd), account_size: size, note });
         }
         let done = 0;
         for (let i = 0; i < recs.length; i += 200) {
