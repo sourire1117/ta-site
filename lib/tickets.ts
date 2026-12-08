@@ -1,0 +1,47 @@
+import "server-only";
+import { headers } from "next/headers";
+import { supabaseServer } from "@/lib/supabase/server";
+
+// 客服信：存進 contact_messages，並用 Resend 寄到站長 Gmail（Reply-To 設成會員的 Email，直接在 Gmail 按回覆就好）
+// 規則：同一個 Email（或同一個登入帳號）同時只能有一封「處理中」的信；站長在信裡按「標記已解決」後才能再寄。
+export const SUPPORT_EMAIL = "taansupport@gmail.com";
+const KIND_LABEL: Record<string, string> = { member: "一般會員", kol: "KOL 合作", trader: "交易員上架", firm: "PropFirm 合作" };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export async function createTicket(t: { kind: string; email: string; body: string }) {
+  const supabase = await supabaseServer();
+  const token = crypto.randomUUID();
+  const { error } = await supabase.from("contact_messages").insert({ kind: t.kind, email: t.email, body: t.body, resolve_token: token });
+  if (error) {
+    if (error.code === "23505") return { error: "你已經有一封問題正在處理中，我們回覆並結案後才能再寄下一封，請耐心等候 🙏" };
+    return { error: "送出失敗，請稍後再試" };
+  }
+  await mailOwner(t, token).catch(() => {}); // 寄信失敗也不影響（信件仍存在資料庫）
+  return { ok: true };
+}
+
+async function mailOwner(t: { kind: string; email: string; body: string }, token: string) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const link = `${origin}/support/resolve?t=${token}`;
+  const kind = KIND_LABEL[t.kind] ?? t.kind;
+  const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2733">
+<p><b>類型：</b>${esc(kind)}<br><b>會員 Email：</b>${esc(t.email)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
+<div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>
+<p style="margin-top:18px">直接按「回覆」就會寄給這位會員。處理完後請按下面按鈕結案，對方才能再寄下一封：</p>
+<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">✅ 標記為已解決</a></p></div>`;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM ?? "TA Support <onboarding@resend.dev>",
+      to: [SUPPORT_EMAIL],
+      reply_to: t.email,
+      subject: `【TA 客服】${kind}｜${t.email}`,
+      html,
+    }),
+  });
+}

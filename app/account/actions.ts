@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
+import { createTicket } from "@/lib/tickets";
 
 // 刪除自己全部的帳本紀錄（RLS 保證只刪得到自己的）
 export async function deleteAllRecords(confirmText: string) {
@@ -19,8 +20,5 @@ export async function requestAccountDeletion() {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
   if (!data.user?.email) return { error: "請先登入" };
-  const { error } = await supabase.from("contact_messages").insert({
-    kind: "member", email: data.user.email, body: `【申請刪除帳戶】使用者 ${data.user.id} 申請刪除帳戶與全部資料。`,
-  });
-  return error ? { error: "送出失敗，請稍後再試" } : { ok: true };
+  return createTicket({ kind: "member", email: data.user.email.toLowerCase(), body: `【申請刪除帳戶】使用者 ${data.user.id} 申請刪除帳戶與全部資料。` });
 }

@@ -62,3 +62,23 @@ drop policy if exists "anyone can send" on public.contact_messages;
 create policy "anyone can send" on public.contact_messages for insert to anon, authenticated with check (true);
 grant insert on public.contact_messages to anon, authenticated;
 grant usage on sequence public.contact_messages_id_seq to anon, authenticated;
+
+-- ⑥ 客服信：每個 Email／帳號同時只能有一封處理中，站長按信裡的連結結案
+alter table public.contact_messages add column if not exists status text not null default 'open';
+alter table public.contact_messages add column if not exists resolve_token uuid;
+alter table public.contact_messages add column if not exists resolved_at timestamptz;
+update public.contact_messages set status = 'resolved', resolved_at = now() where resolve_token is null and status = 'open';
+alter table public.contact_messages drop constraint if exists contact_status_check;
+alter table public.contact_messages add constraint contact_status_check check (status in ('open', 'resolved'));
+create unique index if not exists one_open_ticket_per_email on public.contact_messages (lower(email)) where status = 'open';
+create unique index if not exists one_open_ticket_per_user on public.contact_messages (user_id) where status = 'open' and user_id is not null;
+create or replace function public.resolve_ticket(p_token uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update public.contact_messages set status = 'resolved', resolved_at = now() where resolve_token = p_token and status = 'open';
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+revoke all on function public.resolve_ticket(uuid) from public;
+grant execute on function public.resolve_ticket(uuid) to anon, authenticated;
