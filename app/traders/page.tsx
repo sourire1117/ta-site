@@ -1,9 +1,17 @@
-export const metadata = { title: "交易員 · TA 交易助教" };
+export const metadata = { title: "交易員社群 · TA 交易助教" };
 
 const STEPS = [
   ["上傳證明", "Prop 考試證書，或 Propfirm／券商的出金證明（截圖或 PDF）。"],
   ["TA 人工審核", "比對公司、金額、日期與帳戶名稱，確認是本人且真實。"],
-  ["上架", "通過後出現在交易員區，附上你的 Instagram 或其他聯絡方式。"],
+  ["拿到驗證徽章", "貼文和個人頁會顯示「已驗證」，附上你的 Instagram 或其他聯絡方式。"],
+];
+
+const BOARDS = [
+  ["🏅", "交易員公告", "驗證交易員發布績效、出金紀錄與聯絡方式。只有通過驗證的人能在這裡發文。"],
+  ["📝", "考試心得", "過關、爆倉、一致性怎麼處理，分享你的經驗。"],
+  ["❓", "規則問答", "看不懂的回撤算法、新聞規則、出金條件，一起討論。"],
+  ["💸", "出金分享", "出金多久到帳、用什麼方式，給後面的人參考。"],
+  ["🛠", "工具與資源", "交易日誌、跟單軟體、指標，好用的都可以推。"],
 ];
 
 export default function Traders() {
@@ -11,19 +19,32 @@ export default function Traders() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>通過驗證的交易員</h1>
-          <p>每位交易員都上傳了 Prop 考試證書或出金證明，由 TA 人工審核。TA 只驗證考試和出金紀錄，不經手任何課程或付款。</p>
+          <h1>交易員社群</h1>
+          <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
         </div>
       </div>
       <div className="wrap band">
-        <div className="card" style={{ textAlign: "center", padding: "40px 20px" }}>
-          <div style={{ fontSize: 40 }}>🏅</div>
-          <h2 style={{ fontSize: 24, margin: "8px 0" }}>第一批驗證交易員即將上架</h2>
-          <p className="mut" style={{ maxWidth: "34em", margin: "0 auto 18px" }}>如果你有 Prop 考試證書或出金紀錄，想讓更多人找到你，現在就可以申請。</p>
-          <a className="btn pri" href="/help?type=trader">申請成為驗證交易員</a>
+        <h2 id="boards" style={{ fontSize: 22, marginBottom: 12 }}>討論版</h2>
+        <div className="grid2">
+          {BOARDS.map(([i, t, d], n) => (
+            <div className="card" key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start", ...(n === 0 ? { borderColor: "#5f82aa" } : {}) }}>
+              <div style={{ fontSize: 30 }}>{i}</div>
+              <div>
+                <h3 style={{ fontSize: 18 }}>{t} <span className="pill" style={{ marginLeft: 6 }}>即將開放</span></h3>
+                <p className="mut" style={{ margin: "6px 0 0", fontSize: 15 }}>{d}</p>
+              </div>
+            </div>
+          ))}
         </div>
-        <h2 style={{ fontSize: 22, margin: "34px 0 12px" }}>驗證流程</h2>
-        <div className="grid3">
+
+        <div className="card" style={{ marginTop: 28, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 16, alignItems: "center" }}>
+          <div>
+            <h2 style={{ fontSize: 22 }}>成為驗證交易員</h2>
+            <p className="mut" style={{ margin: "6px 0 0" }}>有 Prop 考試證書或出金紀錄，想讓更多人找到你？申請驗證後就能在「交易員公告」發文。</p>
+          </div>
+          <a className="btn pri" href="/help?type=trader">申請驗證</a>
+        </div>
+        <div className="grid3" style={{ marginTop: 14 }}>
           {STEPS.map(([t, d], i) => (
             <div className="card" key={t}>
               <div className="num" style={{ fontSize: 28, fontWeight: 600, color: "var(--blu)" }}>{i + 1}</div>
@@ -32,7 +53,7 @@ export default function Traders() {
             </div>
           ))}
         </div>
-        <div className="note">交易員的聯絡方式由本人提供。課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利。過去績效不代表未來。發現造假會立即下架。</div>
+        <div className="note">社群由會員自行討論，每篇貼文都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
       </div>
     </main>
   );
