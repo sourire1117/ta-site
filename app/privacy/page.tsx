@@ -42,7 +42,7 @@ export default function Privacy() {
       <p>本站只使用維持登入狀態必要的 Cookie，不使用廣告追蹤 Cookie。</p>
       <h2>八、政策修改</h2>
       <p>本政策若有修改，會在此頁更新日期；重大修改會在網站上公告。</p>
-      <h2>九、Support & FAQ</h2>
+      <h2>九、聯絡方式</h2>
       <p>對隱私有任何疑問，請到 <Link href="/help">Support & FAQ</Link> 留言。</p>
     </LegalPage>
   );
