@@ -6,7 +6,7 @@ const TABS = [
   ["/ledger", "我的帳本"],
   ["/firms", "Propfirm 考試排行"],
   ["/traders", "交易員社群"],
-  ["/help", "客服／合作"],
+  ["/help", "聯絡我們"],
 ];
 
 export default function NavTabs() {
