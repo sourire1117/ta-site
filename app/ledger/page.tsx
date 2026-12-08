@@ -50,7 +50,6 @@ export default async function Ledger() {
     { name: "考試", color: BLUE, values: monthly(isExam) },
     { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live") },
   ].filter((s) => s.values.some((v) => v != null));
-  const brokerLine: MSeries[] = [{ name: "券商總盈虧", color: SLATE, values: monthly((r) => r.category === "券商Live") }];
 
   // 每月：考試花費 vs Propfirm 出金（中間沒資料的月份補 0）
   const examRows = R.filter(isExam);
@@ -94,7 +93,6 @@ export default async function Ledger() {
               <ChartCard title="① 考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="② CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
             <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，綠色是當月 Propfirm 出金；可以選年份或區間，也可以左右滑動"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
-            <ChartCard title="🏦 券商曲線" sub="入金、出金、目前餘額，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={brokerLine} /></ChartCard>
           </>
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
