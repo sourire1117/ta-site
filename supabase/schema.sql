@@ -42,3 +42,8 @@ drop policy if exists "own usage select" on public.ai_usage;
 drop policy if exists "own usage insert" on public.ai_usage;
 create policy "own usage select" on public.ai_usage for select to authenticated using (user_id = auth.uid());
 create policy "own usage insert" on public.ai_usage for insert to authenticated with check (user_id = auth.uid());
+
+-- ④ 讓登入的使用者可以透過 API 存取這兩張表（RLS 仍然限制只能碰自己的資料）
+grant select, insert, update, delete on public.records to authenticated;
+grant select, insert on public.ai_usage to authenticated;
+grant usage, select on sequence public.ai_usage_id_seq to authenticated;
