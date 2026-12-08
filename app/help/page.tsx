@@ -1,0 +1,42 @@
+import ContactForm from "./ContactForm";
+
+export const metadata = { title: "客服／合作 · TA 交易助教" };
+
+const FAQ: [string, string][] = [
+  ["我的資料別人看得到嗎？", "看不到。你的帳本只有你自己看得到，連其他會員和站長都讀不到。上傳的發票只拿來辨識，不會存在網站上，也不會記錄姓名、地址或卡號。"],
+  ["為什麼只能用 Google 登入？", "網站不存任何密碼，登入安全交給 Google（包含兩步驟驗證）。換手機、換電腦，用同一個 Gmail 登入資料都在。"],
+  ["排名是怎麼排的？", "依 TA 折扣碼在台港澳華語區每月的使用次數排名，每月更新。規則整理自各家官網公開資訊，以官網最新版本為準。"],
+  ["用 TA 的折扣碼會比較貴嗎？", "不會。折扣碼是和合作夥伴一起談的，通常比官網公開折扣更低；你購買時 TA 會收到一部分分潤，用來維持網站。"],
+  ["AI 辨識發票有次數限制嗎？", "每人每天 30 次。辨識完會先給你確認，確認了才存檔。"],
+  ["交易員怎麼通過驗證？", "在下方表單選「交易員，想申請上架」，TA 會跟你聯絡收證書或出金證明，人工比對後才會上架。之後若發現造假會立即下架。"],
+];
+
+export default async function Help({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const { type } = await searchParams;
+  return (
+    <main>
+      <div className="hero">
+        <div className="wrap">
+          <h1>客服、合作、常見問題</h1>
+        </div>
+      </div>
+      <div className="wrap band">
+        <div className="grid2">
+          <div>
+            <h2 style={{ fontSize: 22, marginBottom: 12 }}>常見問題</h2>
+            {FAQ.map(([q, a]) => (
+              <details className="card" key={q} style={{ padding: "4px 18px", marginBottom: 10 }}>
+                <summary style={{ cursor: "pointer", minHeight: 48, display: "flex", alignItems: "center", fontWeight: 600 }}>{q}</summary>
+                <p style={{ margin: "0 0 14px", color: "#c4cfda" }}>{a}</p>
+              </details>
+            ))}
+          </div>
+          <div>
+            <h2 style={{ fontSize: 22, marginBottom: 12 }}>合作與聯絡</h2>
+            <ContactForm initialType={type === "trader" ? "trader" : "member"} />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

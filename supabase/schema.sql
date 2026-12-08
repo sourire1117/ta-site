@@ -47,3 +47,18 @@ create policy "own usage insert" on public.ai_usage for insert to authenticated 
 grant select, insert, update, delete on public.records to authenticated;
 grant select, insert on public.ai_usage to authenticated;
 grant usage, select on sequence public.ai_usage_id_seq to authenticated;
+
+-- ⑤ 客服／合作表單：任何人都能送出，只有站長能在 Supabase 後台看
+create table if not exists public.contact_messages (
+  id bigserial primary key,
+  kind text not null check (kind in ('member', 'kol', 'trader', 'firm')),
+  email text not null check (char_length(email) <= 200),
+  body text not null check (char_length(body) <= 2000),
+  user_id uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+alter table public.contact_messages enable row level security;
+drop policy if exists "anyone can send" on public.contact_messages;
+create policy "anyone can send" on public.contact_messages for insert to anon, authenticated with check (true);
+grant insert on public.contact_messages to anon, authenticated;
+grant usage on sequence public.contact_messages_id_seq to anon, authenticated;

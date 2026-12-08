@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 const TABS = [
   ["/ledger", "我的帳本"],
   ["/firms", "Propfirm 考試排行"],
+  ["/traders", "交易員"],
+  ["/forum", "論壇"],
+  ["/help", "客服／合作"],
 ];
 
 export default function NavTabs() {
