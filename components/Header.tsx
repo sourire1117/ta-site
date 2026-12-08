@@ -17,7 +17,7 @@ export default async function Header() {
         {user ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
             {avatar ? <img src={avatar} alt="" width={32} height={32} style={{ borderRadius: "50%" }} referrerPolicy="no-referrer" /> : null}
-            <span>{name}</span>
+            <Link href="/account" style={{ color: "var(--ink)", textDecoration: "none" }} title="帳戶與資料">{name}</Link>
             <SignOut />
           </div>
         ) : (

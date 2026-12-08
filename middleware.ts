@@ -19,7 +19,7 @@ export async function middleware(req: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getUser();
-  if (!data.user && req.nextUrl.pathname.startsWith("/ledger")) {
+  if (!data.user && (req.nextUrl.pathname.startsWith("/ledger") || req.nextUrl.pathname.startsWith("/account"))) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
