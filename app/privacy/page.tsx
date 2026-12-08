@@ -39,11 +39,11 @@ export default function Privacy() {
       <h2>六、你的權利</h2>
       <p>你可以隨時查看、修改、刪除自己的紀錄；也可以到 <Link href="/account">帳戶與資料</Link> 一鍵刪除全部帳本資料，或申請刪除整個帳戶。刪除帳戶的申請會在 30 天內完成，完成後無法復原。</p>
       <h2>七、Cookie</h2>
-      <p>本站只使用維持登入狀態必要的 Cookie，不使用廣告追蹤 Cookie。</p>
+      <p>本站只使用維持登入狀態必要的 Cookie，不使用廣告追蹤 Cookie，詳見 <Link href="/cookies">Cookie 政策</Link>。</p>
       <h2>八、政策修改</h2>
       <p>本政策若有修改，會在此頁更新日期；重大修改會在網站上公告。</p>
       <h2>九、聯絡方式</h2>
-      <p>對隱私有任何疑問，請到 <Link href="/help">Support & FAQ</Link> 留言。</p>
+      <p>對隱私有任何疑問，請到 <Link href="/help">Support & FAQ</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
     </LegalPage>
   );
 }

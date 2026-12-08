@@ -1,10 +1,10 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "使用者條款 · TA 交易助教" };
+export const metadata = { title: "服務條款 · TA 交易助教" };
 
 export default function Terms() {
   return (
-    <LegalPage title="使用者條款" updated="2026-12-08">
+    <LegalPage title="服務條款" updated="2026-12-08">
       <h2>一、服務內容</h2>
       <p>TA 交易助教（以下稱「本站」）提供 Prop 公司考試、券商與交易輔助軟體的<b>資金紀錄工具</b>、PropFirm 資訊整理、交易員社群與折扣碼資訊。使用本站即表示你同意本條款與 <Link href="/privacy">隱私權政策</Link>。</p>
       <h2>二、交易免責聲明</h2>
@@ -15,6 +15,7 @@ export default function Terms() {
         <li>帳本的盈虧、匯率換算（固定 1 USD = 32 TWD）與 AI 讀出的金額僅供參考，請自行核對。</li>
       </ul>
       <h2>三、推廣分潤揭露</h2>
+      <p>完整說明請見 <Link href="/affiliate">Affiliate Disclosure</Link>。</p>
       <p>本站部分 Prop 公司連結與折扣碼是推廣連結。你透過這些連結或折扣碼購買時，本站或合作的 KOL 可能獲得佣金，<b>不會讓你多付錢</b>。排行依折扣碼使用量排序，並不代表本站推薦或保證該公司。</p>
       <h2>四、帳號與使用規範</h2>
       <ul>
@@ -32,7 +33,7 @@ export default function Terms() {
       <h2>八、條款修改與準據法</h2>
       <p>本條款若有修改會在此頁更新日期。本條款以中華民國法律為準據法。</p>
       <h2>九、聯絡方式</h2>
-      <p>有任何問題，請到 <Link href="/help">Support & FAQ</Link> 留言。</p>
+      <p>有任何問題，請到 <Link href="/help">Support & FAQ</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
     </LegalPage>
   );
 }

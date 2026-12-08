@@ -9,7 +9,7 @@ export default function Firms() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <img className="hero-logo" src="/brand/ta-mark.webp" alt="TA" width={270} height={120} style={{ width: "min(180px,45vw)" }} />
+          <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 交易大整理</h1>
           <p>台港澳華語交易員最常用的考試公司，依 TA 折扣碼每月使用量排名。每家規則用 ✔️ ❌ 一眼看懂。</p>
         </div>

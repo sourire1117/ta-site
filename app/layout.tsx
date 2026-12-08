@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "TA 交易助教",
@@ -18,13 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Header />
         {children}
-        <footer>
-          <div className="wrap">
-            <p style={{ margin: "0 0 6px" }}><b style={{ color: "var(--ink)" }}>TA 交易助教</b> · Trading Assistant</p>
-            <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。Prop 公司規則以各官網最新版本為準。部分連結與折扣碼含推廣分潤。</p>
-            <p style={{ margin: "8px 0 0", display: "flex", gap: 16, flexWrap: "wrap" }}><a href="/terms">使用者條款</a><a href="/privacy">隱私權政策</a><a href="/account">帳戶與資料</a><a href="/help">Support & FAQ</a></p>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

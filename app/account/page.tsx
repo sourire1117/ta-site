@@ -17,7 +17,7 @@ export default async function Account() {
         <div className="card">
           <h3 style={{ fontSize: 18 }}>登入資訊</h3>
           <p style={{ margin: "6px 0 0" }}>{(u?.user_metadata?.full_name as string) || ""}　<span className="mut">{u?.email}</span></p>
-          <p className="mut" style={{ fontSize: 14 }}>用 Google 登入 · 帳本共 {count ?? 0} 筆 · 詳見 <Link href="/privacy">隱私權政策</Link>、<Link href="/terms">使用者條款</Link></p>
+          <p className="mut" style={{ fontSize: 14 }}>用 Google 登入 · 帳本共 {count ?? 0} 筆 · 詳見 <Link href="/privacy">隱私權政策</Link>、<Link href="/terms">服務條款</Link></p>
         </div>
         <AccountActions count={count ?? 0} />
       </div>
