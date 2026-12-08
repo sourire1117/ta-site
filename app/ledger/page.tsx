@@ -6,13 +6,22 @@ import AIUpload from "./AIUpload";
 import AddForm from "./AddForm";
 import RecordTable from "./RecordTable";
 import CsvImport from "./CsvImport";
+import RangeBar from "./RangeBar";
 
 export const dynamic = "force-dynamic";
 
-export default async function Ledger() {
+const okYM = (v: unknown) => (typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : "");
+
+export default async function Ledger({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const from = okYM(sp.from), to = okYM(sp.to);
   const supabase = await supabaseServer();
   const { data } = await supabase.from("records").select("id,date,company,category,type,usd,account_size,note").order("date", { ascending: true }).limit(5000);
-  const R = ((data ?? []) as Rec[]).map((r) => ({ ...r, usd: Number(r.usd) }));
+  const ALL = ((data ?? []) as Rec[]).map((r) => ({ ...r, usd: Number(r.usd) }));
+  // 只看選定的時間範圍（月份含頭含尾）；曲線從範圍開頭的 0 開始算
+  const R = ALL.filter((r) => (!from || r.date.slice(0, 7) >= from) && (!to || r.date.slice(0, 7) <= to));
+  const minYM = ALL[0]?.date.slice(0, 7) ?? "", maxYM = ALL[ALL.length - 1]?.date.slice(0, 7) ?? "";
+  const rangeText = from || to ? `${from || minYM} ～ ${to || maxYM}` : "全部時間";
   const sum = (f: (r: Rec) => boolean) => R.filter(f).reduce((a, r) => a + r.usd, 0);
   const exam = sum((r) => r.category === "CFD考試" || r.category === "期貨考試");
   const broker = sum((r) => r.category === "券商Live");
@@ -76,7 +85,7 @@ export default async function Ledger() {
 
   // 帳本裡出現過的公司（依使用次數排序），以及每家最常用的分類
   const coStats = new Map<string, Map<string, number>>();
-  for (const r of R) { const m = coStats.get(r.company) ?? new Map(); m.set(r.category, (m.get(r.category) ?? 0) + 1); coStats.set(r.company, m); }
+  for (const r of ALL) { const m = coStats.get(r.company) ?? new Map(); m.set(r.category, (m.get(r.category) ?? 0) + 1); coStats.set(r.company, m); }
   const companyList = [...coStats].map(([name, m]) => ({ name, category: [...m].sort((a, b) => b[1] - a[1])[0][0], n: [...m.values()].reduce((a, b) => a + b, 0) }))
     .sort((a, b) => a.category.localeCompare(b.category) || b.n - a.n);
 
@@ -84,12 +93,13 @@ export default async function Ledger() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>{!R.length ? "丟一張發票，開始記帳" : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
+          <h1>{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
           <p>考試費、重置費、訂閱費、入金、出金，全部記在同一條線上。</p>
-          {R.length ? <p className="mut" style={{ fontSize: 14 }}>{R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
+          {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
         </div>
       </div>
       <div className="wrap band">
+        {ALL.length ? <RangeBar from={from} to={to} min={minYM} max={maxYM} /> : null}
         <div className="grid3">
           <Tile label="🎯 考試總和" v={exam} hint="出金 − 考試費／重置費" />
           <Tile label="🏦 券商總和" v={broker} hint="出金＋目前餘額 − 入金" />
@@ -143,7 +153,7 @@ export default async function Ledger() {
         </div>
         <CsvImport />
         <div className="card" style={{ marginTop: 18 }}>
-          <h3 style={{ fontSize: 18, marginBottom: 8 }}>資金紀錄</h3>
+          <h3 style={{ fontSize: 18, marginBottom: 8 }}>資金紀錄 <span className="mut" style={{ fontSize: 14, fontWeight: 400 }}>{rangeText}</span></h3>
           <RecordTable rows={[...R].reverse()} incomeTypes={INCOME} />
         </div>
       </div>
