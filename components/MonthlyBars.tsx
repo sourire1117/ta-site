@@ -7,7 +7,7 @@ const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 
 
 export default function MonthlyBars({ months, costLabel, payoutLabel }: { months: Month[]; costLabel: string; payoutLabel: string }) {
   if (!months.length) return <p className="mut">還沒有資料。</p>;
-  const W = 1000, H = 280, L = 56, R = 10, T = 22, B = 40;
+  const W = 1000, H = 280, L = 56, R = 10, T = 28, B = 40;
   const max = Math.max(1, ...months.flatMap((m) => [m.cost, m.payout]));
   const step = (W - L - R) / months.length;
   const bw = Math.max(3, Math.min(18, step * 0.36));
@@ -20,7 +20,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel }: { months
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img"
         aria-label={`每月${costLabel}與${payoutLabel}，共 ${months.length} 個月`}>
-        <text x={L - 8} y={T - 8} textAnchor="end" fill="#6f6f7c" fontSize="11">USD</text>
+        <text x={L - 8} y={12} textAnchor="end" fill="#6f6f7c" fontSize="11">USD</text>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#34343f" : "#1b1b22"} />
