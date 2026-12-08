@@ -14,9 +14,23 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
   const lo = Math.min(0, ...all.map((p) => p.v)), hi = Math.max(0, ...all.map((p) => p.v));
   const x = (d: string) => L + ((W - L - R) * (t(d) - t0)) / (t1 - t0 || 1);
   const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
-  // 階梯線：金額在發生當天才跳動
-  const path = (pts: Series["points"]) =>
-    pts.map((p, i) => (i ? `H${x(p.d).toFixed(1)}V${y(p.v).toFixed(1)}` : `M${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`)).join("");
+  // 圓滑曲線（單調三次插值，不會畫出超過實際數值的凸起）；同一天的多筆合併成當天最後的數值
+  const path = (raw: Series["points"]) => {
+    const byDay = new Map<string, number>();
+    raw.forEach((p) => byDay.set(p.d, p.v));
+    const P = [...byDay].map(([d, v]) => [x(d), y(v)] as [number, number]);
+    if (P.length === 1) return `M${P[0][0]},${P[0][1]}h2`;
+    const n = P.length, dx: number[] = [], m: number[] = [], tg: number[] = [];
+    for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0] || 1e-6; m[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+    tg[0] = m[0]; tg[n - 1] = m[n - 2];
+    for (let i = 1; i < n - 1; i++) tg[i] = m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+    let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i] / 3;
+      d += `C${(P[i][0] + h).toFixed(1)},${(P[i][1] + h * tg[i]).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)},${(P[i + 1][1] - h * tg[i + 1]).toFixed(1)} ${P[i + 1][0].toFixed(1)},${P[i + 1][1].toFixed(1)}`;
+    }
+    return d;
+  };
   const ticks = [lo, (lo + hi) / 2, hi].filter((v, i, a) => a.indexOf(v) === i);
   const years: string[] = [];
   for (let yr = new Date(t0).getUTCFullYear() + 1; yr <= new Date(t1).getUTCFullYear(); yr++) years.push(`${yr}-01-01`);
@@ -43,8 +57,19 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
           </g>
         ))}
         {years.length && x(years[0]) - L < 70 ? null : <text x={L} y={H - 8} fill="#8a97a6" fontSize="12">{new Date(t0).toISOString().slice(0, 7)}</text>}
-        {series.map((s) => (
-          <path key={s.name} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={s.bold ? 3 : 1.8} strokeLinejoin="round" opacity={s.bold ? 1 : 0.9} />
+        <defs>
+          {series.map((s, i) => (
+            <linearGradient key={i} id={`g${i}-${s.name.length}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+            </linearGradient>
+          ))}
+        </defs>
+        {series.length === 1 ? (
+          <path d={`${path(series[0].points)}V${y(lo)}H${x(series[0].points[0].d)}Z`} fill={`url(#g0-${series[0].name.length})`} stroke="none" />
+        ) : null}
+        {[...series].reverse().map((s) => (
+          <path key={s.name} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={s.bold ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" opacity={s.bold ? 1 : 0.85} />
         ))}
       </svg>
       {series.length > 1 ? (
