@@ -1,6 +1,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { fmtTWD, fmtUSD, INCOME, type Rec } from "@/lib/constants";
 import Curve, { type Series } from "@/components/Curve";
+import MonthlyBars, { type Month } from "@/components/MonthlyBars";
 import AIUpload from "./AIUpload";
 import AddForm from "./AddForm";
 import RecordTable from "./RecordTable";
@@ -30,6 +31,18 @@ export default async function Ledger() {
     { name: "券商", color: "#cbb07a", points: cum(R.filter((r) => r.category === "券商Live")), bold: true },
   ].filter((s) => s.points.length);
 
+  // 每月：考試花費 vs Propfirm 出金（中間沒資料的月份補 0）
+  const examRows = R.filter(isExam);
+  const months: Month[] = [];
+  if (examRows.length) {
+    const map = new Map<string, Month>();
+    let [yy, mm] = examRows[0].date.slice(0, 7).split("-").map(Number);
+    const end = examRows[examRows.length - 1].date.slice(0, 7);
+    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; map.set(k, { m: k, cost: 0, payout: 0 }); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
+    for (const r of examRows) { const e = map.get(r.date.slice(0, 7))!; if (r.usd < 0) e.cost += -r.usd; else e.payout += r.usd; }
+    months.push(...map.values());
+  }
+
   return (
     <main>
       <div className="hero">
@@ -49,6 +62,7 @@ export default async function Ledger() {
           <>
             <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總；零線以下就是還沒回水"><Curve series={totalSeries} /></ChartCard>
             <ChartCard title="考試與券商曲線" sub="藍線是考試（考試費、重置費、Propfirm 出金），金線是券商（入金、出金、目前餘額）"><Curve series={splitSeries} height={300} /></ChartCard>
+            <ChartCard title="每月對比：考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，綠色是當月 Propfirm 出金；滑鼠移到長條上可以看金額"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
           </>
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
