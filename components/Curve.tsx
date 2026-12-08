@@ -1,19 +1,60 @@
-// 伺服器端畫的累積折線圖（純 SVG，不需要套件）
-export default function Curve({ points }: { points: { d: string; v: number }[] }) {
-  const W = 1000, H = 260, P = 40;
-  const vs = points.map((p) => p.v);
-  const lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
-  const y = (v: number) => P / 2 + (H - P) * (1 - (v - lo) / (hi - lo || 1));
-  const x = (i: number) => P + ((W - P * 1.5) * i) / Math.max(1, points.length - 1);
-  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
-  const last = points[points.length - 1];
+// 伺服器端畫的累積折線圖（純 SVG，不需要套件）。支援多條線，X 軸依日期。
+export type Series = { name: string; color: string; points: { d: string; v: number }[]; bold?: boolean };
+
+export const PALETTE = ["#8fb0d4", "#6fb3a1", "#cbb07a", "#d58a92", "#a99bd1", "#7fc4c9", "#d9a477", "#9fbf7a", "#c98bb9", "#b7c2cc", "#e0c36a", "#7d9fd8", "#c7a08e"];
+
+const fmt = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
+
+export default function Curve({ series, height = 260 }: { series: Series[]; height?: number }) {
+  const all = series.flatMap((s) => s.points);
+  if (all.length < 2) return <p className="mut">紀錄還不夠畫曲線。</p>;
+  const W = 1000, H = height, L = 64, R = 16, T = 12, B = 28;
+  const t = (d: string) => new Date(d + "T00:00:00Z").getTime();
+  const t0 = Math.min(...all.map((p) => t(p.d))), t1 = Math.max(...all.map((p) => t(p.d)));
+  const lo = Math.min(0, ...all.map((p) => p.v)), hi = Math.max(0, ...all.map((p) => p.v));
+  const x = (d: string) => L + ((W - L - R) * (t(d) - t0)) / (t1 - t0 || 1);
+  const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  // 階梯線：金額在發生當天才跳動
+  const path = (pts: Series["points"]) =>
+    pts.map((p, i) => (i ? `H${x(p.d).toFixed(1)}V${y(p.v).toFixed(1)}` : `M${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`)).join("");
+  const ticks = [lo, (lo + hi) / 2, hi].filter((v, i, a) => a.indexOf(v) === i);
+  const years: string[] = [];
+  for (let yr = new Date(t0).getUTCFullYear() + 1; yr <= new Date(t1).getUTCFullYear(); yr++) years.push(`${yr}-01-01`);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label={`累積損益，最新 ${Math.round(last.v)} 美元`}>
-      <line x1={P} x2={W - P / 2} y1={y(0)} y2={y(0)} stroke="#34465a" strokeDasharray="4 4" />
-      <text x={P - 6} y={y(0) + 4} textAnchor="end" fill="#8a97a6" fontSize="12">0</text>
-      <text x={P} y={H - 2} fill="#8a97a6" fontSize="12">{points[0].d}</text>
-      <text x={W - P / 2} y={H - 2} textAnchor="end" fill="#8a97a6" fontSize="12">{last.d}</text>
-      <path d={path} fill="none" stroke={last.v < 0 ? "#d58a92" : "#6fb3a1"} strokeWidth="2.5" strokeLinejoin="round" />
-    </svg>
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img"
+        aria-label={series.map((s) => `${s.name} ${fmt(s.points[s.points.length - 1]?.v ?? 0)}`).join("，")}>
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#34465a" : "#1a222c"} strokeDasharray={v === 0 ? "4 4" : undefined} />
+            <text x={L - 8} y={y(v) + 4} textAnchor="end" fill="#8a97a6" fontSize="12">{fmt(v)}</text>
+          </g>
+        ))}
+        {years.map((d) => (
+          <g key={d}>
+            <line x1={x(d)} x2={x(d)} y1={T} y2={H - B} stroke="#1a222c" />
+            <text x={x(d) + 4} y={H - 8} fill="#8a97a6" fontSize="12">{d.slice(0, 4)}</text>
+          </g>
+        ))}
+        <text x={L} y={H - 8} fill="#8a97a6" fontSize="12">{new Date(t0).toISOString().slice(0, 7)}</text>
+        {series.map((s) => (
+          <path key={s.name} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={s.bold ? 3 : 1.8} strokeLinejoin="round" opacity={s.bold ? 1 : 0.9} />
+        ))}
+      </svg>
+      {series.length > 1 ? (
+        <ul style={{ listStyle: "none", padding: 0, margin: "10px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 16px", fontSize: 13 }}>
+          {[...series].sort((a, b) => (a.points.at(-1)?.v ?? 0) - (b.points.at(-1)?.v ?? 0)).map((s) => {
+            const v = s.points.at(-1)?.v ?? 0;
+            return (
+              <li key={s.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 14, height: 3, background: s.color, borderRadius: 2 }} />
+                <span>{s.name}</span>
+                <span className={"num " + (v < 0 ? "neg" : "pos")}>{fmt(v)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
   );
 }
