@@ -113,7 +113,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
             <p className="mut" style={{ fontSize: 14, margin: 0 }}>只算考試費、重置費、其他費用和 Propfirm 出金，不含券商入出金。</p>
               <ChartCard title="① 考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="② CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
-            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 Propfirm 出金；可以選年份或區間，也可以放大後左右滑動"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
+            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 Propfirm 出金；時間範圍用最上面的「📅 時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
             {softRows.length ? (
               <>
                 <h2 style={{ fontSize: 20, margin: "30px 0 4px" }}>🧩 交易輔助軟體開銷</h2>
