@@ -1,5 +1,6 @@
 "use client";
 // 每月累積折線圖（Notion 風格）：每個月一個點，點上標金額，線下淡淡的面積。可像 TradingView 一樣縮放、拖曳，Y 軸固定在左邊。
+import { useState } from "react";
 import Zoomable from "./Zoomable";
 
 export type MSeries = { name: string; color: string; values: (number | null)[] };
@@ -11,11 +12,15 @@ const wan = (v: number) => {
 const usd = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * 32).toLocaleString("en-US");
 
-export default function MonthlyLine({ months, series, height = 300, labels = true }: { months: string[]; series: MSeries[]; height?: number; labels?: boolean }) {
-  const vals = series.flatMap((s) => s.values.filter((v): v is number => v != null));
+export default function MonthlyLine({ months, series, height = 300, labels: labels_on = true }: { months: string[]; series: MSeries[]; height?: number; labels?: boolean }) {
+  const [focus, setFocus] = useState<string | null>(null); // 滑到某條線或圖例 → 只顯示那條
+  const [hover, setHover] = useState<number | null>(null);  // 滑鼠所在的月份
+  const vis = focus ? series.filter((s) => s.name === focus) : series;
+  const vals = vis.flatMap((s) => s.values.filter((v): v is number => v != null));
   if (months.length < 2 || !vals.length) return <p className="mut">這段期間的紀錄還不夠畫曲線。</p>;
-  const H = height, AX = 70, PL = 14, PR = 44, T = 24, B = 62;
-  const rawLo = Math.min(0, ...vals), rawHi = Math.max(0, ...vals);
+  const H = height, AX = 70, PL = 14, PR = 48, T = 22, B = 62;
+  const span0 = Math.max(...vals, 0) - Math.min(...vals, 0) || 1;
+  const rawLo = Math.min(0, ...vals) - span0 * 0.12, rawHi = Math.max(0, ...vals) + span0 * 0.12;
   const raw = (rawHi - rawLo) / 4 || 1, mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
   const lo = Math.floor(rawLo / step) * step, hi = Math.ceil(rawHi / step) * step || step;
@@ -33,37 +38,69 @@ export default function MonthlyLine({ months, series, height = 300, labels = tru
     const gap = (W - PL - PR) / (months.length - 1);
     const x = (i: number) => PL + gap * i;
     const monthEvery = gap >= 28 ? 1 : Math.ceil(28 / gap);
-    const labelEvery = gap >= 50 ? 1 : Math.ceil(50 / gap);
+    const labelEvery = gap >= 64 ? 1 : Math.ceil(64 / gap);
+    // 每個月份的數字標籤：最上面那條線標在點上方，其餘標在下方，再把太近的往下推開
+    const labels: { x: number; y: number; t: string; c: string; k: string }[] = [];
+    if (labels_on) {
+      for (let i = 0; i < months.length; i++) {
+        if (i % labelEvery && i !== months.length - 1) continue;
+        const here = vis.map((s) => ({ s, v: s.values[i] })).filter((o): o is { s: MSeries; v: number } => o.v != null)
+          .map((o) => ({ ...o, py: y(o.v) })).sort((a, b) => a.py - b.py);
+        let prev = -Infinity;
+        here.forEach((o, j) => {
+          let ly = j === 0 ? o.py - 9 : o.py + 16;
+          ly = Math.max(ly, prev + 13, T + 2);
+          ly = Math.min(ly, H - B - 4);
+          prev = ly;
+          labels.push({ x: x(i), y: ly, t: wan(o.v), c: o.s.color, k: `${o.s.name}-${i}` });
+        });
+      }
+    }
+    const hx = hover != null ? x(hover) : 0;
     return (
       <svg width={W} height={H} style={{ display: "block" }} role="img"
-        aria-label={series.map((s) => { const v = [...s.values].reverse().find((n) => n != null) ?? 0; return `${s.name} ${usd(v)} USD`; }).join("，")}>
+        aria-label={series.map((s) => { const v = [...s.values].reverse().find((n) => n != null) ?? 0; return `${s.name} ${usd(v)} USD`; }).join("，")}
+        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.round((e.clientX - r.left - PL) / gap); setHover(i >= 0 && i < months.length ? i : null); }}
+        onMouseLeave={() => setHover(null)}>
         {ticks.map((v, i) => <line key={i} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="#eef1f5" />)}
         <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#c9d3e0" strokeDasharray="4 4" />
         {months.map((m, i) => (i % monthEvery === 0 || i === months.length - 1 ? (
-          <text key={m} x={x(i)} y={H - B + 18} fill="#5f6b7b" fontSize="11" textAnchor="end" transform={`rotate(-40 ${x(i)} ${H - B + 18})`}>{m}</text>
+          <text key={m} x={x(i)} y={H - B + 18} fill={hover === i ? "#1f2733" : "#5f6b7b"} fontSize="11" textAnchor="end" transform={`rotate(-40 ${x(i)} ${H - B + 18})`}>{m}</text>
         ) : null))}
-        {series.map((s, si) => {
-          const pts = s.values.map((v, i) => (v == null ? null : { px: x(i), py: y(v), v, m: months[i] })).filter((p): p is { px: number; py: number; v: number; m: string } => !!p);
+        {hover != null ? <line x1={hx} x2={hx} y1={T} y2={H - B} stroke="#bcc7d6" strokeDasharray="3 3" /> : null}
+        {vis.map((s) => {
+          const pts = s.values.map((v, i) => (v == null ? null : { px: x(i), py: y(v), v, i })).filter((p): p is { px: number; py: number; v: number; i: number } => !!p);
           if (!pts.length) return null;
           const line = pts.map((p, i) => `${i ? "L" : "M"}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join("");
           const area = `${line}L${pts[pts.length - 1].px.toFixed(1)},${y(0).toFixed(1)}L${pts[0].px.toFixed(1)},${y(0).toFixed(1)}Z`;
           return (
             <g key={s.name}>
-              <path d={area} fill={s.color} opacity={series.length > 1 ? 0.06 : 0.1} />
-              <path d={line} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-              {pts.map((p, i) => (
-                <g key={i}>
-                  <circle cx={p.px} cy={p.py} r="3" fill="#fff" stroke={s.color} strokeWidth="1.6">
-                    <title>{`${p.m}　${s.name}　${usd(p.v)} USD（${twd(p.v)}）`}</title>
-                  </circle>
-                  {labels && (i % labelEvery === 0 || i === pts.length - 1) ? (
-                    <text x={p.px} y={p.py + (si % 2 ? 16 : -9)} textAnchor="middle" fill="#6f7a89" fontSize="10.5">{wan(p.v)}</text>
-                  ) : null}
+              <path d={area} fill={s.color} opacity={vis.length > 1 ? 0.06 : 0.1} />
+              <path d={line} fill="none" stroke={s.color} strokeWidth={focus ? 2.6 : 2} strokeLinejoin="round" strokeLinecap="round" />
+              {pts.map((p) => <circle key={p.i} cx={p.px} cy={p.py} r={hover === p.i ? 4.5 : 3} fill="#fff" stroke={s.color} strokeWidth="1.6" />)}
+            </g>
+          );
+        })}
+        {labels.map((l) => <text key={l.k} x={l.x} y={l.y} textAnchor="middle" fill={l.c} fontSize="10.5" style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{l.t}</text>)}
+        {hover != null ? (() => {
+          const rows = vis.map((s) => ({ s, v: s.values[hover] })).filter((o): o is { s: MSeries; v: number } => o.v != null);
+          if (!rows.length) return null;
+          const bw = 196, bh = 24 + rows.length * 34;
+          const bx = hx + 12 + bw > W ? hx - 12 - bw : hx + 12;
+          return (
+            <g pointerEvents="none">
+              <rect x={bx} y={T} width={bw} height={bh} rx="8" fill="#fff" stroke="#e4e9f0" style={{ filter: "drop-shadow(0 2px 6px rgba(31,39,51,.12))" }} />
+              <text x={bx + 12} y={T + 18} fill="#6b7686" fontSize="12">{months[hover]}</text>
+              {rows.map((o, j) => (
+                <g key={o.s.name}>
+                  <rect x={bx + 12} y={T + 30 + j * 34} width="8" height="8" rx="2" fill={o.s.color} />
+                  <text x={bx + 26} y={T + 38 + j * 34} fill="#1f2733" fontSize="12">{o.s.name}　<tspan fontWeight="600" fill={o.v < 0 ? "#d0525f" : "#2f9e7a"}>{usd(o.v)} USD</tspan></text>
+                  <text x={bx + 26} y={T + 52 + j * 34} fill="#8a94a3" fontSize="11">{twd(o.v)}</text>
                 </g>
               ))}
             </g>
           );
-        })}
+        })() : null}
       </svg>
     );
   };
@@ -75,8 +112,12 @@ export default function MonthlyLine({ months, series, height = 300, labels = tru
         {series.map((s) => {
           const v = [...s.values].reverse().find((n) => n != null) ?? 0;
           return (
-            <li key={s.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 14, height: 2, background: s.color, borderRadius: 2 }} />
+            <li key={s.name}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse" && series.length > 1) setFocus(s.name); }}
+              onPointerLeave={(e) => { if (e.pointerType === "mouse") setFocus(null); }}
+              onPointerUp={(e) => { if (e.pointerType !== "mouse" && series.length > 1) setFocus((f) => (f === s.name ? null : s.name)); }}
+              style={{ display: "flex", alignItems: "center", gap: 6, cursor: series.length > 1 ? "pointer" : undefined, opacity: focus && focus !== s.name ? 0.4 : 1, padding: "2px 6px", borderRadius: 6, background: focus === s.name ? "var(--soft)" : undefined }}>
+              <span style={{ width: 14, height: 3, background: s.color, borderRadius: 2 }} />
               <span>{s.name}</span>
               <span className={"num " + (v < 0 ? "neg" : "pos")}>{usd(v)} USD</span>
               <span className="num mut">（{twd(v)}）</span>
