@@ -1,7 +1,7 @@
 import { FIRMS } from "@/lib/firms";
 import FirmList from "./FirmList";
 
-export const metadata = { title: "Propfirm 考試排行 · TA 交易助教" };
+export const metadata = { title: "PropFirm 交易大整理 · TA 交易助教" };
 
 export default function Firms() {
   const list = [...FIRMS].sort((a, b) => b.uses - a.uses);
@@ -10,7 +10,7 @@ export default function Firms() {
       <div className="hero">
         <div className="wrap">
           <img className="hero-logo" src="/brand/ta-mark.webp" alt="TA" width={270} height={120} style={{ width: "min(180px,45vw)" }} />
-          <h1>Propfirm 考試排行</h1>
+          <h1>PropFirm 交易大整理</h1>
           <p>台港澳華語交易員最常用的考試公司，依 TA 折扣碼每月使用量排名。每家規則用 ✔️ ❌ 一眼看懂。</p>
         </div>
       </div>

@@ -51,17 +51,28 @@ export default async function Ledger() {
     { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live") },
   ].filter((s) => s.values.some((v) => v != null));
 
-  // 每月：考試花費 vs Propfirm 出金（中間沒資料的月份補 0）
-  const examRows = R.filter(isExam);
+  // 每月：考試花費、交易輔助軟體、Propfirm 出金（中間沒資料的月份補 0）
+  const barRows = R.filter((r) => isExam(r) || r.category === "交易輔助程式");
   const months: Month[] = [];
-  if (examRows.length) {
+  if (barRows.length) {
     const map = new Map<string, Month>();
-    let [yy, mm] = examRows[0].date.slice(0, 7).split("-").map(Number);
-    const end = examRows[examRows.length - 1].date.slice(0, 7);
-    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; map.set(k, { m: k, cost: 0, payout: 0 }); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
-    for (const r of examRows) { const e = map.get(r.date.slice(0, 7))!; if (r.usd < 0) e.cost += -r.usd; else e.payout += r.usd; }
+    let [yy, mm] = barRows[0].date.slice(0, 7).split("-").map(Number);
+    const end = barRows[barRows.length - 1].date.slice(0, 7);
+    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; map.set(k, { m: k, cost: 0, soft: 0, payout: 0 }); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
+    for (const r of barRows) {
+      const e = map.get(r.date.slice(0, 7))!;
+      if (!isExam(r)) e.soft += -r.usd; else if (r.usd < 0) e.cost += -r.usd; else e.payout += r.usd;
+    }
     months.push(...map.values());
   }
+
+  // 交易輔助軟體：每個軟體花了多少、幾筆、最近一次
+  const softRows = R.filter((r) => r.category === "交易輔助程式");
+  const softBy = [...softRows.reduce((m, r) => {
+    const e = m.get(r.company) ?? { name: r.company, total: 0, n: 0, first: r.date, last: r.date };
+    e.total += r.usd; e.n++; e.last = r.date; m.set(r.company, e); return m;
+  }, new Map<string, { name: string; total: number; n: number; first: string; last: string }>()).values()].sort((a, b) => a.total - b.total);
+  const softLine: MSeries[] = [{ name: "交易輔助軟體累積開銷", color: "#6f9be6", values: monthly((r) => r.category === "交易輔助程式") }];
 
   // 帳本裡出現過的公司（依使用次數排序），以及每家最常用的分類
   const coStats = new Map<string, Map<string, number>>();
@@ -92,7 +103,38 @@ export default async function Ledger() {
             <p className="mut" style={{ fontSize: 14, margin: 0 }}>只算考試費、重置費、其他費用和 Propfirm 出金，不含券商入出金。</p>
               <ChartCard title="① 考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="② CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
-            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，綠色是當月 Propfirm 出金；可以選年份或區間，也可以左右滑動"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
+            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 Propfirm 出金；可以選年份或區間，也可以左右滑動"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
+            {softRows.length ? (
+              <>
+                <h2 style={{ fontSize: 20, margin: "30px 0 4px" }}>🧩 交易輔助軟體開銷</h2>
+                <p className="mut" style={{ fontSize: 14, margin: 0 }}>訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商。</p>
+                <div className="card" style={{ marginTop: 14 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 24px", alignItems: "baseline", marginBottom: 6 }}>
+                    <span className="mut" style={{ fontSize: 14 }}>總開銷</span>
+                    <b className="num neg" style={{ fontSize: 26 }}>{fmtUSD(subs)} <span style={{ fontSize: 13, opacity: .7 }}>USD</span></b>
+                    <span className="num mut">{fmtTWD(subs)}</span>
+                    <span className="mut" style={{ fontSize: 14 }}>{softBy.length} 個軟體 · {softRows.length} 筆</span>
+                  </div>
+                  <MonthlyLine months={axisMonths} series={softLine} height={280} />
+                  <div className="scroll" style={{ marginTop: 14 }}>
+                    <table>
+                      <thead><tr><th>軟體</th><th className="r">總花費</th><th className="r">筆數</th><th>第一次</th><th>最近一次</th></tr></thead>
+                      <tbody>
+                        {softBy.map((x) => (
+                          <tr key={x.name}>
+                            <td>{x.name}</td>
+                            <td className="r num neg">{fmtUSD(x.total)} <small style={{ fontSize: 11, opacity: .7 }}>USD</small><br /><small className="mut" style={{ fontSize: 12 }}>{fmtTWD(x.total)}</small></td>
+                            <td className="r num">{x.n}</td>
+                            <td className="num mut">{x.first}</td>
+                            <td className="num mut">{x.last}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            ) : null}
           </>
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
