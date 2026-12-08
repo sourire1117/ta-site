@@ -43,6 +43,12 @@ export default async function Ledger() {
     months.push(...map.values());
   }
 
+  // 帳本裡出現過的公司（依使用次數排序），以及每家最常用的分類
+  const coStats = new Map<string, Map<string, number>>();
+  for (const r of R) { const m = coStats.get(r.company) ?? new Map(); m.set(r.category, (m.get(r.category) ?? 0) + 1); coStats.set(r.company, m); }
+  const companyList = [...coStats].map(([name, m]) => ({ name, category: [...m].sort((a, b) => b[1] - a[1])[0][0], n: [...m.values()].reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => a.category.localeCompare(b.category) || b.n - a.n);
+
   return (
     <main>
       <div className="hero">
@@ -67,7 +73,7 @@ export default async function Ledger() {
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
           <AIUpload />
-          <AddForm />
+          <AddForm companies={companyList} />
         </div>
         <CsvImport />
         <div className="card" style={{ marginTop: 18 }}>
