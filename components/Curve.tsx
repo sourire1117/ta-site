@@ -30,6 +30,12 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
             <text x={L - 8} y={y(v) + 4} textAnchor="end" fill="#8a97a6" fontSize="12">{fmt(v)}</text>
           </g>
         ))}
+        {lo < 0 && hi > 0 ? (
+          <g>
+            <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#4b6f96" strokeDasharray="5 4" />
+            <text x={L - 8} y={y(0) + 4} textAnchor="end" fill="#a9c2dc" fontSize="12">回水線 0</text>
+          </g>
+        ) : null}
         {years.map((d) => (
           <g key={d}>
             <line x1={x(d)} x2={x(d)} y1={T} y2={H - B} stroke="#1a222c" />
