@@ -34,9 +34,9 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
           <div>
             <h2 id="contact" style={{ fontSize: 22, marginBottom: 12, scrollMarginTop: 90 }}>聯絡我們</h2>
             <div className="card" style={{ marginBottom: 14, fontSize: 15 }}>
-              <p style={{ margin: 0 }}>📧 工作信箱：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
-              <p style={{ margin: "6px 0 0" }}>📷 負責人 IG：<a href="https://www.instagram.com/zhegean1_/" target="_blank" rel="noopener noreferrer">@zhegean1_</a></p>
-              <p style={{ margin: "6px 0 0" }}>💬 Discord：zhegean1</p>
+              <p style={{ margin: 0 }}>📧 負責人 Gmail：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
+              <p style={{ margin: "6px 0 0" }}>📷 官方 IG：<a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a></p>
+              <p style={{ margin: "6px 0 0" }}>💬 負責人 Discord：zhegean1</p>
             </div>
             <ContactForm initialType={type === "trader" ? "trader" : "member"} />
           </div>

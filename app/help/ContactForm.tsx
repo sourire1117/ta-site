@@ -6,7 +6,7 @@ const KINDS = [
   ["member", "一般會員，有問題想問"],
   ["kol", "KOL，想合作折扣碼"],
   ["trader", "交易員，想申請上架"],
-  ["firm", "Prop 公司"],
+  ["firm", "PropFirm"],
 ] as const;
 
 export default function ContactForm({ initialType }: { initialType: string }) {

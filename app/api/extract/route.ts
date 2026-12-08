@@ -9,14 +9,14 @@ export const maxDuration = 60;
 const MODEL = "claude-haiku-5-5"; // 最便宜的模型，讀發票夠用
 const OK_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"] as const;
 
-const PROMPT = `你會看到 Prop 交易公司（考試公司）或券商的發票、收據、出金證明或帳戶報表。請把每一筆金額整理成 JSON。
+const PROMPT = `你會看到 PropFirm 交易公司（考試公司）或券商的發票、收據、出金證明或帳戶報表。請把每一筆金額整理成 JSON。
 
 只輸出 JSON，格式：
 {"records":[{"date":"YYYY-MM-DD","company":"公司名稱","category":"...","type":"...","amount":123.45,"account_size":"100K","note":"發票號碼","confidence":"high|low"}]}
 
 規則：
 - category 只能是：${CATEGORIES.join("、")}。CFD/外匯考試公司（FTMO、The5ers、FundingPips 等）用 CFD考試；期貨考試公司（Topstep、Lucid、Tradeify 等）用 期貨考試；交易所或券商用 券商Live；TradingView、交易日誌等軟體訂閱用 交易輔助程式。
-- type 只能是：${TYPES.join("、")}。考試購買＝考試費，重新挑戰＝重置費，軟體＝訂閱費，Prop 公司付給交易員的獲利＝Propfirm出金，存錢進券商＝券商入金，從券商領出＝券商出金，報表上的帳戶現有餘額＝券商餘額。
+- type 只能是：${TYPES.join("、")}。考試購買＝考試費，重新挑戰＝重置費，軟體＝訂閱費，PropFirm付給交易員的獲利＝Propfirm出金，存錢進券商＝券商入金，從券商領出＝券商出金，報表上的帳戶現有餘額＝券商餘額。
 - amount 一律填正數、單位美金。若是其他幣別，用當天大約匯率換成美金，並在 note 寫原幣金額（例如 "原幣 €99"）。
 - date 用台北時間的日期。
 - 金額為 0、付款失敗、已取消、已全額退款的不要列。

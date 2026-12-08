@@ -1,4 +1,4 @@
-// Propfirm 考試排行資料。排名依 TA 折扣碼每月使用量（目前為示範數字），規則於 2026-12 整理，以官網為準。
+// PropFirm 考試排行資料。排名依 TA 折扣碼每月使用量（目前為示範數字），規則於 2026-12 整理，以官網為準。
 // 每月更新時改這個檔案就好。
 export type Firm = { name: string; logo: string; cat: "期貨" | "CFD"; plan: string; url: string; code: string; uses: number; checks: [string, boolean][] };
 

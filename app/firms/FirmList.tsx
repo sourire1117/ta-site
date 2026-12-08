@@ -15,7 +15,7 @@ export default function FirmList({ firms }: { firms: Firm[] }) {
       {firms.map((x, i) => ({ x, i })).filter(({ x }) => f === "all" || x.cat === f).map(({ x, i }) => (
         <div className="firm" key={x.name}>
           <div className={"rank" + (i < 3 ? " top" : "")}>{i + 1}</div>
-          <div className="mono"><img src={`/logos/${x.logo}.webp`} alt={`${x.name} logo`} /></div>
+          <div className="mono"><img src={`/logos/${x.logo}.png`} alt={`${x.name} logo`} /></div>
           <div><h3>{x.name}</h3><div className="sub">{x.cat} · {x.plan}</div></div>
           <div className="checks">{x.checks.map(([t, ok]) => <span className="ck" key={t}>{t} {ok ? "✔️" : "❌"}</span>)}</div>
           <div className="side">

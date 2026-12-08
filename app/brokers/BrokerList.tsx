@@ -19,7 +19,7 @@ export default function BrokerList({ list }: { list: Broker[] }) {
         {shown.map((b) => (
           <article key={b.name} className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <div aria-hidden="true" style={{ width: 46, height: 46, borderRadius: 12, background: b.color, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 18, flex: "none" }}>{b.name.slice(0, 1)}</div>
+              <div className="mono" style={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "none" }}><img src={`/brokers/${b.logo}.png`} alt={`${b.name} logo`} width={46} height={46} style={{ objectFit: "contain" }} /></div>
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ fontSize: 18 }}>{b.name}</h3>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{b.tags.map((t) => <span key={t} className="pill">{t}</span>)}</div>

@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="foot-top">
           <p style={{ margin: "0 0 6px" }}><b style={{ color: "var(--ink)" }}>TA 交易助教</b> · Trading Assistant</p>
-          <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。Prop Firm 規則以各官網最新版本為準。部分連結與折扣碼含推廣分潤，詳見 <Link href="/affiliate">Affiliate Disclosure</Link>。</p>
+          <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。PropFirm 規則以各官網最新版本為準。部分連結與折扣碼含推廣分潤，詳見 <Link href="/affiliate">Affiliate Disclosure</Link>。</p>
         </div>
         <div className="foot-cols">
           <nav aria-label="法律與政策">
@@ -22,9 +22,9 @@ export default function Footer() {
           <div aria-label="聯絡方式">
             <h2>聯絡方式</h2>
             <div className="contact">
-              <a href="mailto:taansupport@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>taansupport@gmail.com</a>
-              <a href="https://www.instagram.com/zhegean1_/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>負責人 IG：@zhegean1_</a>
-              <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4.6A18 18 0 0 0 15.6 3l-.6 1.2a16 16 0 0 0-6 0L8.4 3A18 18 0 0 0 4 4.6C1.3 8.7.6 12.6 1 16.5A18 18 0 0 0 6.4 19l1.1-1.8a11 11 0 0 1-1.8-.9l.4-.3a12.8 12.8 0 0 0 11.8 0l.4.3a11 11 0 0 1-1.8.9l1.1 1.8a18 18 0 0 0 5.4-2.5c.5-4.6-.7-8.5-3-11.9ZM8.7 14.2c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>Discord：zhegean1</span>
+              <a href="mailto:taansupport@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>負責人 Gmail：taansupport@gmail.com</a>
+              <a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>官方 IG：@tradingassistant1</a>
+              <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4.6A18 18 0 0 0 15.6 3l-.6 1.2a16 16 0 0 0-6 0L8.4 3A18 18 0 0 0 4 4.6C1.3 8.7.6 12.6 1 16.5A18 18 0 0 0 6.4 19l1.1-1.8a11 11 0 0 1-1.8-.9l.4-.3a12.8 12.8 0 0 0 11.8 0l.4.3a11 11 0 0 1-1.8.9l1.1 1.8a18 18 0 0 0 5.4-2.5c.5-4.6-.7-8.5-3-11.9ZM8.7 14.2c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>負責人 Discord：zhegean1</span>
             </div>
           </div>
         </div>

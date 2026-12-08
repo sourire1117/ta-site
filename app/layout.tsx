@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "TA 交易助教",
-  description: "記錄 Prop 考試成本與出金，整理各家考試規則與折扣碼。",
+  description: "記錄 PropFirm 考試成本與出金，整理各家考試規則與折扣碼。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

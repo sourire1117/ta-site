@@ -1,7 +1,7 @@
-export const metadata = { title: "交易員社群 · TA 交易助教" };
+export const metadata = { title: "社群 · TA 交易助教" };
 
 const STEPS = [
-  ["上傳證明", "Prop 考試證書，或 Propfirm／券商的出金證明（截圖或 PDF）。"],
+  ["上傳證明", "PropFirm 考試證書，或 PropFirm／券商的出金證明（截圖或 PDF）。"],
   ["TA 人工審核", "比對公司、金額、日期與帳戶名稱，確認是本人且真實。"],
   ["拿到驗證徽章", "貼文和個人頁會顯示「已驗證」，附上你的 Instagram 或其他聯絡方式。"],
 ];
@@ -19,7 +19,7 @@ export default function Traders() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>交易員社群</h1>
+          <h1>社群</h1>
           <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
         </div>
       </div>
@@ -40,7 +40,7 @@ export default function Traders() {
         <div className="card" style={{ marginTop: 28, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 16, alignItems: "center" }}>
           <div>
             <h2 style={{ fontSize: 22 }}>成為驗證交易員</h2>
-            <p className="mut" style={{ margin: "6px 0 0" }}>有 Prop 考試證書或出金紀錄，想讓更多人找到你？申請驗證後就能在「交易員公告」發文。</p>
+            <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 考試證書或出金紀錄，想讓更多人找到你？申請驗證後就能在「交易員公告」發文。</p>
           </div>
           <a className="btn pri" href="/help?type=trader">申請驗證</a>
         </div>

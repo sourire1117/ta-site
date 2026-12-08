@@ -6,7 +6,7 @@ const TABS = [
   ["/ledger", "我的帳本"],
   ["/firms", "PropFirm 交易大整理"],
   ["/brokers", "交易所與輔助工具"],
-  ["/traders", "交易員社群"],
+  ["/traders", "社群"],
   ["/help", "Support & FAQ"],
 ];
 
