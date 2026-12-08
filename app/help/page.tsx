@@ -1,6 +1,6 @@
 import ContactForm from "./ContactForm";
 
-export const metadata = { title: "聯絡我們 · TA 交易助教" };
+export const metadata = { title: "Support & FAQ · TA 交易助教" };
 
 const FAQ: [string, string][] = [
   ["我的資料別人看得到嗎？", "看不到。你的帳本只有你自己看得到，連其他會員和站長都讀不到。上傳的發票只拿來辨識，不會存在網站上，也不會記錄姓名、地址或卡號。"],
@@ -17,7 +17,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>聯絡我們</h1>
+          <h1>Support & FAQ</h1>
         </div>
       </div>
       <div className="wrap band">
