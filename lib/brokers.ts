@@ -1,0 +1,112 @@
+// 知名券商與交易輔助程式整理（2026-12 整理；監管、價格、功能會變動，以官網為準）
+export type Tag = "加密貨幣" | "期貨" | "外匯" | "CFD" | "交易輔助程式";
+export type Broker = {
+  name: string; tags: Tag[]; url: string; color: string;
+  region?: string;            // 監管／登記
+  platforms?: string;         // 可用平台
+  intro: string;              // 一句話介紹
+  checks: [boolean, string][]; // ✔️／❌ 重點
+};
+
+export const TAGS: Tag[] = ["加密貨幣", "期貨", "外匯", "CFD", "交易輔助程式"];
+
+export const BROKERS: Broker[] = [
+  // ── 加密貨幣 ──
+  { name: "MAX 交易所", tags: ["加密貨幣"], url: "https://max.maicoin.com", color: "#2b59c3",
+    region: "台灣：現代財富科技，已完成金管會洗錢防制登記", platforms: "App、網頁",
+    intro: "台灣本土交易所，台幣直接入出金。",
+    checks: [[true, "台幣入出金"], [true, "金管會登記業者"], [false, "合約／槓桿商品少"]] },
+  { name: "BitoPro 幣託", tags: ["加密貨幣"], url: "https://www.bitopro.com", color: "#1f6feb",
+    region: "台灣：幣託科技，已完成金管會洗錢防制登記", platforms: "App、網頁",
+    intro: "台灣本土交易所，可用台幣買賣主流幣。",
+    checks: [[true, "台幣入出金"], [true, "金管會登記業者"], [false, "幣種與合約比海外大所少"]] },
+  { name: "Binance 幣安", tags: ["加密貨幣"], url: "https://www.binance.com", color: "#d4a017",
+    region: "海外交易所；截至 2026-09 不在台灣金管會登記名單", platforms: "App、網頁、API",
+    intro: "全球交易量最大的交易所之一，現貨與合約都很齊全。",
+    checks: [[true, "幣種、合約最齊全"], [true, "流動性高"], [false, "非台灣登記業者，台幣需透過其他管道"]] },
+  { name: "OKX", tags: ["加密貨幣"], url: "https://www.okx.com", color: "#111111",
+    region: "海外交易所；截至 2026-09 不在台灣金管會登記名單", platforms: "App、網頁、API、Web3 錢包",
+    intro: "大型海外交易所，合約與鏈上錢包功能完整。",
+    checks: [[true, "合約、跟單功能完整"], [true, "內建 Web3 錢包"], [false, "非台灣登記業者"]] },
+  { name: "Bybit", tags: ["加密貨幣"], url: "https://www.bybit.com", color: "#f7a600",
+    region: "海外交易所；非台灣金管會登記業者", platforms: "App、網頁、API",
+    intro: "以永續合約起家的海外交易所。",
+    checks: [[true, "合約介面好上手"], [true, "可接 TradingView 圖表"], [false, "非台灣登記業者"]] },
+  { name: "Bitget", tags: ["加密貨幣"], url: "https://www.bitget.com", color: "#00c2b8",
+    region: "海外交易所；非台灣金管會登記業者", platforms: "App、網頁、API",
+    intro: "以跟單交易聞名的海外交易所。",
+    checks: [[true, "跟單交易"], [true, "合約幣種多"], [false, "非台灣登記業者"]] },
+
+  // ── 期貨 ──
+  { name: "Interactive Brokers 盈透", tags: ["期貨", "外匯", "CFD"], url: "https://www.interactivebrokers.com", color: "#d81e05",
+    region: "美國 SEC／CFTC、英國 FCA、香港 SFC 等多地監管", platforms: "TWS、IBKR App、網頁、API",
+    intro: "全球多市場券商，一個帳戶交易美股、全球期貨、外匯。",
+    checks: [[true, "全球期貨交易所都有"], [true, "手續費低"], [false, "介面複雜，新手要花時間學"]] },
+  { name: "元大期貨", tags: ["期貨"], url: "https://www.yuantafutures.com.tw", color: "#0050a0",
+    region: "台灣金管會核准期貨商", platforms: "App、桌機看盤軟體",
+    intro: "台灣大型期貨商，可下台指期與海外期貨。",
+    checks: [[true, "台灣合法期貨商"], [true, "台指期、海期都能下"], [false, "海期手續費比海外券商高"]] },
+  { name: "群益期貨", tags: ["期貨"], url: "https://www.capitalfutures.com.tw", color: "#b5121b",
+    region: "台灣金管會核准期貨商", platforms: "App、桌機看盤軟體、API",
+    intro: "台灣老牌期貨商，提供下單 API。",
+    checks: [[true, "台灣合法期貨商"], [true, "有程式交易 API"], [false, "海期手續費比海外券商高"]] },
+  { name: "NinjaTrader", tags: ["期貨", "交易輔助程式"], url: "https://ninjatrader.com", color: "#e05a1a",
+    region: "美國 CFTC／NFA 監管的期貨經紀商", platforms: "NinjaTrader 桌機、網頁、App",
+    intro: "美國期貨經紀商兼看盤平台，很多 Prop 公司指定使用。",
+    checks: [[true, "微型期貨（MES、MNQ）"], [true, "很多 Prop 公司支援"], [false, "進階功能要買授權"]] },
+  { name: "Tradovate", tags: ["期貨"], url: "https://www.tradovate.com", color: "#2c7be5",
+    region: "美國期貨經紀商（NinjaTrader 集團）", platforms: "網頁、App、桌機",
+    intro: "雲端期貨下單平台，常見於期貨 Prop 考試。",
+    checks: [[true, "雲端下單、免安裝"], [true, "Prop 公司常用"], [false, "圖表功能較陽春"]] },
+  { name: "AMP Futures", tags: ["期貨"], url: "https://www.ampfutures.com", color: "#3a3a3a",
+    region: "美國 CFTC／NFA 監管的期貨經紀商", platforms: "可接 50+ 種平台（CQG、Rithmic 等）",
+    intro: "低門檻的美國期貨經紀商，可搭配多種看盤軟體。",
+    checks: [[true, "入金門檻低"], [true, "可選多種平台"], [false, "客服與介面較陽春"]] },
+
+  // ── 外匯／CFD ──
+  { name: "IC Markets", tags: ["外匯", "CFD"], url: "https://www.icmarkets.com", color: "#1b3a6b",
+    region: "澳洲 ASIC、賽普勒斯 CySEC、塞席爾 FSA 等（2026 起品牌改稱 IC）", platforms: "MT4、MT5、cTrader、TradingView",
+    intro: "以低點差聞名的外匯 CFD 券商。",
+    checks: [[true, "Raw 帳戶點差低"], [true, "MT5、cTrader、TradingView 都有"], [false, "亞洲客戶多開在離岸實體，保障較少"]] },
+  { name: "Pepperstone", tags: ["外匯", "CFD"], url: "https://pepperstone.com", color: "#0a1f44",
+    region: "澳洲 ASIC、英國 FCA、杜拜、賽普勒斯、德國、巴哈馬、肯亞", platforms: "MT4、MT5、cTrader、TradingView",
+    intro: "多地監管的大型外匯 CFD 券商。",
+    checks: [[true, "多地一級監管"], [true, "平台選擇多"], [false, "部分地區槓桿受限"]] },
+  { name: "Exness", tags: ["外匯", "CFD"], url: "https://www.exness.com", color: "#f5c400",
+    region: "英國 FCA、賽普勒斯 CySEC、南非 FSCA 等多地", platforms: "MT4、MT5、Exness Terminal",
+    intro: "入金門檻低、出金快的外匯 CFD 券商。",
+    checks: [[true, "入金門檻低"], [true, "出金速度快"], [false, "高槓桿只在離岸實體"]] },
+  { name: "OANDA", tags: ["外匯", "CFD"], url: "https://www.oanda.com", color: "#111111",
+    region: "美國 CFTC／NFA、英國 FCA、澳洲 ASIC、新加坡 MAS 等", platforms: "MT4、MT5、OANDA 網頁、TradingView",
+    intro: "老牌外匯券商，美國、英國都有正式牌照。",
+    checks: [[true, "老牌、多地一級監管"], [true, "可接 TradingView"], [false, "點差不是最低"]] },
+
+  // ── 交易輔助程式 ──
+  { name: "TradingView", tags: ["交易輔助程式"], url: "https://www.tradingview.com", color: "#131722",
+    platforms: "網頁、桌機、App", intro: "最多人用的看盤與畫圖平台，可寫 Pine 指標、設警報。",
+    checks: [[true, "圖表與社群最強"], [true, "可直接連多家券商下單"], [false, "多圖、多警報要付費"]] },
+  { name: "MetaTrader 5", tags: ["交易輔助程式"], url: "https://www.metatrader5.com", color: "#2a6fdb",
+    platforms: "桌機、App、網頁", intro: "外匯 CFD 券商最普遍的下單平台，可跑 EA 自動交易。",
+    checks: [[true, "免費、券商都支援"], [true, "可跑 EA"], [false, "介面較舊"]] },
+  { name: "cTrader", tags: ["交易輔助程式"], url: "https://ctrader.com", color: "#e0383e",
+    platforms: "桌機、網頁、App", intro: "介面現代的外匯 CFD 平台，部分 Prop 公司使用。",
+    checks: [[true, "介面清楚、深度報價"], [true, "免費"], [false, "支援的券商比 MT5 少"]] },
+  { name: "Sierra Chart", tags: ["交易輔助程式"], url: "https://www.sierrachart.com", color: "#4b5563",
+    platforms: "Windows 桌機", intro: "專業期貨看盤軟體，速度快、訂單流功能強。",
+    checks: [[true, "穩定、速度快"], [true, "訂單流工具"], [false, "學習門檻高"]] },
+  { name: "ATAS", tags: ["交易輔助程式"], url: "https://atas.net", color: "#2563eb",
+    platforms: "Windows 桌機", intro: "訂單流（Footprint）分析軟體，期貨與加密貨幣都能用。",
+    checks: [[true, "Footprint、Cluster 圖"], [true, "支援期貨和加密"], [false, "要付月費"]] },
+  { name: "Bookmap", tags: ["交易輔助程式"], url: "https://bookmap.com", color: "#0f766e",
+    platforms: "桌機", intro: "把掛單簿畫成熱力圖，看大單掛撤。",
+    checks: [[true, "掛單熱力圖"], [true, "期貨、加密都能接"], [false, "完整功能要付費"]] },
+  { name: "TradeZella", tags: ["交易輔助程式"], url: "https://www.tradezella.com", color: "#6d28d9",
+    platforms: "網頁", intro: "交易日誌軟體，匯入成交紀錄後自動統計勝率、盈虧比。",
+    checks: [[true, "自動統計績效"], [true, "支援多家券商匯入"], [false, "月費制"]] },
+  { name: "FX Replay", tags: ["交易輔助程式"], url: "https://www.fxreplay.com", color: "#0ea5e9",
+    platforms: "網頁", intro: "回放歷史行情練習交易，也能模擬 Prop 考試規則。",
+    checks: [[true, "回測練習方便"], [true, "可模擬考試規則"], [false, "月費制"]] },
+  { name: "Myfxbook", tags: ["交易輔助程式"], url: "https://www.myfxbook.com", color: "#1e40af",
+    platforms: "網頁、App", intro: "連結 MT4／MT5 帳戶，自動分析與公開驗證績效。",
+    checks: [[true, "免費"], [true, "可公開驗證績效"], [false, "主要支援 MT 平台"]] },
+];

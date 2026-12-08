@@ -1,0 +1,38 @@
+"use client";
+import { useState } from "react";
+import { TAGS, type Broker, type Tag } from "@/lib/brokers";
+
+export default function BrokerList({ list }: { list: Broker[] }) {
+  const [tag, setTag] = useState<Tag | "全部">("全部");
+  const shown = tag === "全部" ? list : list.filter((b) => b.tags.includes(tag));
+  const count = (t: Tag) => list.filter((b) => b.tags.includes(t)).length;
+  const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
+  return (
+    <>
+      <div role="group" aria-label="分類" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+        <button type="button" className="btn sm" aria-pressed={tag === "全部"} onClick={() => setTag("全部")} style={tag === "全部" ? active : undefined}>全部（{list.length}）</button>
+        {TAGS.map((t) => (
+          <button key={t} type="button" className="btn sm" aria-pressed={tag === t} onClick={() => setTag(t)} style={tag === t ? active : undefined}>{t}（{count(t)}）</button>
+        ))}
+      </div>
+      <div className="grid2">
+        {shown.map((b) => (
+          <article key={b.name} className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <div aria-hidden="true" style={{ width: 46, height: 46, borderRadius: 12, background: b.color, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 18, flex: "none" }}>{b.name.slice(0, 1)}</div>
+              <div style={{ minWidth: 0 }}>
+                <h3 style={{ fontSize: 18 }}>{b.name}</h3>
+                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{b.tags.map((t) => <span key={t} className="pill">{t}</span>)}</div>
+              </div>
+            </div>
+            <p style={{ margin: 0, fontSize: 15 }}>{b.intro}</p>
+            {b.region ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🛡️ {b.region}</p> : null}
+            {b.platforms ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🖥️ {b.platforms}</p> : null}
+            <div className="checks">{b.checks.map(([ok, t]) => <span key={t} className="ck">{ok ? "✔️" : "❌"} {t}</span>)}</div>
+            <div style={{ marginTop: "auto" }}><a className="btn sm light" href={b.url} target="_blank" rel="noopener noreferrer nofollow">前往官網 ↗</a></div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
