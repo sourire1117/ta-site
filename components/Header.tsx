@@ -12,7 +12,7 @@ export default async function Header() {
   return (
     <header className="top">
       <div className="wrap">
-        <Link href="/" className="logo"><b>TA</b><span>TA<small> · 交易助教</small></span></Link>
+        <Link href="/" className="logo" aria-label="TA 交易助教 首頁"><img src="/brand/ta-mark.webp" alt="TA" width={56} height={30} /><small>Trading Assistant</small></Link>
         <NavTabs />
         {user ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>

@@ -27,7 +27,7 @@ export default function Traders() {
         <h2 id="boards" style={{ fontSize: 22, marginBottom: 12 }}>討論版</h2>
         <div className="grid2">
           {BOARDS.map(([i, t, d], n) => (
-            <div className="card" key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start", ...(n === 0 ? { borderColor: "#5f82aa" } : {}) }}>
+            <div className="card" key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start", ...(n === 0 ? { borderColor: "#8b6cf0" } : {}) }}>
               <div style={{ fontSize: 30 }}>{i}</div>
               <div>
                 <h3 style={{ fontSize: 18 }}>{t} <span className="pill" style={{ marginLeft: 6 }}>即將開放</span></h3>

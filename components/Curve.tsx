@@ -4,11 +4,12 @@ export type Series = { name: string; color: string; points: { d: string; v: numb
 export const PALETTE = ["#8fb0d4", "#6fb3a1", "#cbb07a", "#d58a92", "#a99bd1", "#7fc4c9", "#d9a477", "#9fbf7a", "#c98bb9", "#b7c2cc", "#e0c36a", "#7d9fd8", "#c7a08e"];
 
 const fmt = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
+const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * 32).toLocaleString("en-US");
 
 export default function Curve({ series, height = 260 }: { series: Series[]; height?: number }) {
   const all = series.flatMap((s) => s.points);
   if (all.length < 2) return <p className="mut">紀錄還不夠畫曲線。</p>;
-  const W = 1000, H = height, L = 64, R = 16, T = 12, B = 28;
+  const W = 1000, H = height, L = 64, R = 16, T = 18, B = 28;
   const t = (d: string) => new Date(d + "T00:00:00Z").getTime();
   const t0 = Math.min(...all.map((p) => t(p.d))), t1 = Math.max(...all.map((p) => t(p.d)));
   const lo = Math.min(0, ...all.map((p) => p.v)), hi = Math.max(0, ...all.map((p) => p.v));
@@ -37,22 +38,23 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img"
-        aria-label={series.map((s) => `${s.name} ${fmt(s.points[s.points.length - 1]?.v ?? 0)}`).join("，")}>
+        aria-label={series.map((s) => `${s.name} ${fmt(s.points[s.points.length - 1]?.v ?? 0)} USD`).join("，")}>
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#34465a" : "#1a222c"} strokeDasharray={v === 0 ? "4 4" : undefined} />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#34343f" : "#1b1b22"} strokeDasharray={v === 0 ? "4 4" : undefined} />
             <text x={L - 8} y={y(v) + 4} textAnchor="end" fill="#8a97a6" fontSize="12">{fmt(v)}</text>
           </g>
         ))}
+        <text x={L - 8} y={T - 2} textAnchor="end" fill="#6f6f7c" fontSize="11">USD</text>
         {lo < 0 && hi > 0 ? (
           <g>
-            <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#4b6f96" strokeDasharray="5 4" />
-            <text x={L - 8} y={y(0) + 4} textAnchor="end" fill="#a9c2dc" fontSize="12">回水線 0</text>
+            <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#5a4a8a" strokeDasharray="5 4" />
+            <text x={L - 8} y={y(0) + 4} textAnchor="end" fill="#c4b5fd" fontSize="12">回水線 0</text>
           </g>
         ) : null}
         {years.map((d) => (
           <g key={d}>
-            <line x1={x(d)} x2={x(d)} y1={T} y2={H - B} stroke="#1a222c" />
+            <line x1={x(d)} x2={x(d)} y1={T} y2={H - B} stroke="#1b1b22" />
             <text x={x(d) + 4} y={H - 8} fill="#8a97a6" fontSize="12">{d.slice(0, 4)}</text>
           </g>
         ))}
@@ -72,7 +74,7 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
           <path key={s.name} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={s.bold ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" opacity={s.bold ? 1 : 0.85} />
         ))}
       </svg>
-      {series.length > 1 ? (
+      {series.length ? (
         <ul style={{ listStyle: "none", padding: 0, margin: "10px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 16px", fontSize: 13 }}>
           {[...series].sort((a, b) => (a.points.at(-1)?.v ?? 0) - (b.points.at(-1)?.v ?? 0)).map((s) => {
             const v = s.points.at(-1)?.v ?? 0;
@@ -80,7 +82,8 @@ export default function Curve({ series, height = 260 }: { series: Series[]; heig
               <li key={s.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <span style={{ width: 14, height: 3, background: s.color, borderRadius: 2 }} />
                 <span>{s.name}</span>
-                <span className={"num " + (v < 0 ? "neg" : "pos")}>{fmt(v)}</span>
+                <span className={"num " + (v < 0 ? "neg" : "pos")}>{fmt(v)} USD</span>
+                <span className="num mut">（{twd(v)}）</span>
               </li>
             );
           })}
