@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   ["/ledger", "我的帳本"],
   ["/firms", "PropFirm 交易大整理"],
-  ["/brokers", "券商與工具"],
+  ["/brokers", "交易所與輔助工具"],
   ["/traders", "交易員社群"],
   ["/help", "Support & FAQ"],
 ];

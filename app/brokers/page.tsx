@@ -1,14 +1,14 @@
 import { BROKERS } from "@/lib/brokers";
 import BrokerList from "./BrokerList";
 
-export const metadata = { title: "券商與工具 · TA 交易助教" };
+export const metadata = { title: "交易所與輔助工具 · TA 交易助教" };
 
 export default function Brokers() {
   return (
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>知名券商與交易輔助程式</h1>
+          <h1>交易所與輔助工具</h1>
           <p>加密貨幣、期貨、外匯、CFD 的常見券商，加上看盤、訂單流、交易日誌等工具，用 ✔️ ❌ 一眼看懂。</p>
         </div>
       </div>
