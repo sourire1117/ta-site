@@ -1,3 +1,4 @@
+import Zoomable from "./Zoomable";
 // 每月累積折線圖（Notion 風格）：每個月一個點，點上標金額，線下淡淡的面積。純 SVG。
 export type MSeries = { name: string; color: string; values: (number | null)[] };
 
@@ -23,8 +24,8 @@ export default function MonthlyLine({ months, series, height = 300, labels = tru
   const labelEvery = Math.max(1, Math.ceil(months.length / 18));
   return (
     <div>
-      <div style={{ overflowX: "auto" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: Math.max(560, months.length * 34), height: "auto", display: "block" }} role="img"
+      <Zoomable>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img"
         aria-label={series.map((s) => { const v = [...s.values].reverse().find((n) => n != null) ?? 0; return `${s.name} ${usd(v)} USD`; }).join("，")}>
         <text x={L - 8} y={12} textAnchor="end" fill="#8a94a3" fontSize="11">USD</text>
         {ticks.map((v, i) => (
@@ -60,7 +61,7 @@ export default function MonthlyLine({ months, series, height = 300, labels = tru
           );
         })}
       </svg>
-      </div>
+      </Zoomable>
       <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 13 }}>
         {series.map((s) => {
           const v = [...s.values].reverse().find((n) => n != null) ?? 0;

@@ -1,6 +1,7 @@
 "use client";
 // 每月對比長條圖：可以選年份／區間，也可以左右滑動（純 SVG）
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import Zoomable from "./Zoomable";
 
 export type Month = { m: string; cost: number; soft: number; payout: number };
 
@@ -11,19 +12,16 @@ const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 
 export default function MonthlyBars({ months, costLabel, payoutLabel }: { months: Month[]; costLabel: string; payoutLabel: string }) {
   const years = useMemo(() => [...new Set(months.map((m) => m.m.slice(0, 4)))], [months]);
   const [range, setRange] = useState("all");
-  const box = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => {
     if (range === "all") return months;
     if (range === "12") return months.slice(-12);
     if (range === "6") return months.slice(-6);
     return months.filter((m) => m.m.startsWith(range));
   }, [months, range]);
-  // 一進來先捲到最新的月份
-  useEffect(() => { const el = box.current; if (el) el.scrollLeft = el.scrollWidth; }, [shown]);
 
   if (!months.length) return <p className="mut">還沒有資料。</p>;
-  const COL = 80, L = 56, R = 12, T = 28, B = 40, H = 320;
-  const W = Math.max(700, L + R + COL * shown.length);
+  const COL = 60, L = 56, R = 12, T = 28, B = 40, H = 320;
+  const W = Math.max(760, L + R + COL * shown.length);
   const max = Math.max(1, ...shown.flatMap((m) => [m.cost, m.soft, m.payout]));
   const step = (W - L - R) / shown.length;
   const bw = Math.max(5, Math.min(16, step * 0.24));
@@ -41,8 +39,8 @@ export default function MonthlyBars({ months, costLabel, payoutLabel }: { months
             style={range === k ? { background: "var(--soft)", borderColor: "#bcd0ee", color: "var(--acc2)", fontWeight: 600 } : undefined}>{t}</button>
         ))}
       </div>
-      <div ref={box} style={{ overflowX: "auto", paddingBottom: 6 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: "block", maxWidth: "none" }} role="img"
+      <Zoomable>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: "auto" }} role="img"
           aria-label={`每月${costLabel}與${payoutLabel}，共 ${shown.length} 個月`}>
           <text x={L - 8} y={12} textAnchor="end" fill="#8a94a3" fontSize="11">USD</text>
           {ticks.map((v) => (
@@ -73,7 +71,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel }: { months
             );
           })}
         </svg>
-      </div>
+      </Zoomable>
       <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 13 }}>
         <li className="mut">{shown[0]?.m} ～ {shown[shown.length - 1]?.m}</li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: COST, borderRadius: 3 }} />{costLabel}<span className="num neg">{usd(totC)}</span><span className="num mut">（{twd(totC)}）</span></li>
