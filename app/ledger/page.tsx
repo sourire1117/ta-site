@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { fmtTWD, fmtUSD, INCOME, type Rec } from "@/lib/constants";
-import Curve, { type Series } from "@/components/Curve";
+import MonthlyLine, { type MSeries } from "@/components/MonthlyLine";
 import MonthlyBars, { type Month } from "@/components/MonthlyBars";
 import AIUpload from "./AIUpload";
 import AddForm from "./AddForm";
@@ -21,15 +21,36 @@ export default async function Ledger() {
   const companies = new Set(R.map((r) => r.company)).size;
   const exams = R.filter((r) => r.type === "考試費" || r.type === "重置費").length;
   const payouts = R.filter((r) => r.type === "Propfirm出金" || r.type === "券商出金").length;
-  // 累積曲線：依日期把金額一筆一筆加上去
-  const cum = (rows: Rec[]) => { let a = 0; return rows.map((r) => ({ d: r.date, v: (a += r.usd) })); };
   const isExam = (r: Rec) => r.category === "CFD考試" || r.category === "期貨考試";
-  const totalSeries: Series[] = [{ name: "整體總盈虧", color: all < 0 ? "#d58a92" : "#6fb3a1", points: cum(R), bold: true }];
-  // 考試 vs 券商：各一條線
-  const splitSeries: Series[] = [
-    { name: "考試", color: "#a78bfa", points: cum(R.filter(isExam)), bold: true },
-    { name: "券商", color: "#d4d4de", points: cum(R.filter((r) => r.category === "券商Live")), bold: true },
-  ].filter((s) => s.points.length);
+  // 每月累積：月份軸從第一筆到最後一筆；所有線都從同一個起點（0）開始
+  const allMonths: string[] = [];
+  if (R.length) {
+    let [yy, mm] = R[0].date.slice(0, 7).split("-").map(Number);
+    const end = R[R.length - 1].date.slice(0, 7);
+    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; allMonths.push(k); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
+  }
+  const startMonth = (() => { if (!R.length) return ""; let [y, m] = R[0].date.slice(0, 7).split("-").map(Number); m--; if (!m) { m = 12; y--; } return `${y}-${String(m).padStart(2, "0")}`; })();
+  const monthly = (f: (r: Rec) => boolean) => {
+    const rows = R.filter(f);
+    if (!rows.length) return [null, ...allMonths.map(() => null)];
+    const byM = new Map<string, number>();
+    rows.forEach((r) => byM.set(r.date.slice(0, 7), (byM.get(r.date.slice(0, 7)) ?? 0) + r.usd));
+    let acc = 0;
+    return [0, ...allMonths.map((m) => (acc += byM.get(m) ?? 0))]; // 每條線都從第一個月的 0 開始
+  };
+  const axisMonths = startMonth ? ["起點", ...allMonths] : allMonths;
+  const BLUE = "#4f7fd9", ORANGE = "#e0a24a", SLATE = "#7b8aa3";
+  const totalLine: MSeries[] = [{ name: "整體總盈虧", color: BLUE, values: monthly(() => true) }];
+  const examLine: MSeries[] = [{ name: "考試總盈虧", color: BLUE, values: monthly(isExam) }];
+  const cfdFut: MSeries[] = [
+    { name: "CFD考試", color: BLUE, values: monthly((r) => r.category === "CFD考試") },
+    { name: "期貨考試", color: ORANGE, values: monthly((r) => r.category === "期貨考試") },
+  ].filter((s) => s.values.some((v) => v != null));
+  const splitLine: MSeries[] = [
+    { name: "考試", color: BLUE, values: monthly(isExam) },
+    { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live") },
+  ].filter((s) => s.values.some((v) => v != null));
+  const brokerLine: MSeries[] = [{ name: "券商總盈虧", color: SLATE, values: monthly((r) => r.category === "券商Live") }];
 
   // 每月：考試花費 vs Propfirm 出金（中間沒資料的月份補 0）
   const examRows = R.filter(isExam);
@@ -66,9 +87,14 @@ export default async function Ledger() {
         </div>
         {R.length > 1 ? (
           <>
-            <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總；零線以下就是還沒回水"><Curve series={totalSeries} /></ChartCard>
-            <ChartCard title="考試與券商曲線" sub="紫線是考試（考試費、重置費、Propfirm 出金），銀線是券商（入金、出金、目前餘額）"><Curve series={splitSeries} height={300} /></ChartCard>
-            <ChartCard title="每月對比：考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，綠色是當月 Propfirm 出金；滑鼠移到長條上可以看金額"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
+            <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總，每個月底的累積金額"><MonthlyLine months={axisMonths} series={totalLine} /></ChartCard>
+            <ChartCard title="考試與券商曲線" sub="藍線是考試、灰線是券商，兩條線都從同一個起點 US$0 開始往下累積"><MonthlyLine months={axisMonths} series={splitLine} /></ChartCard>
+            <h2 style={{ fontSize: 20, margin: "30px 0 4px" }}>🎯 考試（CFD考試＋期貨考試）</h2>
+            <p className="mut" style={{ fontSize: 14, margin: 0 }}>只算考試費、重置費、其他費用和 Propfirm 出金，不含券商入出金。</p>
+              <ChartCard title="① 考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
+              <ChartCard title="② CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
+            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，綠色是當月 Propfirm 出金；可以選年份或區間，也可以左右滑動"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="Propfirm 出金" /></ChartCard>
+            <ChartCard title="🏦 券商曲線" sub="入金、出金、目前餘額，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={brokerLine} /></ChartCard>
           </>
         ) : null}
         <div className="grid2" style={{ marginTop: 18 }}>
