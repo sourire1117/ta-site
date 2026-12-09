@@ -11,7 +11,7 @@ const TABS = [
   ["/brokers", "交易所與輔助工具", "交易所"],
   ["/calculator", "倉位換算", "倉位換算"],
   ["/traders", "出金論壇", "出金論壇"],
-  ["/help", "Support & FAQ", "FAQ"],
+  ["/help", "FAQ", "FAQ"],
 ];
 
 export default function NavTabs({ payoutTimes = [] }: { payoutTimes?: string[] }) {
