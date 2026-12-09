@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { fmtTWD, fmtUSD, type Rec, type RecType } from "@/lib/constants";
 import { deleteRecord } from "./actions";
+import { askLogin } from "@/components/LoginModal";
 
-export default function RecordTable({ rows, incomeTypes }: { rows: Rec[]; incomeTypes: RecType[] }) {
+export default function RecordTable({ rows, incomeTypes, demo = false }: { rows: Rec[]; incomeTypes: RecType[]; demo?: boolean }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState(10);
@@ -37,7 +38,7 @@ export default function RecordTable({ rows, incomeTypes }: { rows: Rec[]; income
               <td className={"r num " + (r.type === "券商餘額" ? "blu" : incomeTypes.includes(r.type) ? "pos" : "neg")}>{fmtUSD(r.usd)} <small style={{ fontSize: 11, opacity: .7 }}>USD</small><br /><small className="mut" style={{ fontSize: 12 }}>{fmtTWD(r.usd)}</small></td>
               <td className="mut">{r.account_size}</td>
               <td className="mut" style={{ fontSize: 13 }}>{r.note}</td>
-              <td><button className="btn sm" disabled={pending} aria-label={`刪除 ${r.date} ${r.company}`} onClick={() => { if (confirm(`刪除 ${r.date} ${r.company} ${fmtUSD(r.usd)}？`)) start(async () => { await deleteRecord(r.id); }); }}>刪除</button></td>
+              <td><button className="btn sm" disabled={pending} aria-label={`刪除 ${r.date} ${r.company}`} onClick={() => { if (demo) return askLogin("/ledger"); if (confirm(`刪除 ${r.date} ${r.company} ${fmtUSD(r.usd)}？`)) start(async () => { await deleteRecord(r.id); }); }}>刪除</button></td>
             </tr>
           ))}
         </tbody>

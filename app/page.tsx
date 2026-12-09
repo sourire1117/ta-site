@@ -4,5 +4,5 @@ import { supabaseServer } from "@/lib/supabase/server";
 export default async function Home() {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
-  redirect(data.user ? "/ledger" : "/calculator");
+  redirect("/ledger"); // 沒登入看到的是 TEST 示範帳本
 }

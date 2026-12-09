@@ -90,7 +90,7 @@ export default function Calc() {
           <div role="tablist" aria-label="商品類別" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 4, borderRadius: 12, marginBottom: 10 }}>
             {GROUPS.map((g) => (
               <button key={g} role="tab" type="button" aria-selected={group === g} onClick={() => { setGroup(g); pick(PRESETS.find((x) => x.group === g)!.key); }}
-                style={{ flex: 1, minHeight: 36, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 500, background: group === g ? "#fff" : "transparent", color: group === g ? "var(--ink)" : "var(--mut)", boxShadow: group === g ? "0 1px 3px #1f27331a" : "none" }}>{g}</button>
+                style={{ flex: 1, minHeight: 36, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 500, background: group === g ? "var(--card)" : "transparent", color: group === g ? "var(--ink)" : "var(--mut)", boxShadow: group === g ? "0 1px 3px #1f27331a" : "none" }}>{g}</button>
             ))}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>

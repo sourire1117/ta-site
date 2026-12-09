@@ -19,10 +19,11 @@ export async function middleware(req: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getUser();
-  // 沒登入只能看 FAQ、倉位換算、登入頁與法律頁；其他（帳本、PropFirm 整理、交易所、出金論壇、帳戶）要先登入
+  // 沒登入只能看 FAQ、倉位換算、示範帳本、登入頁與法律頁；其他（PropFirm 整理、交易所、出金論壇、帳戶）要先登入
   const p = req.nextUrl.pathname;
-  const members = ["/ledger", "/account", "/firms", "/brokers", "/traders"];
-  if (!data.user && members.some((m) => p === m || p.startsWith(m + "/"))) {
+  const members = ["/account", "/brokers", "/traders"];
+  const gated = members.some((m) => p === m || p.startsWith(m + "/")) || p.startsWith("/firms/"); // PropFirm 排名可看，詳細頁要登入
+  if (!data.user && gated) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(p)}`;

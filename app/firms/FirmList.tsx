@@ -5,8 +5,10 @@ import { useState } from "react";
 import { TIERS, type Firm } from "@/lib/firms";
 import Stars from "@/components/Stars";
 import FirmLogo from "@/components/FirmLogo";
+import { askLogin } from "@/components/LoginModal";
 
-export default function FirmList({ firms }: { firms: Firm[] }) {
+export default function FirmList({ firms, loggedIn = true }: { firms: Firm[]; loggedIn?: boolean }) {
+  const lock = (slug: string) => (e: React.MouseEvent) => { if (!loggedIn) { e.preventDefault(); askLogin(`/firms/${slug}`); } };
   const [f, setF] = useState<"all" | "期貨" | "CFD" | "加密貨幣">("all");
   const [copied, setCopied] = useState("");
   const list = firms.filter((x) => f === "all" || x.cat === f);
@@ -30,16 +32,18 @@ export default function FirmList({ firms }: { firms: Firm[] }) {
                 <div className="firm" key={x.slug}>
                   <FirmLogo firm={x} />
                   <div>
-                    <h3><Link href={`/firms/${x.slug}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{x.name}</Link></h3>
+                    <h3><Link href={`/firms/${x.slug}`} onClick={lock(x.slug)} style={{ color: "var(--ink)", textDecoration: "none" }}>{x.name}</Link></h3>
                     <div className="sub">{x.cat} · {x.plan}</div>
                     <div style={{ marginTop: 4 }}><Stars r={x.rating} compact /></div>
                   </div>
                   <div className="checks">{x.checks.map(([tt, ok, d]) => <span className="ck" key={tt} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {tt}</span>)}</div>
                   <div className="side">
-                    {x.code ? (
+                    {!loggedIn ? (
+                      <button className="btn sm" onClick={lock(x.slug)}>登入看折扣碼</button>
+                    ) : x.code ? (
                       <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
                     ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
-                    <Link className="btn pri sm" href={`/firms/${x.slug}`}>看詳細規則</Link>
+                    <Link className="btn pri sm" href={`/firms/${x.slug}`} onClick={lock(x.slug)}>看詳細規則</Link>
                     <a className="btn light sm" href={x.url} target="_blank" rel="noopener noreferrer">{x.official === false ? "更多資料" : "官網"}</a>
                   </div>
                 </div>

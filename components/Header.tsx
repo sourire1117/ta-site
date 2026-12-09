@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import NavTabs from "./NavTabs";
-import SignOut from "./SignOut";
+import LoginModal from "./LoginModal";
+import LoginLinks from "./LoginLinks";
+import UserMenu, { Gear } from "./UserMenu";
 import Inbox from "./Inbox";
 import { avatarOf } from "@/lib/avatar";
 import PayoutTicker from "./PayoutTicker";
@@ -18,19 +20,15 @@ export default async function Header() {
     <header className="top">
       <div className="wrap">
         <div className="brand">
-          <Link href="/" className="logo" aria-label="TA PropFirm 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><span className="logo-txt"><small>Trading Assistant</small><em>華語區最大統整平台</em></span></Link>
+          <Link href="/" className="logo" aria-label="TA PropFirm 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><span className="logo-txt"><small>Trading Assistant</small><em>華語區最優秀統整平台</em></span></Link>
         </div>
         <NavTabs payoutTimes={payouts.map((p) => p.created_at)} loggedIn={!!user} />
         <div className="userbar">
         <Inbox payouts={payouts} news={news} />
         {user ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
-            {avatar ? <img src={avatar} alt="" width={32} height={32} style={{ borderRadius: "50%" }} referrerPolicy="no-referrer" /> : null}
-            <Link href="/account" style={{ color: "var(--ink)", textDecoration: "none" }} title="帳戶與資料">{name}</Link>
-            <SignOut />
-          </div>
+          <UserMenu name={name} avatar={avatar ?? ""} />
         ) : (
-          <Link href="/login" className="btn light sm">用 Google 登入</Link>
+          <><Link href="/settings" className="gear" aria-label="設定" title="設定"><Gear /></Link><Link href="/login" className="btn light sm login-free">免費登入<span className="free-dot">FREE</span></Link><LoginModal /><LoginLinks /></>
         )}
         </div>
       </div>

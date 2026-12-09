@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { askLogin } from "./LoginModal";
 
 const KEY = "ta-traders-seen"; // 上次看出金論壇的時間
 
@@ -14,7 +15,7 @@ const TABS = [
   ["/help", "FAQ", "FAQ"],
 ];
 
-const OPEN = ["/calculator", "/help"]; // 沒登入也能看的分頁
+const OPEN = ["/ledger", "/firms", "/calculator", "/help"]; // 沒登入也能看的分頁（帳本是示範資料、PropFirm 只看排名）
 
 export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payoutTimes?: string[]; loggedIn?: boolean }) {
   const path = usePathname();
@@ -31,8 +32,8 @@ export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payout
   return (
     <nav className="tabs" aria-label="主選單">
       {TABS.map(([href, label, short]) => (
-        <Link key={href} href={!loggedIn && !OPEN.includes(href) ? `/login?next=${href}` : href} aria-current={path.startsWith(href) ? "page" : undefined} className="tab-link" title={!loggedIn && !OPEN.includes(href) ? "登入後即可查看" : undefined}>
-          {!loggedIn && !OPEN.includes(href) ? <span className="lock" aria-label="需登入">🔒</span> : null}<span className="tl">{label}</span><span className="ts">{short}</span>
+        <Link key={href} href={!loggedIn && !OPEN.includes(href) ? `/login?next=${href}` : href} aria-current={path.startsWith(href) ? "page" : undefined} className="tab-link" onClick={!loggedIn && !OPEN.includes(href) ? (e) => { e.preventDefault(); askLogin(href); } : undefined} title={!loggedIn && !OPEN.includes(href) ? "登入後即可查看" : undefined}>
+          <span className="tl">{label}</span><span className="ts">{short}</span>
           {href === "/traders" && unread ? <span className="badge" aria-label={`${unread} 則新出金`}>{unread > 99 ? "99+" : unread}</span> : null}
         </Link>
       ))}

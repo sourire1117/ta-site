@@ -1,14 +1,14 @@
 "use client";
-// 通知：出金通知、網站更新、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
+// 通知：網站更新、論壇發布（TA 認證出金）、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Announcement, Payout } from "@/lib/payouts";
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 const KEY = "ta-inbox-seen";
-type Item = { key: string; type: "payout" | "update" | "event"; at: string; p?: Payout; a?: Announcement };
-const TABS = [["all", "全部"], ["payout", "出金"], ["update", "網站更新"], ["event", "活動抽獎"]] as const;
-const ICON = { payout: "🎉", update: "🆕", event: "🎁" };
+type Item = { key: string; type: "forum" | "update" | "event"; at: string; p?: Payout; a?: Announcement };
+const TABS = [["all", "全部"], ["update", "網站更新"], ["forum", "論壇發布"], ["event", "活動抽獎"]] as const;
+const ICON = { forum: "🎉", update: "🆕", event: "🎁" };
 const mmdd = (s: string) => { const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
 
 export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Announcement[] }) {
@@ -24,7 +24,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
     return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", esc); };
   }, []);
   const items: Item[] = [
-    ...payouts.map((p) => ({ key: "p" + p.id, type: "payout" as const, at: p.created_at, p })),
+    ...payouts.map((p) => ({ key: "p" + p.id, type: "forum" as const, at: p.created_at, p })),
     ...news.map((a) => ({ key: "a" + a.id, type: a.kind, at: a.created_at, a })),
   ].sort((x, y) => y.at.localeCompare(x.at));
   const unread = seen === null ? 0 : items.filter((i) => i.at > seen).length;
@@ -45,12 +45,12 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
         <div role="dialog" aria-label="通知" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <b style={{ fontSize: 16 }}>🔔 通知</b>
-            <span className="mut" style={{ fontSize: 12 }}>出金只顯示 TA 認證過的</span>
+            <span className="mut" style={{ fontSize: 12 }}>論壇只顯示 TA 認證過的出金</span>
           </div>
           <div role="tablist" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 3, borderRadius: 10, marginBottom: 10 }}>
             {TABS.map(([k, l]) => (
               <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}
-                style={{ flex: 1, border: 0, borderRadius: 8, minHeight: 30, fontSize: 13, cursor: "pointer", background: tab === k ? "#fff" : "transparent", color: tab === k ? "var(--ink)" : "var(--mut)", boxShadow: tab === k ? "0 1px 2px #1f27331a" : "none" }}>{l}</button>
+                style={{ flex: 1, border: 0, borderRadius: 8, minHeight: 30, fontSize: 13, cursor: "pointer", background: tab === k ? "var(--card)" : "transparent", color: tab === k ? "var(--ink)" : "var(--mut)", boxShadow: tab === k ? "0 1px 2px #1f27331a" : "none" }}>{l}</button>
             ))}
           </div>
           {shown.length ? (
@@ -61,7 +61,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                   <>
                     <div style={{ fontSize: 14 }}><b>{i.p.trader}</b> 在 <b>{i.p.firm}</b> 出金</div>
                     <div className="num" style={{ marginTop: 2 }}><span className="pos" style={{ fontWeight: 600 }}>{usd(i.p.amount_usd)} USD</span> <span className="mut" style={{ fontSize: 13 }}>NT${Math.round(i.p.amount_usd * 32).toLocaleString("en-US")}</span></div>
-                    <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>✔ TA 已認證 · {i.p.payout_date.slice(5).replace("-", "/")} · 在出金論壇查看 →</div>
+                    <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>論壇發布 · ✔ TA 已認證 · {i.p.payout_date.slice(5).replace("-", "/")} · 在出金論壇查看 →</div>
                   </>
                 ) : (
                   <>
@@ -70,7 +70,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                     <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>{i.type === "event" ? "活動抽獎" : "網站更新"} · {mmdd(i.at)}{i.a!.link ? " · 點我查看 →" : ""}</div>
                   </>
                 );
-                const style = { display: "flex", gap: 10, background: fresh ? "#eaf1fc" : "var(--soft)", borderRadius: 10, padding: "9px 11px", color: "var(--ink)", textDecoration: "none" } as const;
+                const style = { display: "flex", gap: 10, background: fresh ? "var(--fresh, #eaf1fc)" : "var(--soft)", borderRadius: 10, padding: "9px 11px", color: "var(--ink)", textDecoration: "none" } as const;
                 const body = <><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1.4 }}>{ICON[i.type]}</span><div style={{ minWidth: 0 }}>{inner}</div></>;
                 const href = i.p ? `/traders#p-${i.p.id}` : i.a?.link;
                 return <li key={i.key}>{href ? <Link href={href} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
