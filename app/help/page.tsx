@@ -32,6 +32,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
       <div className="hero">
         <div className="wrap">
           <h1>Support & FAQ</h1>
+          <p>常見問題都整理在這裡；找不到答案就直接聯絡我們，Discord 在線時秒回，Email 最慢 12 小時內回覆。</p>
         </div>
       </div>
       <div className="wrap band">

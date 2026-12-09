@@ -17,7 +17,7 @@ export default function Footer() {
           </nav>
           <nav aria-label="會員服務">
             <h2>會員服務</h2>
-            <Link href="/account">帳戶與資料</Link><Link href="/help">Support & FAQ</Link><Link href="/help#contact">聯絡我們</Link>
+            <Link href="/account">帳戶與資料</Link><Link href="/help">Support & FAQ</Link><Link href="/traders">出金論壇</Link><Link href="/calculator">倉位換算</Link>
           </nav>
           <div aria-label="聯絡方式">
             <h2>聯絡方式</h2>

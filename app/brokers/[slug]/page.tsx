@@ -20,7 +20,7 @@ export default async function BrokerDetail({ params }: { params: Promise<{ slug:
   return (
     <main>
       <div className="wrap band" style={{ maxWidth: 920 }}>
-        <Link href="/brokers" className="mut" style={{ fontSize: 14, textDecoration: "none" }}>← 回交易所與輔助工具</Link>
+        <div className="detail-top"><Link href="/brokers" className="back-link">← 返回交易所與輔助工具</Link></div>
         <div className="card" style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <div className="mono" style={{ width: 64, height: 64, display: "grid", placeItems: "center" }}><img src={`/brokers/${b.logo}.png`} alt={`${b.name} logo`} style={{ objectFit: "contain" }} /></div>
           <div style={{ flex: 1, minWidth: 200 }}>

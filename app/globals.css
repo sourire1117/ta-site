@@ -58,7 +58,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color
 @media(max-width:700px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .legal h2{font-size:19px;margin:26px 0 8px}.legal h2:first-child{margin-top:0}.legal p,.legal li{color:#3a4453;font-size:15px}.legal ul{padding-left:1.2em;margin:6px 0}.legal li{margin:4px 0}
-.consent{display:flex;gap:10px;align-items:flex-start;justify-content:center;max-width:30em;margin:22px auto 0;font-size:14px;color:var(--mut);text-align:left}.consent input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.consent{display:flex;gap:10px;align-items:flex-start;justify-content:center;max-width:36em;margin:22px auto 0;font-size:14px;color:var(--mut);text-align:left}.consent input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
 .contact{display:flex;flex-direction:column;gap:8px}.contact span{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.contact a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none}.contact a:hover{color:var(--acc)}.contact svg{width:16px;height:16px;flex:none}
 .foot-top{padding-bottom:18px;border-bottom:1px solid var(--line)}
 .foot-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -281,3 +281,30 @@ nav.tabs a.tab-link{position:relative}
 .mc-k.op{background:#eaf1fc;color:var(--acc2)}
 .mc-k.clr{color:var(--neg)}
 .mc-k.eq{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* ── 細節美化 ── */
+/* 頁首：寬螢幕一行排完；窄螢幕選單獨立一列、可左右滑，不會重疊 */
+nav.tabs a{flex:none}
+@media (min-width:1200px){header.top .wrap{flex-wrap:nowrap}nav.tabs a{padding:0 11px;font-size:15px}}
+@media (max-width:1199px){nav.tabs{order:3;width:100%;max-width:100%;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}nav.tabs::-webkit-scrollbar{display:none}}
+@media (max-width:640px){.greet{max-width:calc(100vw - 150px)}header.top .wrap{gap:10px}.logo img{height:32px}}
+/* 標題區副標與說明 */
+.hero p{max-width:46em;margin-left:auto;margin-right:auto}
+.hero-note{font-size:13px;color:var(--mut);margin-top:6px}
+.hero-note a{color:var(--acc2)}
+/* 詳細頁上方的返回列 */
+.detail-top{display:flex;justify-content:flex-start;margin-bottom:14px}
+.detail-top .back-link{margin:0}
+/* 卡片 hover 與圓角一致 */
+.card{transition:box-shadow .2s,transform .2s}
+.firm:hover,.bcard:hover{box-shadow:0 12px 28px -18px rgba(31,39,51,.45)}
+/* FAQ 展開箭頭 */
+details>summary{cursor:pointer;list-style:none;position:relative;padding-right:28px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid #9aa5b5;border-bottom:2px solid #9aa5b5;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+/* 頁尾連結 hover */
+footer a{transition:color .15s}footer a:hover{color:var(--acc2)}
+/* 選取顏色、捲軸 */
+::selection{background:#cfe0fa}
+html{scroll-behavior:smooth}

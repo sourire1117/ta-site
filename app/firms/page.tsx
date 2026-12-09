@@ -12,7 +12,8 @@ export default function Firms() {
         <div className="wrap">
           <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
-          <p>台港澳華語交易員最常用的考試公司，每家規則用 ✔ ✘ 一眼看懂。⭐ 星等一律照 Trustpilot；OP、T1～T4 分級則是 TA 的綜合判斷：以 Trustpilot 評分與評價數為底，再加上華語圈交易員的實際口碑（論壇與社群討論、出金經驗、客服、規則對亞洲時段是否友善），所以分級和星等不一定完全一致。</p>
+          <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 ✔ ✘ 一眼看懂。</p>
+          <p className="hero-note">⭐ 星等照 Trustpilot · OP～T4 分級＝Trustpilot 評價＋華語圈口碑的 TA 綜合判斷</p>
         </div>
       </div>
       <div className="wrap band">

@@ -22,7 +22,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
   return (
     <main>
       <div className="wrap band" style={{ maxWidth: 920 }}>
-        <Link href="/firms" className="mut" style={{ fontSize: 14, textDecoration: "none" }}>← 回 PropFirm 資助考試整理</Link>
+        <div className="detail-top"><Link href="/firms" className="back-link">← 返回 PropFirm 資助考試整理</Link></div>
         <div className="card" style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <div className="mono" style={{ width: 64, height: 64 }}><img src={`/logos/${f.logo}.png`} alt={`${f.name} logo`} /></div>
           <div style={{ flex: 1, minWidth: 200 }}>
