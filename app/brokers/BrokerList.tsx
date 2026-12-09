@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { TAGS, type Broker, type Tag } from "@/lib/brokers";
 
@@ -21,15 +22,15 @@ export default function BrokerList({ list }: { list: Broker[] }) {
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="mono" style={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "none" }}><img src={`/brokers/${b.logo}.png`} alt={`${b.name} logo`} width={46} height={46} style={{ objectFit: "contain" }} /></div>
               <div style={{ minWidth: 0 }}>
-                <h3 style={{ fontSize: 18 }}>{b.name}</h3>
+                <h3 style={{ fontSize: 18 }}><Link href={`/brokers/${b.logo}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{b.name}</Link></h3>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{b.tags.map((t) => <span key={t} className="pill">{t}</span>)}</div>
               </div>
             </div>
             <p style={{ margin: 0, fontSize: 15 }}>{b.intro}</p>
             {b.region ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🛡️ {b.region}</p> : null}
             {b.platforms ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🖥️ {b.platforms}</p> : null}
-            <div className="checks">{b.checks.map(([ok, t]) => <span key={t} className="ck">{ok ? "✔️" : "❌"} {t}</span>)}</div>
-            <div style={{ marginTop: "auto" }}><a className="btn sm light" href={b.url} target="_blank" rel="noopener noreferrer nofollow">前往官網 ↗</a></div>
+            <div className="checks">{b.checks.map(([ok, t]) => <span key={t} className="ck"><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {t}</span>)}</div>
+            <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="btn sm pri" href={`/brokers/${b.logo}`}>看詳細</Link><a className="btn sm light" href={b.url} target="_blank" rel="noopener noreferrer nofollow">前往官網 ↗</a></div>
           </article>
         ))}
       </div>
