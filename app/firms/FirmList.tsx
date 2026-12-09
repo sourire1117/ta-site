@@ -38,9 +38,7 @@ export default function FirmList({ firms, loggedIn = true }: { firms: Firm[]; lo
                   </div>
                   <div className="checks">{x.checks.map(([tt, ok, d]) => <span className="ck" key={tt} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {tt}</span>)}</div>
                   <div className="side">
-                    {!loggedIn ? (
-                      <button className="btn sm" onClick={lock(x.slug)}>登入看折扣碼</button>
-                    ) : x.code ? (
+                    {x.code ? (
                       <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
                     ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
                     <Link className="btn pri sm" href={`/firms/${x.slug}`} onClick={lock(x.slug)}>看詳細規則</Link>
