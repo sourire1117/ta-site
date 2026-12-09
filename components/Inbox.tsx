@@ -39,7 +39,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
       <button type="button" className="btn sm" aria-expanded={open} aria-label={`收件夾${unread ? `，${unread} 則新訊息` : ""}`} onClick={toggle} style={{ position: "relative", gap: 6 }}>
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
         收件夾
-        {unread ? <span style={{ position: "absolute", top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, background: "var(--neg)", color: "#fff", fontSize: 11, display: "grid", placeItems: "center", padding: "0 4px" }}>{unread}</span> : null}
+        {unread ? <span className="badge">{unread > 99 ? "99+" : unread}</span> : null}
       </button>
       {open ? (
         <div role="dialog" aria-label="收件夾" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>

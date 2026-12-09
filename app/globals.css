@@ -22,6 +22,8 @@ header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,#ffffff 
 header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;color:var(--ink)}
 .logo img{height:38px;width:auto;display:block}
+.logo-txt{display:flex;flex-direction:column;gap:3px;line-height:1.1}
+.logo-txt em{font-style:normal;font-size:12px;font-weight:500;letter-spacing:.18em;color:#4f6a93}
 .logo small{font-weight:500;color:var(--mut);font-size:11px;letter-spacing:.24em;text-transform:uppercase}
 nav.tabs{display:flex;gap:2px;background:var(--soft);border-radius:12px;padding:4px;overflow-x:auto}
 nav.tabs a{min-height:38px;padding:0 14px;border-radius:9px;color:var(--mut);display:flex;align-items:center;white-space:nowrap;font-weight:500;text-decoration:none}
@@ -147,3 +149,8 @@ nav.tabs a{padding:0 12px}
 /* 全站交易心理小語（頁首下方） */
 .mindset-bar{position:relative;z-index:1;padding:14px 16px 0}
 .mindset-bar .mindset{margin:0 auto}
+
+/* LINE 風格未讀紅點 */
+.badge{position:absolute;top:-7px;right:-8px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center;font-family:"IBM Plex Sans",system-ui,sans-serif;box-shadow:0 0 0 2px #fff;animation:ta-pop .35s ease}
+nav.tabs a.tab-link{position:relative}
+@keyframes ta-pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}

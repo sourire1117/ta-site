@@ -16,8 +16,8 @@ export default async function Header() {
   return (
     <header className="top">
       <div className="wrap">
-        <Link href="/" className="logo" aria-label="TA 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><small>Trading Assistant</small></Link>
-        <NavTabs />
+        <Link href="/" className="logo" aria-label="TA 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><span className="logo-txt"><small>Trading Assistant</small><em>你的交易考試助教</em></span></Link>
+        <NavTabs payoutTimes={payouts.map((p) => p.created_at)} />
         <div className="userbar">
         <Inbox payouts={payouts} news={news} />
         {user ? (

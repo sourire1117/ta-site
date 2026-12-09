@@ -1,6 +1,8 @@
 "use client";
 // 帳本頂部的交易心理學小語：每次進來隨機一句，中文配英文
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 
 const QUOTES: [string, string][] = [
   ["React, don't predict.", "專注反應，不要預測。"],
@@ -16,8 +18,16 @@ const QUOTES: [string, string][] = [
   ["Revenge trading is the fastest way to zero.", "報復性交易，是歸零最快的路。"],
 ];
 
+// 放在每一頁標題區（.hero）的最下方；沒有標題區的頁面就留在頁首下方
 export default function MindsetQuote() {
+  const path = usePathname();
   const [q, setQ] = useState<[string, string] | null>(null);
+  const [slot, setSlot] = useState<Element | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setSlot(document.querySelector("main .hero .wrap"));
+    setReady(true);
+  }, [path]);
   useEffect(() => {
     // 跟上一次不一樣
     let last = -1;
@@ -26,8 +36,9 @@ export default function MindsetQuote() {
     if (i === last) i = (i + 1) % QUOTES.length;
     try { sessionStorage.setItem("ta-quote", String(i)); } catch {}
     setQ(QUOTES[i]);
-  }, []);
-  return (
+  }, [path]);
+  if (!ready) return null;
+  const fig = (
     <figure className="mindset" aria-live="polite" style={{ minHeight: 58 }}>
       {q ? (
         <>
@@ -37,4 +48,5 @@ export default function MindsetQuote() {
       ) : null}
     </figure>
   );
+  return slot ? createPortal(fig, slot) : <div className="mindset-bar">{fig}</div>;
 }

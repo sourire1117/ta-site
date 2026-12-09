@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <WaveBackground />
         <Header />
-        <div className="mindset-bar"><MindsetQuote /></div>
+        <MindsetQuote />
         {children}
         <Footer />
       </body>
