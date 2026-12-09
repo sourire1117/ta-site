@@ -5,12 +5,12 @@ export type Trader = { user_id: string; display_name: string; contact: string | 
 export type Post = {
   id: number; user_id: string; kind: "intro" | "post"; title: string; body: string; hidden: boolean;
   created_at: string; updated_at: string;
-  verified_traders: { display_name: string; contact: string | null } | null;
+  verified_traders: { display_name: string; contact: string | null; avatar_url: string | null } | null;
   forum_comments?: { count: number }[];
 };
 export type Comment = { id: number; post_id: number; user_id: string; author_name: string; body: string; hidden: boolean; created_at: string };
 
-const POST_COLS = "id, user_id, kind, title, body, hidden, created_at, updated_at, verified_traders(display_name, contact), forum_comments(count)";
+const POST_COLS = "id, user_id, kind, title, body, hidden, created_at, updated_at, verified_traders(display_name, contact, avatar_url), forum_comments(count)";
 
 export async function getMe() {
   const supabase = await supabaseServer();

@@ -95,15 +95,22 @@ export default async function Traders() {
         <section style={{ marginBottom: 32 }}>
           <div className="sec-head"><h2>🏅 認證交易員</h2><span className="mut" style={{ fontSize: 14 }}>每位認證交易員一篇自我介紹</span></div>
           {intros.length ? (
-            <div className="grid3">
-              {intros.map((p) => (
-                <Link key={p.id} href={`/traders/post/${p.id}`} className="card post-card">
-                  <div className="author"><span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span><b>{p.verified_traders?.display_name}</b><span className="ok-pill">✔ 已認證</span></div>
-                  <h3>{p.title}</h3>
-                  <p>{excerpt(p.body)}</p>
-                  <div className="meta">💬 {cc(p)} 則留言 · {ago(p.created_at)}</div>
-                </Link>
-              ))}
+            <div className="trader-grid">
+              {intros.map((p) => {
+                const n = p.verified_traders?.display_name ?? "交易員";
+                const a = p.verified_traders?.avatar_url;
+                return (
+                  <Link key={p.id} href={`/traders/post/${p.id}`} className="trader-item" title={p.title}>
+                    <span className="trader-ring">
+                      {a ? <img src={a} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial">{n.slice(0, 1)}</span>}
+                      <span className="trader-check" aria-label="TA 已認證">✔</span>
+                    </span>
+                    <b className="trader-name">{n}</b>
+                    <span className="trader-title">{p.title}</span>
+                    <span className="meta" style={{ justifyContent: "center" }}>💬 {cc(p)}</span>
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <div className="card mut">還沒有交易員寫自我介紹。通過認證後，你就可以成為第一個！</div>

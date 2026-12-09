@@ -207,3 +207,10 @@ begin
 end $$;
 drop trigger if exists forum_reports_hide on public.forum_reports;
 create trigger forum_reports_hide after insert on public.forum_reports for each row execute function public.forum_hide_reported();
+
+-- ⑪ 認證交易員頭像（Google 大頭貼），本人發文時自動更新
+alter table public.verified_traders add column if not exists avatar_url text check (char_length(avatar_url) <= 500);
+drop policy if exists "update own avatar" on public.verified_traders;
+create policy "update own avatar" on public.verified_traders for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant update (avatar_url) on public.verified_traders to authenticated;
+update public.verified_traders v set avatar_url = u.raw_user_meta_data->>'avatar_url' from auth.users u where u.id = v.user_id and v.avatar_url is null;
