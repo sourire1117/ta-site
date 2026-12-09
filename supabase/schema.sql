@@ -118,3 +118,92 @@ create table if not exists public.announcements (
 alter table public.announcements enable row level security;
 create policy "read published announcements" on public.announcements for select to anon, authenticated using (published);
 grant select on public.announcements to anon, authenticated;
+
+-- ⑩ 出金論壇：認證交易員、文章（自我介紹每人一篇＋一般文章）、留言、檢舉
+-- 認證交易員：由站長在 SQL Editor 新增，例如：
+--   insert into public.verified_traders (user_id, display_name, contact)
+--   select id, '交易員名字', 'Discord: xxx' from auth.users where email = '對方的 Gmail';
+create table if not exists public.verified_traders (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null check (char_length(display_name) between 1 and 40),
+  contact text check (char_length(contact) <= 120),
+  is_test boolean not null default false,
+  verified_at timestamptz not null default now()
+);
+alter table public.verified_traders enable row level security;
+drop policy if exists "read verified traders" on public.verified_traders;
+create policy "read verified traders" on public.verified_traders for select to anon, authenticated using (true);
+grant select on public.verified_traders to anon, authenticated;
+
+-- 出金紀錄可以連到交易員本人（選填）
+alter table public.payout_feed add column if not exists user_id uuid references public.verified_traders(user_id) on delete set null;
+
+create table if not exists public.forum_posts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.verified_traders(user_id) on delete cascade,
+  kind text not null check (kind in ('intro', 'post')),
+  title text not null check (char_length(title) between 2 and 80),
+  body text not null check (char_length(body) between 10 and 5000),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists forum_one_intro on public.forum_posts (user_id) where kind = 'intro';
+alter table public.forum_posts enable row level security;
+drop policy if exists "read posts" on public.forum_posts;
+create policy "read posts" on public.forum_posts for select to anon, authenticated using (not hidden or user_id = auth.uid());
+drop policy if exists "verified write posts" on public.forum_posts;
+create policy "verified write posts" on public.forum_posts for insert to authenticated
+  with check (user_id = auth.uid() and hidden = false and exists (select 1 from public.verified_traders v where v.user_id = auth.uid()));
+drop policy if exists "edit own posts" on public.forum_posts;
+create policy "edit own posts" on public.forum_posts for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and hidden = false);
+drop policy if exists "delete own posts" on public.forum_posts;
+create policy "delete own posts" on public.forum_posts for delete to authenticated using (user_id = auth.uid());
+grant select on public.forum_posts to anon, authenticated;
+grant insert (user_id, kind, title, body), update (title, body, updated_at), delete on public.forum_posts to authenticated;
+
+create table if not exists public.forum_comments (
+  id bigint generated always as identity primary key,
+  post_id bigint not null references public.forum_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  author_name text not null check (char_length(author_name) between 1 and 40),
+  body text not null check (char_length(body) between 1 and 1000),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists forum_comments_post on public.forum_comments (post_id, created_at);
+alter table public.forum_comments enable row level security;
+drop policy if exists "read comments" on public.forum_comments;
+create policy "read comments" on public.forum_comments for select to anon, authenticated using (not hidden or user_id = auth.uid());
+drop policy if exists "members comment" on public.forum_comments;
+create policy "members comment" on public.forum_comments for insert to authenticated with check (user_id = auth.uid() and hidden = false);
+drop policy if exists "delete own comments" on public.forum_comments;
+create policy "delete own comments" on public.forum_comments for delete to authenticated using (user_id = auth.uid());
+grant select on public.forum_comments to anon, authenticated;
+grant insert (post_id, user_id, author_name, body), delete on public.forum_comments to authenticated;
+
+-- 檢舉：送出後內容先自動隱藏，站長看過再決定（Table Editor 把 hidden 改回 false 即恢復）
+create table if not exists public.forum_reports (
+  id bigint generated always as identity primary key,
+  reporter uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  post_id bigint references public.forum_posts(id) on delete cascade,
+  comment_id bigint references public.forum_comments(id) on delete cascade,
+  reason text check (char_length(reason) <= 300),
+  created_at timestamptz not null default now(),
+  check ((post_id is null) <> (comment_id is null))
+);
+create unique index if not exists forum_reports_once on public.forum_reports (reporter, coalesce(post_id, 0), coalesce(comment_id, 0));
+alter table public.forum_reports enable row level security;
+drop policy if exists "members report" on public.forum_reports;
+create policy "members report" on public.forum_reports for insert to authenticated with check (reporter = auth.uid());
+grant insert (post_id, comment_id, reason) on public.forum_reports to authenticated;
+
+create or replace function public.forum_hide_reported() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.post_id is not null then update public.forum_posts set hidden = true where id = new.post_id; end if;
+  if new.comment_id is not null then update public.forum_comments set hidden = true where id = new.comment_id; end if;
+  return new;
+end $$;
+drop trigger if exists forum_reports_hide on public.forum_reports;
+create trigger forum_reports_hide after insert on public.forum_reports for each row execute function public.forum_hide_reported();

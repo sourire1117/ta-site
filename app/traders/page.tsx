@@ -1,89 +1,137 @@
+import Link from "next/link";
 import { latestPayouts } from "@/lib/payouts";
+import { getMe, listPosts, ago, type Post } from "@/lib/forum";
 
 export const metadata = { title: "出金論壇 · TA 交易助教" };
 
-const STEPS = [
-  ["準備證明", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號等個人資料都可以先打馬賽克。"],
-  ["TA 人工審核", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。"],
-  ["認證後公開", "通過後出金會出現在本頁「已認證出金」，並通知收件夾與跑馬燈，個人頁顯示「已認證」並附上你的聯絡方式。"],
-];
-
-const BOARDS = [
-  ["🏅", "交易員公告", "驗證交易員發布績效、出金紀錄與聯絡方式。只有通過驗證的人能在這裡發文。"],
-  ["📝", "考試心得", "過關、爆倉、一致性怎麼處理，分享你的經驗。"],
-  ["❓", "規則問答", "看不懂的回撤算法、新聞規則、出金條件，一起討論。"],
-  ["💸", "出金分享", "出金多久到帳、用什麼方式，給後面的人參考。"],
-  ["🛠", "工具與資源", "交易日誌、跟單軟體、指標，好用的都可以推。"],
+// 置頂：認證流程（前後時間接起來）
+const STEPS: [string, string, string, string][] = [
+  ["📎", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
+  ["🔍", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
+  ["✅", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知收件夾與跑馬燈，名字旁會有「TA 已認證」徽章。"],
+  ["✍️", "寫你的故事", "認證後隨時", "每人可以掛一篇置頂的自我介紹，之後每次出金都能再發文分享；所有會員都可以留言。"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
+const excerpt = (s: string, n = 90) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
+const cc = (p: Post) => p.forum_comments?.[0]?.count ?? 0;
 
 export default async function Traders() {
   // 收件夾、跑馬燈的出金通知都來自這裡：只有 TA 認證過的出金
-  const payouts = await latestPayouts(60);
+  const [payouts, intros, posts, me] = await Promise.all([latestPayouts(60), listPosts("intro", 60), listPosts("post", 40), getMe()]);
   const total = payouts.reduce((s, p) => s + p.amount_usd, 0);
+  const introOf = new Map(intros.map((p) => [p.user_id, p.id]));
+  const myIntro = me.user ? introOf.get(me.user.id) : undefined;
   return (
     <main>
       <div className="hero">
         <div className="wrap">
           <h1>出金論壇</h1>
-          <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
+          <p>通過 TA 人工認證的出金都會公開在這裡。認證過的交易員可以寫自我介紹、分享每一次出金，所有會員都能留言交流。</p>
         </div>
       </div>
       <div className="wrap band">
-        <section id="payouts" style={{ marginBottom: 32, scrollMarginTop: 140 }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-            <h2 style={{ fontSize: 22 }}>💸 已認證出金</h2>
+        {/* 📌 置頂：認證流程 */}
+        <section className="card pinned" aria-labelledby="pin-title">
+          <div className="pin-head">
+            <div>
+              <span className="pin-tag">📌 置頂</span>
+              <h2 id="pin-title" style={{ fontSize: 22, marginTop: 6 }}>成為 TA 認證交易員</h2>
+              <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 出金紀錄，想讓更多人看見你？從送出到公開，資料齊全<b style={{ color: "var(--ink)" }}>最慢 12 小時</b>完成。</p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {me.trader ? (
+                <>
+                  {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
+                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">發表文章</Link>
+                </>
+              ) : (
+                <a className="btn pri" href="/help?type=trader">申請認證</a>
+              )}
+            </div>
+          </div>
+          <ol className="flow">
+            {STEPS.map(([icon, t, when, d], i) => (
+              <li key={t} className="flow-step">
+                <div className="flow-dot"><span>{icon}</span></div>
+                <div className="flow-when">{when}</div>
+                <h3><span className="num">{i + 1}</span> {t}</h3>
+                <p>{d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 💸 已認證出金 */}
+        <section id="payouts" style={{ margin: "32px 0", scrollMarginTop: 140 }}>
+          <div className="sec-head">
+            <h2>💸 已認證出金</h2>
             {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b></span> : null}
           </div>
           {payouts.length ? (
             <div className="grid3">
-              {payouts.map((p) => (
-                <article key={p.id} id={`p-${p.id}`} className="card payout-card" style={{ scrollMarginTop: 140 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-                    <b style={{ fontSize: 16 }}>{p.trader}</b>
-                    <span className="pill" style={{ background: "#e7f6f0", color: "var(--pos)", borderColor: "#bfe6d6" }}>✔ TA 已認證</span>
-                  </div>
-                  <div className="num pos" style={{ fontSize: 26, fontWeight: 700, margin: "8px 0 2px" }}>{usd(p.amount_usd)} <small style={{ fontSize: 13 }}>USD</small></div>
-                  <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * 32).toLocaleString("en-US")}</div>
-                  <div className="mut" style={{ fontSize: 13, marginTop: 8 }}>🏢 {p.firm} · 📅 {p.payout_date}</div>
-                </article>
-              ))}
+              {payouts.map((p) => {
+                const intro = p.user_id ? introOf.get(p.user_id) : undefined;
+                return (
+                  <article key={p.id} id={`p-${p.id}`} className="card payout-card" style={{ scrollMarginTop: 140 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                      <b style={{ fontSize: 16 }}>{p.trader}</b>
+                      <span className="ok-pill">✔ TA 已認證</span>
+                    </div>
+                    <div className="num pos" style={{ fontSize: 26, fontWeight: 700, margin: "8px 0 2px" }}>{usd(p.amount_usd)} <small style={{ fontSize: 13 }}>USD</small></div>
+                    <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * 32).toLocaleString("en-US")}</div>
+                    <div className="mut" style={{ fontSize: 13, marginTop: 8 }}>🏢 {p.firm} · 📅 {p.payout_date}</div>
+                    {intro ? <Link href={`/traders/post/${intro}`} style={{ display: "inline-block", marginTop: 8, fontSize: 13 }}>看 {p.trader} 的自我介紹 →</Link> : null}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知收件夾與跑馬燈。</div>
           )}
         </section>
-        <h2 id="boards" style={{ fontSize: 22, marginBottom: 12 }}>討論版</h2>
-        <div className="grid2">
-          {BOARDS.map(([i, t, d], n) => (
-            <div className="card" key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start", ...(n === 0 ? { borderColor: "#9db8ea" } : {}) }}>
-              <div style={{ fontSize: 30 }}>{i}</div>
-              <div>
-                <h3 style={{ fontSize: 18 }}>{t} <span className="pill" style={{ marginLeft: 6 }}>即將開放</span></h3>
-                <p className="mut" style={{ margin: "6px 0 0", fontSize: 15 }}>{d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        <div className="card" style={{ marginTop: 28, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 16, alignItems: "center" }}>
-          <div>
-            <h2 style={{ fontSize: 22 }}>成為驗證交易員</h2>
-            <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 考試證書或出金紀錄，想讓更多人找到你？申請驗證後就能在「交易員公告」發文。</p>
-          </div>
-          <a className="btn pri" href="/help?type=trader">申請驗證</a>
-        </div>
-        <div className="grid3" style={{ marginTop: 14 }}>
-          {STEPS.map(([t, d], i) => (
-            <div className="card" key={t}>
-              <div className="num" style={{ fontSize: 28, fontWeight: 600, color: "var(--blu)" }}>{i + 1}</div>
-              <h3 style={{ fontSize: 18, margin: "4px 0 6px" }}>{t}</h3>
-              <p className="mut" style={{ margin: 0, fontSize: 15 }}>{d}</p>
+        {/* 🏅 認證交易員自我介紹 */}
+        <section style={{ marginBottom: 32 }}>
+          <div className="sec-head"><h2>🏅 認證交易員</h2><span className="mut" style={{ fontSize: 14 }}>每位認證交易員一篇自我介紹</span></div>
+          {intros.length ? (
+            <div className="grid3">
+              {intros.map((p) => (
+                <Link key={p.id} href={`/traders/post/${p.id}`} className="card post-card">
+                  <div className="author"><span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span><b>{p.verified_traders?.display_name}</b><span className="ok-pill">✔ 已認證</span></div>
+                  <h3>{p.title}</h3>
+                  <p>{excerpt(p.body)}</p>
+                  <div className="meta">💬 {cc(p)} 則留言 · {ago(p.created_at)}</div>
+                </Link>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="note">社群由會員自行討論，每篇貼文都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
+          ) : (
+            <div className="card mut">還沒有交易員寫自我介紹。通過認證後，你就可以成為第一個！</div>
+          )}
+        </section>
+
+        {/* 📝 最新文章 */}
+        <section>
+          <div className="sec-head"><h2>📝 最新文章</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">發表文章</Link> : null}</div>
+          {posts.length ? (
+            <div className="post-list">
+              {posts.map((p) => (
+                <Link key={p.id} href={`/traders/post/${p.id}`} className="card post-row">
+                  <span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <h3>{p.title}</h3>
+                    <p>{excerpt(p.body, 120)}</p>
+                    <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · 💬 {cc(p)}</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="card mut">還沒有文章。認證交易員出金後，可以在這裡分享過程、規則心得與到帳經驗。</div>
+          )}
+        </section>
+
+        <div className="note">只有通過 TA 出金認證的交易員可以發文，所有登入會員都可以留言。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
       </div>
     </main>
   );
