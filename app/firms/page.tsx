@@ -1,17 +1,18 @@
-import { FIRMS } from "@/lib/firms";
+import { FIRMS, TIERS } from "@/lib/firms";
 import FirmList from "./FirmList";
 
 export const metadata = { title: "PropFirm 資助考試整理 · TA 交易助教" };
 
 export default function Firms() {
-  const list = [...FIRMS].sort((a, b) => b.uses - a.uses);
+  const order = TIERS.map((x) => x.t);
+  const list = [...FIRMS].sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || (b.rating.count - a.rating.count) || b.uses - a.uses);
   return (
     <main>
       <div className="hero">
         <div className="wrap">
           <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
-          <p>台港澳華語交易員最常用的考試公司，依 TA 折扣碼每月使用量排名。每家規則用 ✔️ ❌ 一眼看懂。</p>
+          <p>台港澳華語交易員最常用的考試公司，依口碑、評價數、出金與規則友善度分成 OP、T1～T4 五級。每家規則用 ✔ ✘ 一眼看懂。</p>
         </div>
       </div>
       <div className="wrap band">

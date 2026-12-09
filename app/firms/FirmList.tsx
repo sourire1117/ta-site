@@ -1,34 +1,52 @@
 "use client";
+// PropFirm 分級榜（OP.GG 風格）：OP → T1 → T2 → T3 → T4
 import Link from "next/link";
 import { useState } from "react";
-import type { Firm } from "@/lib/firms";
+import { TIERS, type Firm } from "@/lib/firms";
+import Stars from "@/components/Stars";
 
 export default function FirmList({ firms }: { firms: Firm[] }) {
   const [f, setF] = useState<"all" | "期貨" | "CFD">("all");
   const [copied, setCopied] = useState("");
+  const list = firms.filter((x) => f === "all" || x.cat === f);
   return (
     <>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }} role="group" aria-label="類別">
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14, alignItems: "center" }} role="group" aria-label="類別">
         {([["all", "全部"], ["期貨", "期貨"], ["CFD", "CFD／外匯"]] as const).map(([k, l]) => (
-          <button key={k} className={"btn sm" + (f === k ? " light" : "")} aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>
+          <button key={k} className="btn sm" aria-pressed={f === k} onClick={() => setF(k)}
+            style={f === k ? { background: "var(--acc)", color: "#fff", borderColor: "var(--acc)" } : undefined}>{l}</button>
         ))}
+        <span className="mut" style={{ marginLeft: "auto", fontSize: 13 }}>分級＝TA 綜合評等 · 星等來自 Trustpilot</span>
       </div>
-      {firms.map((x, i) => ({ x, i })).filter(({ x }) => f === "all" || x.cat === f).map(({ x, i }) => (
-        <div className="firm" key={x.name}>
-          <div className={"rank" + (i < 3 ? " top" : "")}>{i + 1}</div>
-          <div className="mono"><img src={`/logos/${x.logo}.png`} alt={`${x.name} logo`} /></div>
-          <div><h3><Link href={`/firms/${x.slug}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{x.name}</Link></h3><div className="sub">{x.cat} · {x.plan}</div></div>
-          <div className="checks">{x.checks.map(([t, ok, d]) => <span className="ck" key={t} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {t}</span>)}</div>
-          <div className="side">
-            {x.code ? (
-              <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
-            ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
-            <Link className="btn pri sm" href={`/firms/${x.slug}`}>看詳細規則</Link>
-            <a className="btn light sm" href={x.url} target="_blank" rel="noopener noreferrer">官網</a>
-            {x.uses ? <span className="mut" style={{ fontSize: 12, textAlign: "center" }}>本月 {x.uses} 次使用</span> : null}
-          </div>
-        </div>
-      ))}
+      {TIERS.map(({ t, desc }) => {
+        const rows = list.filter((x) => x.tier === t);
+        if (!rows.length) return null;
+        return (
+          <section key={t} className={`tier-row tier-${t}`}>
+            <div className="tier-badge"><span>{t}</span><small>{desc}</small></div>
+            <div className="tier-list">
+              {rows.map((x) => (
+                <div className="firm" key={x.slug}>
+                  <div className="mono"><img src={`/logos/${x.logo}.png`} alt={`${x.name} logo`} /></div>
+                  <div>
+                    <h3><Link href={`/firms/${x.slug}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{x.name}</Link></h3>
+                    <div className="sub">{x.cat} · {x.plan}</div>
+                    <div style={{ marginTop: 4 }}><Stars r={x.rating} compact /></div>
+                  </div>
+                  <div className="checks">{x.checks.map(([tt, ok, d]) => <span className="ck" key={tt} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {tt}</span>)}</div>
+                  <div className="side">
+                    {x.code ? (
+                      <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
+                    ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
+                    <Link className="btn pri sm" href={`/firms/${x.slug}`}>看詳細規則</Link>
+                    <a className="btn light sm" href={x.url} target="_blank" rel="noopener noreferrer">官網</a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </>
   );
 }

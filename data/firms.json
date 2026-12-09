@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-09",
- "note": "每週自動查證（排程）會更新這個檔案並開待確認版本（Pull Request）。價格為官網定價，不含折扣；— 代表未查證到。",
+ "note": "每週自動查證（排程）會更新這個檔案並開待確認版本（Pull Request）。價格為官網定價，不含折扣；— 代表未查證到。 tier＝TA 綜合評等（OP、T1～T4），依 Trustpilot 評分與評價數、出金口碑與規則友善度判斷；rating＝Trustpilot 星等與評價數。",
  "firms": [
   {
    "slug": "lucid",
@@ -261,7 +261,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T1",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.5,
+    "count": 8464,
+    "url": "https://www.trustpilot.com/review/lucidtrading.com",
+    "note": ""
+   }
   },
   {
    "slug": "ftmo",
@@ -432,7 +440,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "OP",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.8,
+    "count": 55579,
+    "url": "https://www.trustpilot.com/review/ftmo.com",
+    "note": ""
+   }
   },
   {
    "slug": "tradeify",
@@ -647,7 +663,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T1",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.5,
+    "count": 6474,
+    "url": "https://www.trustpilot.com/review/tradeify.co",
+    "note": ""
+   }
   },
   {
    "slug": "the5ers",
@@ -828,7 +852,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "OP",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.7,
+    "count": 40892,
+    "url": "https://www.trustpilot.com/review/the5ers.com",
+    "note": ""
+   }
   },
   {
    "slug": "fundednext-futures",
@@ -1029,7 +1061,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T1",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.5,
+    "count": 82825,
+    "url": "https://www.trustpilot.com/review/fundednext.com",
+    "note": ""
+   }
   },
   {
    "slug": "fundingpips",
@@ -1303,7 +1343,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T1",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 4.5,
+    "count": 71489,
+    "url": "https://www.trustpilot.com/review/fundingpips.com",
+    "note": ""
+   }
   },
   {
    "slug": "topstep",
@@ -1419,7 +1467,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T2",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 3.7,
+    "count": 15022,
+    "url": "https://www.trustpilot.com/review/topstep.com",
+    "note": ""
+   }
   },
   {
    "slug": "blue-guardian-futures",
@@ -1618,7 +1674,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T3",
+   "rating": {
+    "source": "Trustpilot",
+    "score": null,
+    "count": 2125,
+    "url": "https://www.trustpilot.com/review/blueguardian.com",
+    "note": "Trustpilot 因違反評論準則隱藏了評分"
+   }
   },
   {
    "slug": "brightfunded",
@@ -1805,7 +1869,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T3",
+   "rating": {
+    "source": "Trustpilot",
+    "score": null,
+    "count": 575,
+    "url": "https://www.trustpilot.com/review/brightfunded.com",
+    "note": "Trustpilot 因違反評論準則隱藏了評分"
+   }
   },
   {
    "slug": "vest-markets",
@@ -1935,7 +2007,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T4",
+   "rating": {
+    "source": "Trustpilot",
+    "score": null,
+    "count": 0,
+    "url": "https://www.trustpilot.com/review/vestmarkets.com",
+    "note": "Trustpilot 尚無評價"
+   }
   },
   {
    "slug": "blueberry",
@@ -2111,7 +2191,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T3",
+   "rating": {
+    "source": "Trustpilot",
+    "score": null,
+    "count": 1745,
+    "url": "https://www.trustpilot.com/review/blueberryfunded.com",
+    "note": "Trustpilot 因違反評論準則隱藏了評分"
+   }
   },
   {
    "slug": "oanda",
@@ -2283,7 +2371,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T2",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 3.6,
+    "count": 477,
+    "url": "https://www.trustpilot.com/review/proptrader.oanda.com",
+    "note": ""
+   }
   },
   {
    "slug": "siegpath",
@@ -2435,7 +2531,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "tier": "T4",
+   "rating": {
+    "source": "Trustpilot",
+    "score": 3.8,
+    "count": 14,
+    "url": "https://www.trustpilot.com/review/siegpath.com",
+    "note": ""
+   }
   }
  ]
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FIRMS, FIRMS_UPDATED } from "@/lib/firms";
 import CopyCode from "@/components/CopyCode";
+import Stars from "@/components/Stars";
 
 export function generateStaticParams() { return FIRMS.map((f) => ({ slug: f.slug })); }
 
@@ -27,8 +28,9 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
           <div style={{ flex: 1, minWidth: 200 }}>
             <h1 style={{ fontSize: 26 }}>{f.name}</h1>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
-              <span className="pill">{f.cat}</span><span className="pill">{f.plan}</span><span className="pill">排名 #{i + 1}</span>
+              <span className="pill">{f.cat}</span><span className="pill">{f.plan}</span><span className={`tier-pill ${f.tier}`}>{f.tier}</span>
             </div>
+            <div style={{ marginTop: 6 }}><Stars r={f.rating} />{f.rating.note ? <span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>（{f.rating.note}）</span> : null}</div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <CopyCode code={f.code} />

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { TAGS, type Broker, type Tag } from "@/lib/brokers";
+import Stars from "@/components/Stars";
 
 export default function BrokerList({ list }: { list: Broker[] }) {
   const [tag, setTag] = useState<Tag | "全部">("全部");
@@ -24,6 +25,7 @@ export default function BrokerList({ list }: { list: Broker[] }) {
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ fontSize: 18 }}><Link href={`/brokers/${b.logo}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{b.name}</Link></h3>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{b.tags.map((t) => <span key={t} className="pill">{t}</span>)}</div>
+                <div style={{ marginTop: 4 }}><Stars r={b.rating} compact /></div>
               </div>
             </div>
             <p style={{ margin: 0, fontSize: 15 }}>{b.intro}</p>

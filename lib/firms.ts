@@ -3,10 +3,21 @@
 import data from "@/data/firms.json";
 
 export type Program = { name: string; type: string; rules: [string, string][]; payout?: [string, string][]; cols: string[]; sizes: string[][]; notes?: string[] };
+export type Tier = "OP" | "T1" | "T2" | "T3" | "T4";
+export type Rating = { source: string; score: number | null; count: number; url: string; note: string };
 export type Firm = {
+  tier: Tier; rating: Rating;
   slug: string; name: string; logo: string; cat: "期貨" | "CFD"; url: string; code: string; uses: number;
   checks: [string, boolean, string][]; programs: Program[]; plan: string; // checks：標題、是否優點、詳細說明
 };
 
 export const FIRMS_UPDATED: string = data.updated;
 export const FIRMS: Firm[] = (data.firms as unknown as Omit<Firm, "plan">[]).map((f) => ({ ...f, plan: f.programs.map((p) => p.name).join("／") }));
+
+export const TIERS: { t: Tier; label: string; desc: string }[] = [
+  { t: "OP", label: "OP", desc: "口碑頂尖、評價數最多、規則清楚" },
+  { t: "T1", label: "T1", desc: "評價高、出金穩定，值得優先考慮" },
+  { t: "T2", label: "T2", desc: "老牌或券商背景，但評價普通或規則較嚴" },
+  { t: "T3", label: "T3", desc: "評分被平台隱藏或爭議較多，買前多查" },
+  { t: "T4", label: "T4", desc: "評價太少或資料不足，新手不建議" },
+];

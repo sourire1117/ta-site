@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BROKERS } from "@/lib/brokers";
+import Stars from "@/components/Stars";
 
 export function generateStaticParams() { return BROKERS.map((b) => ({ slug: b.logo })); }
 
@@ -25,6 +26,7 @@ export default async function BrokerDetail({ params }: { params: Promise<{ slug:
           <div style={{ flex: 1, minWidth: 200 }}>
             <h1 style={{ fontSize: 26 }}>{b.name}</h1>
             <p style={{ margin: "6px 0 0" }}>{b.intro}</p>
+            <div style={{ marginTop: 6 }}><Stars r={b.rating} />{b.rating?.note ? <span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>（{b.rating.note}）</span> : null}</div>
           </div>
           <a className="btn light" href={b.url} target="_blank" rel="noopener noreferrer nofollow">前往官網 ↗</a>
         </div>
