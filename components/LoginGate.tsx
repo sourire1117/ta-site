@@ -6,7 +6,7 @@ export default function LoginGate({ children, label = "登入後即可解鎖" }:
   return (
     <div className="gate" onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); askLogin("/ledger"); }}>
       <div className="gate-in" aria-hidden="true" inert>{children}</div>
-      <button type="button" className="gate-cta">🔒 {label} <span className="free-tag sm">全部免費</span></button>
+      <button type="button" className="gate-cta">{label}<span className="free-tag sm">免費</span></button>
     </div>
   );
 }

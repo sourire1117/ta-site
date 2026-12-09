@@ -29,7 +29,7 @@ export default function RangeBar({ from, to, min, max }: { from: string; to: str
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
   return (
     <div className="card" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16, padding: "14px 18px" }}>
-      <b style={{ fontSize: 15, marginRight: 4 }}>📅 時間範圍</b>
+      <b style={{ fontSize: 15, marginRight: 4 }}>時間範圍</b>
       {presets.map(([label, a, b]) => (
         <button key={label} type="button" className="btn sm" aria-pressed={on(a, b)} onClick={() => go(a, b)} style={on(a, b) ? active : undefined}>{label}</button>
       ))}

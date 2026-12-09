@@ -106,23 +106,23 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         {demo ? <DemoBanner /> : null}
         {ALL.length ? <RangeBar from={from} to={to} min={minYM} max={maxYM} /> : null}
         <div className="grid3">
-          <Tile label="🎯 考試總和" v={exam} hint="出金 − 考試費／重置費" />
-          <Tile label="🏦 券商總和" v={broker} hint="出金＋目前餘額 − 入金" />
+          <Tile label="考試總和" v={exam} hint="出金 − 考試費／重置費" />
+          <Tile label="券商總和" v={broker} hint="出金＋目前餘額 − 入金" />
           <Tile label="整體總盈虧" v={all} hint={`含訂閱費 ${fmtUSD(subs)} USD（${fmtTWD(subs)}）· 1 USD = 32 TWD`} />
         </div>
         {R.length > 1 ? (
           <>
             <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總，每個月底的累積金額"><MonthlyLine months={axisMonths} series={totalLine} /></ChartCard>
             <ChartCard title="考試與券商曲線" sub="藍線是考試、灰線是券商，兩條線都從同一個起點 US$0 開始往下累積"><MonthlyLine months={axisMonths} series={splitLine} /></ChartCard>
-            <h2 style={{ fontSize: 20, margin: "30px 0 4px" }}>🎯 考試（CFD考試＋期貨考試）</h2>
-            <p className="mut" style={{ fontSize: 14, margin: 0 }}>只算考試費、重置費、其他費用和 PropFirm 出金，不含券商入出金。</p>
-              <ChartCard title="① 考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
-              <ChartCard title="② CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
-            <ChartCard title="③ 每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「📅 時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" /></ChartCard>
+            <h2 className="sec-h">考試 <small>CFD考試＋期貨考試</small></h2>
+            <p className="sec-sub">只算考試費、重置費、其他費用和 PropFirm 出金，不含券商入出金。</p>
+              <ChartCard title="考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
+              <ChartCard title="CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
+            <ChartCard title="每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" /></ChartCard>
             {softRows.length ? (
               <>
-                <h2 style={{ fontSize: 20, margin: "30px 0 4px" }}>🧩 交易輔助軟體開銷</h2>
-                <p className="mut" style={{ fontSize: 14, margin: 0 }}>訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商。</p>
+                <h2 className="sec-h">交易輔助軟體開銷</h2>
+                <p className="sec-sub">訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商。</p>
                 <div className="card" style={{ marginTop: 14 }}>
                   <SoftwareSpend rows={softRows.map((r) => ({ date: r.date, company: r.company, usd: r.usd }))} months={allMonths} />
                 </div>
@@ -131,7 +131,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
           </>
         ) : null}
         {demo ? (
-          <LoginGate label="登入後就能記自己的帳">
+          <LoginGate label="使用 Google 登入，開始記自己的帳">
             <div className="grid2" style={{ marginTop: 18 }}><AIUpload /><AddForm companies={companyList} /></div>
             <CsvImport />
           </LoginGate>
@@ -169,7 +169,7 @@ function ChartCard({ title, sub, children }: { title: string; sub: string; child
 function Tile({ label, v, hint }: { label: string; v: number; hint: string }) {
   return (
     <div className="card tile">
-      <small>{label}</small>
+      <small className="tile-l">{label}</small>
       <b className={"num " + (v < 0 ? "neg" : "pos")}>{fmtUSD(v)} <span style={{ fontSize: "0.45em", opacity: .7 }}>USD</span></b>
       <i className="num">{fmtTWD(v)}</i>
       <small>{hint}</small>

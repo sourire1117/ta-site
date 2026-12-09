@@ -46,7 +46,7 @@ export default function AIUpload() {
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}
       >
-        <h3 style={{ fontSize: 19 }}>🤖 丟給 TA 處理</h3>
+        <h3 style={{ fontSize: 19 }}>丟給 TA 處理</h3>
         <p className="mut" style={{ margin: "6px 0 14px" }}>考試發票、出金證明、券商報表都可以，圖片或 PDF，一次最多 10 個</p>
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden onChange={(e) => pick(e.target.files)} />
         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>

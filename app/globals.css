@@ -386,3 +386,17 @@ html[data-theme=dark]{--fresh:#1f3150}
 html[data-theme=dark] .hero-name{color:#a9c1ea}
 .hero p,.hero-note{max-width:none!important;text-wrap:balance}
 @media (min-width:761px) and (max-width:1199px){nav.tabs{grid-template-columns:repeat(6,auto);justify-content:space-between}nav.tabs a{padding:0 12px}}
+/* 帳本頁整理：區塊標題、指標卡、示範提示 */
+.sec-h{font-size:20px;margin:36px 0 2px;display:flex;align-items:baseline;gap:10px;padding-left:12px;border-left:4px solid var(--acc)}
+.sec-h small{font-size:13px;font-weight:400;color:var(--mut)}
+.sec-sub{font-size:14px;color:var(--mut);margin:4px 0 0 16px}
+.tile{position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc);opacity:.8}
+.grid3 .tile:nth-child(2)::before{background:#7b8aa3}.grid3 .tile:nth-child(3)::before{background:var(--pos)}
+.tile .tile-l{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--mut);text-transform:none}
+.tile>small:last-child{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px}
+.demo-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid #e0a24a;border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(31,39,51,.04)}
+.demo-bar b{display:block;font-size:15px;margin-bottom:2px}
+.demo-bar span{font-size:14px;color:var(--mut)}
+.demo-pill{font-size:12px;padding:2px 10px;letter-spacing:.08em}
+.login-g{gap:8px;font-weight:600}
