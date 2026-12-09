@@ -8,7 +8,7 @@ export default function Stars({ r, compact = false }: { r?: R; compact?: boolean
   if (r.score == null) {
     return (
       <a href={r.url} target="_blank" rel="noopener noreferrer" className="stars none" title={r.note}>
-        <span>☆☆☆☆☆</span> <span>{r.count ? `評分隱藏 · ${n(r.count)} 則評價` : "尚無評價"}</span>
+        <span className="star-mystery" aria-hidden="true"><span className="sm-bg">★★★★★</span><span className="sm-fg">★★★★★</span></span><b className="sm-q">?</b> <span>{r.count ? `評分隱藏 · ${n(r.count)} 則評價` : "尚無評價"}</span>
       </a>
     );
   }

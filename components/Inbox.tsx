@@ -61,7 +61,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                   <>
                     <div style={{ fontSize: 14 }}><b>{i.p.trader}</b> 在 <b>{i.p.firm}</b> 出金</div>
                     <div className="num" style={{ marginTop: 2 }}><span className="pos" style={{ fontWeight: 600 }}>{usd(i.p.amount_usd)} USD</span> <span className="mut" style={{ fontSize: 13 }}>NT${Math.round(i.p.amount_usd * 32).toLocaleString("en-US")}</span></div>
-                    <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>✔ TA 已認證 · {i.p.payout_date.slice(5).replace("-", "/")}</div>
+                    <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>✔ TA 已認證 · {i.p.payout_date.slice(5).replace("-", "/")} · 在出金論壇查看 →</div>
                   </>
                 ) : (
                   <>
@@ -72,7 +72,8 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                 );
                 const style = { display: "flex", gap: 10, background: fresh ? "#eaf1fc" : "var(--soft)", borderRadius: 10, padding: "9px 11px", color: "var(--ink)", textDecoration: "none" } as const;
                 const body = <><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1.4 }}>{ICON[i.type]}</span><div style={{ minWidth: 0 }}>{inner}</div></>;
-                return <li key={i.key}>{i.a?.link ? <Link href={i.a.link} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
+                const href = i.p ? `/traders#p-${i.p.id}` : i.a?.link;
+                return <li key={i.key}>{href ? <Link href={href} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
               })}
             </ul>
           ) : <p className="mut" style={{ margin: "6px 0", fontSize: 14 }}>這裡還沒有訊息。</p>}

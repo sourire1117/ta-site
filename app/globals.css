@@ -138,7 +138,16 @@ nav.tabs a{padding:0 12px}
 .stars:hover{text-decoration:underline}
 .star-bar{position:relative;display:inline-block;letter-spacing:1px;font-size:14px;line-height:1}
 .star-bg{color:#d5dce6}.star-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#00b67a}
-.stars.none{color:var(--mut)}.stars.none>span:first-child{color:#d5dce6}
+.stars.none{color:var(--mut)}.stars.none>span:last-child{white-space:nowrap}
+.payout-card:target{border-color:var(--pos);box-shadow:0 0 0 3px rgba(47,158,122,.2)}
+/* 評分隱藏：淡黃星星從 1 顆跑到 5 顆，配一個問號 */
+.star-mystery{position:relative;display:inline-block;letter-spacing:1px;line-height:1}
+.star-mystery .sm-bg{color:#e6ebf2}
+.star-mystery .sm-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#f5d77a;text-shadow:0 0 6px rgba(245,215,122,.55);width:20%;animation:ta-mystery 2.6s steps(1,end) infinite}
+@keyframes ta-mystery{0%{width:20%}20%{width:40%}40%{width:60%}60%{width:80%}80%{width:100%}100%{width:20%}}
+.sm-q{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#fff6d6;color:#c9a227;font-size:11px;font-weight:800;border:1px solid #f1dc94;animation:ta-q 1.3s ease-in-out infinite}
+@keyframes ta-q{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.star-mystery .sm-fg,.sm-q{animation:none}}
 @media(max-width:700px){.tier-row{grid-template-columns:minmax(0,1fr)}.tier-badge{position:static;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px}.tier-badge span{font-size:32px}.tier-badge small{margin:0}}
 
 /* 交易所分級：卡片左側色條 */

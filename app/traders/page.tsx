@@ -1,9 +1,11 @@
+import { latestPayouts } from "@/lib/payouts";
+
 export const metadata = { title: "出金論壇 · TA 交易助教" };
 
 const STEPS = [
   ["準備證明", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號等個人資料都可以先打馬賽克。"],
   ["TA 人工審核", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。"],
-  ["認證後公開", "通過後出金會出現在網站收件夾與跑馬燈，個人頁顯示「已認證」並附上你的聯絡方式。"],
+  ["認證後公開", "通過後出金會出現在本頁「已認證出金」，並通知收件夾與跑馬燈，個人頁顯示「已認證」並附上你的聯絡方式。"],
 ];
 
 const BOARDS = [
@@ -14,7 +16,12 @@ const BOARDS = [
   ["🛠", "工具與資源", "交易日誌、跟單軟體、指標，好用的都可以推。"],
 ];
 
-export default function Traders() {
+const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
+
+export default async function Traders() {
+  // 收件夾、跑馬燈的出金通知都來自這裡：只有 TA 認證過的出金
+  const payouts = await latestPayouts(60);
+  const total = payouts.reduce((s, p) => s + p.amount_usd, 0);
   return (
     <main>
       <div className="hero">
@@ -24,6 +31,29 @@ export default function Traders() {
         </div>
       </div>
       <div className="wrap band">
+        <section id="payouts" style={{ marginBottom: 32, scrollMarginTop: 140 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
+            <h2 style={{ fontSize: 22 }}>💸 已認證出金</h2>
+            {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b></span> : null}
+          </div>
+          {payouts.length ? (
+            <div className="grid3">
+              {payouts.map((p) => (
+                <article key={p.id} id={`p-${p.id}`} className="card payout-card" style={{ scrollMarginTop: 140 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                    <b style={{ fontSize: 16 }}>{p.trader}</b>
+                    <span className="pill" style={{ background: "#e7f6f0", color: "var(--pos)", borderColor: "#bfe6d6" }}>✔ TA 已認證</span>
+                  </div>
+                  <div className="num pos" style={{ fontSize: 26, fontWeight: 700, margin: "8px 0 2px" }}>{usd(p.amount_usd)} <small style={{ fontSize: 13 }}>USD</small></div>
+                  <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * 32).toLocaleString("en-US")}</div>
+                  <div className="mut" style={{ fontSize: 13, marginTop: 8 }}>🏢 {p.firm} · 📅 {p.payout_date}</div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知收件夾與跑馬燈。</div>
+          )}
+        </section>
         <h2 id="boards" style={{ fontSize: 22, marginBottom: 12 }}>討論版</h2>
         <div className="grid2">
           {BOARDS.map(([i, t, d], n) => (
