@@ -1,0 +1,82 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { saveIntro } from "../actions";
+
+type Init = { id?: number; name: string; contact: string; markets: string[]; firms: string[]; title: string; body: string; avatar: string | null };
+
+function TagPicker({ label, hint, options, value, onChange, max }: { label: string; hint: string; options: string[]; value: string[]; onChange: (v: string[]) => void; max: number }) {
+  const [custom, setCustom] = useState("");
+  const toggle = (t: string) => onChange(value.includes(t) ? value.filter((x) => x !== t) : value.length < max ? [...value, t] : value);
+  const add = () => { const t = custom.trim(); if (t && !value.includes(t) && value.length < max) onChange([...value, t]); setCustom(""); };
+  const all = [...options, ...value.filter((v) => !options.includes(v))];
+  return (
+    <fieldset className="pf-field">
+      <legend>{label}</legend>
+      <p className="mut" style={{ margin: "0 0 10px", fontSize: 13 }}>{hint}</p>
+      <div className="chips">
+        {all.map((t) => <button key={t} type="button" className={"chip" + (value.includes(t) ? " on" : "")} aria-pressed={value.includes(t)} onClick={() => toggle(t)}>{value.includes(t) ? "✓ " : ""}{t}</button>)}
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 10, maxWidth: 360 }}>
+        <input value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="其他（自己輸入）" maxLength={24} aria-label={`${label}：自己輸入`} />
+        <button type="button" className="btn sm light" onClick={add} disabled={!custom.trim()}>加入</button>
+      </div>
+    </fieldset>
+  );
+}
+
+export default function IntroForm({ init, markets, firms }: { init: Init; markets: string[]; firms: string[] }) {
+  const router = useRouter();
+  const [f, setF] = useState(init);
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+  const set = <K extends keyof Init>(k: K, v: Init[K]) => setF((o) => ({ ...o, [k]: v }));
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault(); setErr("");
+    start(async () => {
+      const r = await saveIntro({ id: f.id, name: f.name, contact: f.contact, markets: f.markets, firms: f.firms, title: f.title, body: f.body });
+      if ("error" in r && r.error) return setErr(r.error);
+      if ("id" in r && r.id) router.push(`/traders/post/${r.id}`);
+    });
+  };
+  return (
+    <form onSubmit={submit} className="pf-form">
+      <section className="card pf-block">
+        <h2>👤 基本資料</h2>
+        <div className="pf-who">
+          <span className="trader-ring" style={{ width: 80, height: 80 }}>{f.avatar ? <img src={f.avatar} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial" style={{ fontSize: 28 }}>{(f.name || "?").slice(0, 1)}</span>}</span>
+          <div style={{ display: "grid", gap: 10, flex: 1, minWidth: 220 }}>
+            <label className="pf-label">名字<input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={40} required placeholder="大家怎麼稱呼你" /></label>
+            <label className="pf-label">聯絡方式<input value={f.contact} onChange={(e) => set("contact", e.target.value)} maxLength={120} placeholder="例如 Discord: abc123、IG: @abc（可不填）" /></label>
+          </div>
+        </div>
+        <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>頭像使用你的 Google 大頭貼。聯絡方式會公開在自我介紹頁。</p>
+      </section>
+
+      <section className="card pf-block">
+        <h2>🎯 主要交易</h2>
+        <TagPicker label="主要交易的商品" hint="可以多選，最多 12 個" options={markets} value={f.markets} onChange={(v) => set("markets", v)} max={12} />
+      </section>
+
+      <section className="card pf-block">
+        <h2>🏆 考試資助</h2>
+        <TagPicker label="考過、出金過的 PropFirm" hint="可以多選，最多 16 個" options={firms} value={f.firms} onChange={(v) => set("firms", v)} max={16} />
+      </section>
+
+      <section className="card pf-block">
+        <h2>📝 自我介紹</h2>
+        <label className="pf-label">一句話介紹<input value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={80} required placeholder="例如：專做黃金的全職交易員，FTMO 出金 3 次" /></label>
+        <label className="pf-label" style={{ marginTop: 12 }}>介紹內文
+          <textarea value={f.body} onChange={(e) => set("body", e.target.value)} maxLength={5000} required rows={10} placeholder={"例如：\n・交易幾年、怎麼開始的\n・你的交易風格與風控習慣\n・考試與出金的經驗\n・想對新手說的話"} />
+        </label>
+        <span className="mut" style={{ fontSize: 12, float: "right" }}>{f.body.length} / 5000</span>
+      </section>
+
+      {err ? <p role="alert" style={{ color: "var(--neg)", margin: 0 }}>{err}</p> : null}
+      <div style={{ display: "flex", gap: 8 }}>
+        <button className="btn pri" disabled={pending}>{pending ? "儲存中…" : f.id ? "儲存修改" : "發布自我介紹"}</button>
+        <button type="button" className="btn light" onClick={() => router.back()}>取消</button>
+      </div>
+    </form>
+  );
+}

@@ -17,23 +17,66 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const { post, comments } = d;
   const mine = me.user?.id === post.user_id;
   const name = post.verified_traders?.display_name ?? "交易員";
+  const t = post.verified_traders;
+  const avatar = t?.avatar_url;
+  const isIntro = post.kind === "intro";
   return (
     <main>
       <div className="hero">
         <div className="wrap" style={{ maxWidth: 860 }}>
-          <p style={{ margin: 0 }}><Link href="/traders">← 出金論壇</Link></p>
-          <span className={post.kind === "intro" ? "pin-tag" : "pill"} style={{ marginTop: 12, display: "inline-block" }}>{post.kind === "intro" ? "🏅 自我介紹" : "📝 文章"}</span>
-          <h1 style={{ marginTop: 10 }}>{post.title}</h1>
-          <div className="author" style={{ justifyContent: "center" }}>
-            <span className="avatar">{name.slice(0, 1)}</span><b>{name}</b><span className="ok-pill">✔ TA 已認證</span>
-            <span className="mut" style={{ fontSize: 13 }}>· {ago(post.created_at)}{post.updated_at > post.created_at ? "（已編輯）" : ""}</span>
-          </div>
+          <Link href="/traders" className="back-link">← 返回出金論壇</Link>
+          {isIntro ? (
+            <h1 className="intro-big">自我介紹</h1>
+          ) : (
+            <>
+              <span className="pill" style={{ marginTop: 16, display: "inline-block" }}>📝 出金故事</span>
+              <h1 style={{ marginTop: 10 }}>{post.title}</h1>
+              {post.payout_feed ? <div style={{ margin: "4px 0 10px" }}><span className="payout-badge">💸 TA 認證出金 <b>${Math.round(Number(post.payout_feed.amount_usd)).toLocaleString("en-US")} USD</b> · {post.payout_feed.firm} · {post.payout_feed.payout_date}</span></div> : null}
+              <div className="author" style={{ justifyContent: "center" }}>
+                <span className="avatar">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : name.slice(0, 1)}</span><b>{name}</b><span className="ok-pill">✔ TA 已認證</span>
+                <span className="mut" style={{ fontSize: 13 }}>· {ago(post.created_at)}{post.updated_at > post.created_at ? "（已編輯）" : ""}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="wrap band" style={{ maxWidth: 860 }}>
         {post.hidden ? <div className="note" style={{ marginTop: 0 }}>這篇文章被檢舉，目前只有你看得到，等站長確認後會恢復或下架。</div> : null}
-        <article className="card post-body">{post.body}</article>
-        {post.verified_traders?.contact ? <p className="mut" style={{ fontSize: 14 }}>📮 聯絡方式（本人提供）：{post.verified_traders.contact}</p> : null}
+        {isIntro ? (
+          <div className="profile">
+            <section className="card profile-head">
+              <span className="trader-ring" style={{ width: 112, height: 112 }}>
+                {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial" style={{ fontSize: 40 }}>{name.slice(0, 1)}</span>}
+                <span className="trader-check" aria-label="TA 已認證">✔</span>
+              </span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="profile-name">{name} <span className="ok-pill">✔ TA 出金認證</span></div>
+                <p className="profile-line">{post.title}</p>
+                <div className="profile-contact">📮 {t?.contact ? <>聯絡方式：<b>{t.contact}</b></> : <span className="mut">未提供聯絡方式</span>}</div>
+              </div>
+            </section>
+            <div className="profile-grid">
+              <section className="card profile-sec">
+                <h2>🎯 主要交易</h2>
+                {t?.markets?.length ? <div className="chips">{t.markets.map((m) => <span key={m} className="chip on static">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
+              </section>
+              <section className="card profile-sec">
+                <h2>🏆 考試資助</h2>
+                {t?.firms?.length ? <div className="chips">{t.firms.map((m) => <span key={m} className="chip firm static">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
+              </section>
+            </div>
+            <section className="card profile-sec">
+              <h2>📝 關於我</h2>
+              <div className="post-body" style={{ padding: 0, border: 0, background: "none", boxShadow: "none" }}>{post.body}</div>
+              <p className="mut" style={{ fontSize: 12, margin: "12px 0 0" }}>{ago(post.created_at)}發布{post.updated_at > post.created_at ? ` · ${ago(post.updated_at)}更新` : ""}</p>
+            </section>
+          </div>
+        ) : (
+          <>
+            <article className="card post-body">{post.body}</article>
+            {t?.contact ? <p className="mut" style={{ fontSize: 14 }}>📮 聯絡方式（本人提供）：{t.contact}</p> : null}
+          </>
+        )}
         <PostTools id={post.id} mine={mine} loggedIn={!!me.user} />
 
         <section style={{ marginTop: 28 }}>
@@ -52,11 +95,6 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </div>
           {!me.user ? (
             <div className="card" style={{ marginTop: 12 }}><Link className="btn pri" href="/login">登入後留言</Link></div>
-          ) : !me.phoneOk ? (
-            <div className="card" style={{ marginTop: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
-              <span className="mut">📱 為了防止洗版，完成手機認證後才能留言。</span>
-              <Link className="btn pri sm" href="/account#phone">前往手機認證</Link>
-            </div>
           ) : !mine && comments.some((c) => c.user_id === me.user!.id) ? (
             <p className="mut" style={{ marginTop: 12, fontSize: 14 }}>每篇文章每人限留言一則，你已經留過了，可以點自己留言下的「修改」。</p>
           ) : (

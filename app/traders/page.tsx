@@ -9,7 +9,7 @@ const STEPS: [string, string, string, string][] = [
   ["📎", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
   ["🔍", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
   ["✅", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知收件夾與跑馬燈，名字旁會有「TA 已認證」徽章。"],
-  ["✍️", "寫你的故事", "認證後隨時", "每人可以掛一篇置頂的自我介紹，之後每次出金都能再發文分享；所有會員都可以留言。"],
+  ["✍️", "留下你的足跡", "認證後隨時", "放上自我介紹讓新手認識、找你請教；每一筆認證出金都可以寫一篇出金故事，所有會員都能留言。"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -21,13 +21,15 @@ export default async function Traders() {
   const [payouts, intros, posts, me] = await Promise.all([latestPayouts(60), listPosts("intro", 60), listPosts("post", 40), getMe()]);
   const total = payouts.reduce((s, p) => s + p.amount_usd, 0);
   const introOf = new Map(intros.map((p) => [p.user_id, p.id]));
+  const sumOf = new Map<string, { n: number; usd: number }>();
+  for (const p of payouts) if (p.user_id) { const o = sumOf.get(p.user_id) ?? { n: 0, usd: 0 }; sumOf.set(p.user_id, { n: o.n + 1, usd: o.usd + p.amount_usd }); }
   const myIntro = me.user ? introOf.get(me.user.id) : undefined;
   return (
     <main>
       <div className="hero">
         <div className="wrap">
           <h1>出金論壇</h1>
-          <p>通過 TA 人工認證的出金都會公開在這裡。認證過的交易員可以寫自我介紹、分享每一次出金，所有會員都能留言交流。</p>
+          <p>這裡是出金高手留下的足跡。每位交易員都經過 TA 人工認證出金，新手可以在這裡認識他們、看他們的出金故事、留言請教。</p>
         </div>
       </div>
       <div className="wrap band">
@@ -43,7 +45,7 @@ export default async function Traders() {
               {me.trader ? (
                 <>
                   {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
-                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">發表文章</Link>
+                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">寫出金故事</Link>
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
@@ -93,7 +95,7 @@ export default async function Traders() {
 
         {/* 🏅 認證交易員自我介紹 */}
         <section style={{ marginBottom: 32 }}>
-          <div className="sec-head"><h2>🏅 認證交易員</h2><span className="mut" style={{ fontSize: 14 }}>每位認證交易員一篇自我介紹</span></div>
+          <div className="sec-head"><h2>🏅 出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹、聯絡方式，留言請教</span></div>
           {intros.length ? (
             <div className="trader-grid">
               {intros.map((p) => {
@@ -106,7 +108,9 @@ export default async function Traders() {
                       <span className="trader-check" aria-label="TA 已認證">✔</span>
                     </span>
                     <b className="trader-name">{n}</b>
+                    {sumOf.get(p.user_id) ? <span className="num pos" style={{ fontSize: 13, fontWeight: 700 }}>出金 {usd(sumOf.get(p.user_id)!.usd)} · {sumOf.get(p.user_id)!.n} 次</span> : null}
                     <span className="trader-title">{p.title}</span>
+                    {p.verified_traders?.markets?.length ? <span className="trader-tags">{p.verified_traders.markets.slice(0, 3).join(" · ")}</span> : null}
                     <span className="meta" style={{ justifyContent: "center" }}>💬 {cc(p)}</span>
                   </Link>
                 );
@@ -119,7 +123,7 @@ export default async function Traders() {
 
         {/* 📝 最新文章 */}
         <section>
-          <div className="sec-head"><h2>📝 最新文章</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">發表文章</Link> : null}</div>
+          <div className="sec-head"><h2>📝 出金故事</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">寫出金故事</Link> : null}</div>
           {posts.length ? (
             <div className="post-list">
               {posts.map((p) => (
@@ -127,6 +131,7 @@ export default async function Traders() {
                   <span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span>
                   <div style={{ minWidth: 0 }}>
                     <h3>{p.title}</h3>
+                    {p.payout_feed ? <span className="payout-badge sm">💸 {usd(Number(p.payout_feed.amount_usd))} · {p.payout_feed.firm}</span> : null}
                     <p>{excerpt(p.body, 120)}</p>
                     <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · 💬 {cc(p)}</div>
                   </div>
@@ -134,11 +139,11 @@ export default async function Traders() {
               ))}
             </div>
           ) : (
-            <div className="card mut">還沒有文章。認證交易員出金後，可以在這裡分享過程、規則心得與到帳經驗。</div>
+            <div className="card mut">還沒有出金故事。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗。</div>
           )}
         </section>
 
-        <div className="note">只有通過 TA 出金認證的交易員可以發文，所有登入會員都可以留言。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
+        <div className="note">自我介紹限 TA 認證交易員；出金故事一筆認證出金可寫一篇。所有登入會員都可以留言（每篇每人一則）。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
       </div>
     </main>
   );

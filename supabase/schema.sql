@@ -256,3 +256,89 @@ begin
 end $$;
 drop trigger if exists forum_post_weekly on public.forum_posts;
 create trigger forum_post_weekly before insert on public.forum_posts for each row execute function public.forum_post_weekly();
+
+-- ⑬ 交易員個人檔案：本人可改名字、聯絡方式、主要交易商品、考過／出金過的 PropFirm
+alter table public.verified_traders add column if not exists markets text[] not null default '{}' check (cardinality(markets) <= 12);
+alter table public.verified_traders add column if not exists firms text[] not null default '{}' check (cardinality(firms) <= 16);
+grant update (display_name, contact, markets, firms, avatar_url) on public.verified_traders to authenticated;
+
+-- ⑭ 取消手機認證：所有登入會員都可以留言（每篇文章每人一則仍有效）；認證交易員發文不需手機
+drop policy if exists "members comment" on public.forum_comments;
+create policy "members comment" on public.forum_comments for insert to authenticated with check (user_id = auth.uid() and hidden = false);
+drop policy if exists "verified write posts" on public.forum_posts;
+create policy "verified write posts" on public.forum_posts for insert to authenticated
+  with check (user_id = auth.uid() and hidden = false and exists (select 1 from public.verified_traders v where v.user_id = auth.uid()));
+
+-- ⑮ 防刷頻／防惡意攻擊（全部在資料庫擋，繞過網頁直接打 API 也沒用）
+-- 停權名單：站長在 SQL Editor 新增，例如 insert into public.forum_bans (user_id, reason) select id, '洗版' from auth.users where email = '...';
+create table if not exists public.forum_bans (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  reason text,
+  created_at timestamptz not null default now()
+);
+alter table public.forum_bans enable row level security; -- 沒有任何 policy：一般會員讀不到也改不了
+
+create or replace function public.forum_comment_guard() returns trigger
+language plpgsql security definer set search_path = public, auth as $$
+declare is_author boolean; is_trader boolean;
+begin
+  if exists (select 1 from public.forum_bans b where b.user_id = new.user_id) then raise exception 'TA_BANNED'; end if;
+  if (select created_at from auth.users where id = new.user_id) > now() - interval '10 minutes' then raise exception 'TA_TOO_NEW'; end if;
+  is_author := exists (select 1 from public.forum_posts p where p.id = new.post_id and p.user_id = new.user_id);
+  is_trader := exists (select 1 from public.verified_traders v where v.user_id = new.user_id);
+  -- 每篇文章每人一則（作者回覆不限）
+  if not is_author and exists (select 1 from public.forum_comments c where c.post_id = new.post_id and c.user_id = new.user_id) then raise exception 'TA_ONE_COMMENT'; end if;
+  -- 速度限制：10 分鐘最多 3 則、24 小時最多 20 則
+  if (select count(*) from public.forum_comments c where c.user_id = new.user_id and c.created_at > now() - interval '10 minutes') >= 3 then raise exception 'TA_RATE'; end if;
+  if (select count(*) from public.forum_comments c where c.user_id = new.user_id and c.created_at > now() - interval '24 hours') >= 20 then raise exception 'TA_RATE_DAY'; end if;
+  -- 一般會員不能貼連結、LINE／Telegram 等導流
+  if not is_trader and new.body ~* '(https?://|www\.|\.com|\.net|t\.me|line\.me|wa\.me|lin\.ee|加賴|加line|加我line|telegram)' then raise exception 'TA_LINK'; end if;
+  -- 同樣內容 24 小時內不能重複貼
+  if exists (select 1 from public.forum_comments c where c.user_id = new.user_id and c.body = new.body and c.created_at > now() - interval '24 hours') then raise exception 'TA_DUP'; end if;
+  -- 同一個字連打 10 次以上視為洗版
+  if new.body ~ '(.)\1{9,}' then raise exception 'TA_JUNK'; end if;
+  return new;
+end $$;
+drop trigger if exists forum_comment_once on public.forum_comments;
+drop trigger if exists forum_comment_guard on public.forum_comments;
+create trigger forum_comment_guard before insert on public.forum_comments for each row execute function public.forum_comment_guard();
+
+-- 修改留言也要過濾連結與洗版
+create or replace function public.forum_comment_edit_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.forum_bans b where b.user_id = new.user_id) then raise exception 'TA_BANNED'; end if;
+  if not exists (select 1 from public.verified_traders v where v.user_id = new.user_id)
+     and new.body ~* '(https?://|www\.|\.com|\.net|t\.me|line\.me|wa\.me|lin\.ee|加賴|加line|加我line|telegram)' then raise exception 'TA_LINK'; end if;
+  if new.body ~ '(.)\1{9,}' then raise exception 'TA_JUNK'; end if;
+  return new;
+end $$;
+drop trigger if exists forum_comment_edit_guard on public.forum_comments;
+create trigger forum_comment_edit_guard before update of body on public.forum_comments for each row execute function public.forum_comment_edit_guard();
+
+-- 檢舉：防止惡意亂檢舉（24 小時最多 10 次，帳號滿 1 天才能檢舉）
+create or replace function public.forum_report_guard() returns trigger
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if exists (select 1 from public.forum_bans b where b.user_id = new.reporter) then raise exception 'TA_BANNED'; end if;
+  if (select created_at from auth.users where id = new.reporter) > now() - interval '1 day' then raise exception 'TA_TOO_NEW_REPORT'; end if;
+  if (select count(*) from public.forum_reports r where r.reporter = new.reporter and r.created_at > now() - interval '24 hours') >= 10 then raise exception 'TA_RATE'; end if;
+  return new;
+end $$;
+drop trigger if exists forum_report_guard on public.forum_reports;
+create trigger forum_report_guard before insert on public.forum_reports for each row execute function public.forum_report_guard();
+
+-- ⑯ 改規則：一般文章＝「一筆 TA 認證出金可以發一篇」（文章綁定那筆出金），取代每 7 天一篇
+alter table public.forum_posts add column if not exists payout_id bigint unique references public.payout_feed(id) on delete set null;
+grant insert (payout_id) on public.forum_posts to authenticated;
+create or replace function public.forum_post_weekly() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.forum_bans b where b.user_id = new.user_id) then raise exception 'TA_BANNED'; end if;
+  if new.kind = 'post' and (new.payout_id is null or not exists (
+       select 1 from public.payout_feed f where f.id = new.payout_id and f.user_id = new.user_id and f.verified)) then
+    raise exception 'TA_NEED_PAYOUT';
+  end if;
+  if new.kind = 'intro' then new.payout_id := null; end if;
+  return new;
+end $$;

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import AccountActions from "./AccountActions";
 import NameForm from "./NameForm";
-import PhoneVerify from "./PhoneVerify";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "帳戶與資料 · TA 交易助教" };
@@ -22,7 +21,6 @@ export default async function Account() {
           <p className="mut" style={{ fontSize: 14 }}>用 Google 登入 · 帳本共 {count ?? 0} 筆 · 詳見 <Link href="/privacy">隱私權政策</Link>、<Link href="/terms">服務條款</Link></p>
         </div>
         <NameForm current={String(u?.user_metadata?.display_name ?? "")} google={String(u?.user_metadata?.full_name ?? "")} />
-        <PhoneVerify verifiedPhone={u?.phone_confirmed_at && u.phone ? "+" + u.phone.replace(/^\+/, "") : null} />
         <AccountActions count={count ?? 0} />
       </div>
     </main>

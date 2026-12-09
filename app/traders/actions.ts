@@ -2,6 +2,22 @@
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 
+// 資料庫防刷頻擋下來時的說明
+const GUARD: [string, string][] = [
+  ["TA_BANNED", "你的帳號已被停權，如有疑問請到 Support & FAQ 聯絡我們"],
+  ["TA_TOO_NEW_REPORT", "新帳號註冊滿 1 天後才能檢舉"],
+  ["TA_TOO_NEW", "新帳號註冊 10 分鐘後才能留言"],
+  ["TA_ONE_COMMENT", "每篇文章每人限留言一則，你可以修改原本的留言"],
+  ["TA_RATE_DAY", "今天留言次數已達上限，明天再來吧"],
+  ["TA_RATE", "動作太快了，請休息幾分鐘再試"],
+  ["TA_LINK", "為了防止詐騙與導流，留言不能貼連結或 LINE／Telegram 帳號"],
+  ["TA_DUP", "24 小時內不能重複貼一樣的內容"],
+  ["TA_JUNK", "內容看起來像洗版，請修改後再送出"],
+  ["TA_NEED_PAYOUT", "每一筆 TA 認證出金可以發一篇文章，請選一筆還沒寫過的出金"],
+  ["payout_id", "這筆出金已經寫過文章了，可以去那篇修改"],
+];
+const guardMsg = (m: string | undefined) => GUARD.find(([k]) => m?.includes(k))?.[1];
+
 const clean = (s: string, max: number) => s.replace(/\r\n/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim().slice(0, max);
 
 async function me() {
@@ -11,7 +27,7 @@ async function me() {
 }
 
 // 認證交易員發文：kind = intro（自我介紹，每人一篇）或 post（一般文章）
-export async function savePost(input: { id?: number; kind: "intro" | "post"; title: string; body: string }) {
+export async function savePost(input: { id?: number; kind: "intro" | "post"; title: string; body: string; payoutId?: number }) {
   const { supabase, user } = await me();
   if (!user) return { error: "請先登入" };
   const title = clean(input.title, 80), body = clean(input.body, 5000);
@@ -29,11 +45,22 @@ export async function savePost(input: { id?: number; kind: "intro" | "post"; tit
   // 順便更新頭像（Google 大頭貼）
   const avatar = user.user_metadata?.avatar_url as string | undefined;
   if (avatar && /^https:\/\//.test(avatar)) await supabase.from("verified_traders").update({ avatar_url: avatar.slice(0, 500) }).eq("user_id", user.id);
-  if (!user.phone_confirmed_at) return { error: "發文前請先完成手機認證" };
-  const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, body }).select("id").single();
-  if (error) return { error: error.code === "23505" ? "你已經有一篇自我介紹了，可以到那篇文章修改" : error.message.includes("TA_WEEKLY_LIMIT") ? "一般文章每 7 天限發一篇，已發的文章可以隨時修改" : "發文失敗，請稍後再試" };
+  const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, body, ...(kind === "post" ? { payout_id: input.payoutId ?? null } : {}) }).select("id").single();
+  if (error) return { error: error.code === "23505" ? (error.message.includes("payout") ? "這筆出金已經寫過文章了，可以去那篇修改" : "你已經有一篇自我介紹了，可以到那篇文章修改") : guardMsg(error.message) ?? "發文失敗，請稍後再試" };
   revalidatePath("/traders");
   return { ok: true, id: data.id as number };
+}
+
+// 自我介紹：個人檔案（名字、聯絡方式、主要交易、考試資助）＋自我介紹文章，一起儲存
+export async function saveIntro(input: { id?: number; name: string; contact: string; markets: string[]; firms: string[]; title: string; body: string }) {
+  const { supabase, user } = await me();
+  if (!user) return { error: "請先登入" };
+  const name = clean(input.name.replace(/[<>]/g, ""), 40);
+  if (!name) return { error: "請填名字" };
+  const tags = (a: string[], n: number) => [...new Set(a.map((x) => clean(x.replace(/[<>,]/g, ""), 24)).filter(Boolean))].slice(0, n);
+  const { error } = await supabase.from("verified_traders").update({ display_name: name, contact: clean(input.contact.replace(/[<>]/g, ""), 120) || null, markets: tags(input.markets, 12), firms: tags(input.firms, 16) }).eq("user_id", user.id);
+  if (error) return { error: "個人檔案儲存失敗，請稍後再試" };
+  return savePost({ id: input.id, kind: "intro", title: input.title, body: input.body });
 }
 
 export async function deletePost(id: number) {
@@ -52,9 +79,8 @@ export async function addComment(postId: number, text: string) {
   const body = clean(text, 1000);
   if (!body) return { error: "留言不能是空的" };
   const author = ((user.user_metadata?.display_name as string) || (user.user_metadata?.full_name as string) || "會員").replace(/[<>]/g, "").slice(0, 40);
-  if (!user.phone_confirmed_at) return { error: "留言前請先完成手機認證" };
   const { error } = await supabase.from("forum_comments").insert({ post_id: postId, user_id: user.id, author_name: author, body });
-  if (error) return { error: error.message.includes("TA_ONE_COMMENT") ? "每篇文章只能留言一則，你可以修改原本的留言" : "留言失敗，請稍後再試" };
+  if (error) return { error: guardMsg(error.message) ?? "留言失敗，請稍後再試" };
   revalidatePath(`/traders/post/${postId}`);
   return { ok: true };
 }
@@ -65,7 +91,7 @@ export async function editComment(id: number, postId: number, text: string) {
   const body = clean(text, 1000);
   if (!body) return { error: "留言不能是空的" };
   const { error } = await supabase.from("forum_comments").update({ body }).eq("id", id).eq("user_id", user.id);
-  if (error) return { error: "修改失敗" };
+  if (error) return { error: guardMsg(error.message) ?? "修改失敗" };
   revalidatePath(`/traders/post/${postId}`);
   return { ok: true };
 }
@@ -85,7 +111,7 @@ export async function report(target: { postId?: number; commentId?: number }, re
   if (!user) return { error: "請先登入再檢舉" };
   const row = target.postId ? { post_id: target.postId } : { comment_id: target.commentId };
   const { error } = await supabase.from("forum_reports").insert({ ...row, reason: clean(reason, 300) || null });
-  if (error && error.code !== "23505") return { error: "檢舉失敗，請稍後再試" };
+  if (error && error.code !== "23505") return { error: guardMsg(error.message) ?? "檢舉失敗，請稍後再試" };
   revalidatePath("/traders", "layout");
   return { ok: true };
 }
