@@ -18,7 +18,7 @@ export default function FirmList({ firms }: { firms: Firm[] }) {
           <div className={"rank" + (i < 3 ? " top" : "")}>{i + 1}</div>
           <div className="mono"><img src={`/logos/${x.logo}.png`} alt={`${x.name} logo`} /></div>
           <div><h3><Link href={`/firms/${x.slug}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{x.name}</Link></h3><div className="sub">{x.cat} · {x.plan}</div></div>
-          <div className="checks">{x.checks.map(([t, ok]) => <span className="ck" key={t}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {t}</span>)}</div>
+          <div className="checks">{x.checks.map(([t, ok, d]) => <span className="ck" key={t} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {t}</span>)}</div>
           <div className="side">
             {x.code ? (
               <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>

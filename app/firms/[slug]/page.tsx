@@ -39,14 +39,14 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
         <div className="grid2" style={{ marginTop: 16 }}>
           <div className="card">
             <h2 style={{ fontSize: 17, marginBottom: 10 }}>✔️ 優點</h2>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
-              {pros.map(([t]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--pos)", fontWeight: 700 }}>✔</span>{t}</li>)}
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
+              {pros.map(([t, , d]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--pos)", fontWeight: 700 }}>✔</span><div><b style={{ fontWeight: 600 }}>{t}</b>{d ? <div className="mut" style={{ fontSize: 14, marginTop: 2 }}>{d}</div> : null}</div></li>)}
             </ul>
           </div>
           <div className="card">
             <h2 style={{ fontSize: 17, marginBottom: 10 }}>❌ 要注意</h2>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
-              {cons.map(([t]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--neg)", fontWeight: 700 }}>✘</span>{t}</li>)}
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
+              {cons.map(([t, , d]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--neg)", fontWeight: 700 }}>✘</span><div><b style={{ fontWeight: 600 }}>{t}</b>{d ? <div className="mut" style={{ fontSize: 14, marginTop: 2 }}>{d}</div> : null}</div></li>)}
             </ul>
           </div>
         </div>
@@ -68,9 +68,16 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
                 </table>
               </div>
             ) : null}
-            <table style={{ marginTop: 10 }}>
+            <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}>📋 考試與交易規則</h4>
+            <table>
               <tbody>{p.rules.map(([key, v]) => <tr key={key}><th style={{ width: "32%", fontSize: 14 }}>{key}</th><td>{v}</td></tr>)}</tbody>
             </table>
+            {p.payout?.length ? (
+              <>
+                <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}>💰 出金規則</h4>
+                <table><tbody>{p.payout.map(([key, v]) => <tr key={key}><th style={{ width: "32%", fontSize: 14 }}>{key}</th><td>{v}</td></tr>)}</tbody></table>
+              </>
+            ) : null}
             {p.notes?.length ? <ul style={{ margin: "10px 0 0", paddingLeft: "1.2em", color: "var(--mut)", fontSize: 14 }}>{p.notes.map((n) => <li key={n}>{n}</li>)}</ul> : null}
           </section>
         ))}
