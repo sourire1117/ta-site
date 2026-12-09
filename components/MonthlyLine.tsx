@@ -1,13 +1,13 @@
 "use client";
 // 每月累積折線圖（Notion 風格）：每個月一個點，點上標金額，線下淡淡的面積。可像 TradingView 一樣縮放、拖曳，Y 軸固定在左邊。
 import { useState } from "react";
-import Zoomable from "./Zoomable";
+import Zoomable, { type Vis } from "./Zoomable";
 
 export type MSeries = { name: string; color: string; values: (number | null)[] };
 
 const wan = (v: number) => {
   const a = Math.abs(v), s = v < 0 ? "−" : "";
-  return a >= 10000 ? `${s}US$${(a / 10000).toFixed(1)}萬` : `${s}US$${Math.round(a).toLocaleString("en-US")}`;
+  return a >= 10000 ? `${s}US$${+(a / 10000).toFixed(2)}萬` : `${s}US$${Math.round(a).toLocaleString("en-US")}`;
 };
 const usd = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * 32).toLocaleString("en-US");
@@ -19,22 +19,37 @@ export default function MonthlyLine({ months, series, height = 300, labels: labe
   const vals = vis.flatMap((s) => s.values.filter((v): v is number => v != null));
   if (months.length < 2 || !vals.length) return <p className="mut">這段期間的紀錄還不夠畫曲線。</p>;
   const H = height, AX = 70, PL = 14, PR = 48, T = 22, B = 62;
-  const span0 = Math.max(...vals, 0) - Math.min(...vals, 0) || 1;
-  const rawLo = Math.min(0, ...vals) - span0 * 0.12, rawHi = Math.max(0, ...vals) + span0 * 0.12;
-  const raw = (rawHi - rawLo) / 4 || 1, mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
-  const lo = Math.floor(rawLo / step) * step, hi = Math.ceil(rawHi / step) * step || step;
-  const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + step * i);
+  // Y 軸刻度：依目前看得到的月份範圍自動調整（放大後刻度會變細，例如 5 萬 → 1 萬 → 5 千）
+  const scale = (v: Vis) => {
+    const n = months.length;
+    const i0 = Math.max(0, Math.floor(v.from * (n - 1)) - 1), i1 = Math.min(n - 1, Math.ceil(v.to * (n - 1)) + 1);
+    const seen = vis.flatMap((s) => s.values.slice(i0, i1 + 1).filter((x): x is number => x != null));
+    const src = seen.length ? seen : vals;
+    const mn = Math.min(...src), mx = Math.max(...src);
+    const withZero = mn <= 0 && mx >= 0;
+    const span0 = (withZero ? Math.max(mx, 0) - Math.min(mn, 0) : mx - mn) || Math.abs(mx) * 0.1 || 1;
+    const rawLo = (withZero ? Math.min(0, mn) : mn) - span0 * 0.12, rawHi = (withZero ? Math.max(0, mx) : mx) + span0 * 0.12;
+    const raw = (rawHi - rawLo) / 5 || 1, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
+    const lo = Math.floor(rawLo / step) * step, hi = Math.ceil(rawHi / step) * step || step;
+    const y = (val: number) => T + (H - T - B) * (1 - (val - lo) / (hi - lo));
+    const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + step * i);
+    return { y, ticks, lo, hi };
+  };
 
-  const axis = (
-    <>
-      <text x={AX - 8} y={12} textAnchor="end" fill="#8a94a3" fontSize="11">USD</text>
-      {ticks.map((v, i) => <text key={i} x={AX - 8} y={y(v) + 4} textAnchor="end" fill="#8a94a3" fontSize="11">{wan(v)}</text>)}
-    </>
-  );
+  const axis = (v: Vis) => {
+    const { y, ticks } = scale(v);
+    return (
+      <>
+        <text x={AX - 8} y={12} textAnchor="end" fill="#8a94a3" fontSize="11">USD</text>
+        {ticks.map((t, i) => <text key={i} x={AX - 8} y={y(t) + 4} textAnchor="end" fill="#8a94a3" fontSize="11">{wan(t)}</text>)}
+      </>
+    );
+  };
 
-  const plot = (W: number) => {
+  const plot = (W: number, v: Vis) => {
+    const { y, ticks, lo, hi } = scale(v);
+    const zeroY = y(Math.min(hi, Math.max(lo, 0)));
     const gap = (W - PL - PR) / (months.length - 1);
     const x = (i: number) => PL + gap * i;
     const monthEvery = gap >= 28 ? 1 : Math.ceil(28 / gap);
@@ -58,12 +73,12 @@ export default function MonthlyLine({ months, series, height = 300, labels: labe
     }
     const hx = hover != null ? x(hover) : 0;
     return (
-      <svg width={W} height={H} style={{ display: "block" }} role="img"
+      <svg width={W} height={H} style={{ display: "block", overflow: "hidden" }} role="img"
         aria-label={series.map((s) => { const v = [...s.values].reverse().find((n) => n != null) ?? 0; return `${s.name} ${usd(v)} USD`; }).join("，")}
         onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.round((e.clientX - r.left - PL) / gap); setHover(i >= 0 && i < months.length ? i : null); }}
         onMouseLeave={() => setHover(null)}>
         {ticks.map((v, i) => <line key={i} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="#eef1f5" />)}
-        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#c9d3e0" strokeDasharray="4 4" />
+        {lo <= 0 && hi >= 0 ? <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#c9d3e0" strokeDasharray="4 4" /> : null}
         {months.map((m, i) => (i % monthEvery === 0 || i === months.length - 1 ? (
           <text key={m} x={x(i)} y={H - B + 18} fill={hover === i ? "#1f2733" : "#5f6b7b"} fontSize="11" textAnchor="end" transform={`rotate(-40 ${x(i)} ${H - B + 18})`}>{m}</text>
         ) : null))}
@@ -72,7 +87,7 @@ export default function MonthlyLine({ months, series, height = 300, labels: labe
           const pts = s.values.map((v, i) => (v == null ? null : { px: x(i), py: y(v), v, i })).filter((p): p is { px: number; py: number; v: number; i: number } => !!p);
           if (!pts.length) return null;
           const line = pts.map((p, i) => `${i ? "L" : "M"}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join("");
-          const area = `${line}L${pts[pts.length - 1].px.toFixed(1)},${y(0).toFixed(1)}L${pts[0].px.toFixed(1)},${y(0).toFixed(1)}Z`;
+          const area = `${line}L${pts[pts.length - 1].px.toFixed(1)},${zeroY.toFixed(1)}L${pts[0].px.toFixed(1)},${zeroY.toFixed(1)}Z`;
           return (
             <g key={s.name}>
               <path d={area} fill={s.color} opacity={vis.length > 1 ? 0.06 : 0.1} />

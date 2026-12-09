@@ -1,14 +1,15 @@
 "use client";
 // 像 TradingView 一樣操作圖表：
 // 滑鼠滾輪＝以游標為中心縮放；按住拖曳＝左右移動；觸控板左右滑＝移動；手機雙指＝縮放、單指左右拖＝移動；雙擊＝回到全貌。
-// 左邊 Y 軸固定不動；縮放只拉寬，高度不變。
+// 左邊 Y 軸固定不動；縮放只拉寬，高度不變。Y 軸可依「目前看得到的範圍」自動調整刻度（像 TradingView）。
+export type Vis = { from: number; to: number }; // 目前看得到的範圍（0～1）
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const MAX = 8;
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Zoomable({ height, axisWidth, axis, plot, start = "left" }: {
-  height: number; axisWidth: number; axis: React.ReactNode; plot: (width: number) => React.ReactNode; start?: "left" | "right";
+  height: number; axisWidth: number; axis: React.ReactNode | ((vis: Vis) => React.ReactNode); plot: (width: number, vis: Vis) => React.ReactNode; start?: "left" | "right";
 }) {
   const [cw, setCw] = useState(0);
   const [view, setView] = useState({ z: 1, off: 0 }); // z＝放大倍率，off＝往右捲了幾 px
@@ -87,6 +88,7 @@ export default function Zoomable({ height, axisWidth, axis, plot, start = "left"
 
   const w = Math.max(200, Math.floor(cw * view.z));
   const zoomed = view.z > 1.001;
+  const vis: Vis = cw ? { from: view.off / w, to: Math.min(1, (view.off + cw) / w) } : { from: 0, to: 1 };
   return (
     <div>
       <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "flex-end", marginBottom: 6, fontSize: 13 }}>
@@ -97,14 +99,14 @@ export default function Zoomable({ height, axisWidth, axis, plot, start = "left"
         <button type="button" className="btn sm" disabled={!zoomed} onClick={() => setView({ z: 1, off: 0 })}>看全貌</button>
       </div>
       <div style={{ display: "flex" }}>
-        <svg width={axisWidth} height={height} style={{ flex: "none", display: "block" }} aria-hidden="true">{axis}</svg>
+        <svg width={axisWidth} height={height} style={{ flex: "none", display: "block" }} aria-hidden="true">{typeof axis === "function" ? axis(vis) : axis}</svg>
         <div
           ref={box}
           style={{ flex: 1, overflow: "hidden", cursor: zoomed ? "grab" : "zoom-in", touchAction: "pan-y", userSelect: "none", position: "relative" }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
           onDoubleClick={() => setView({ z: 1, off: 0 })}
         >
-          {cw ? <div style={{ width: w, transform: `translateX(${-view.off}px)` }}>{plot(w)}</div> : <div style={{ height }} />}
+          {cw ? <div style={{ width: w, transform: `translateX(${-view.off}px)` }}>{plot(w, vis)}</div> : <div style={{ height }} />}
         </div>
       </div>
       {zoomed ? (
