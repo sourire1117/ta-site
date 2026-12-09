@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import WaveBackground from "@/components/WaveBackground";
 
 export const metadata: Metadata = {
   title: "TA 交易助教",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <WaveBackground />
         <Header />
         {children}
         <Footer />
