@@ -16,7 +16,7 @@ export default function Firms() {
       </div>
       <div className="wrap band">
         <FirmList firms={list} />
-        <div className="note">折扣碼含推廣分潤：你用 TA 的碼購買，價格不會比較貴，TA 會收到一部分分潤，用來維持網站。規則每週自動查證，以官網為準。</div>
+        <div className="note">TA 不收取任何折扣碼佣金，只是幫大家整理華語區目前最便宜的折扣碼與資源。規則每週自動查證，以官網為準。</div>
       </div>
     </main>
   );

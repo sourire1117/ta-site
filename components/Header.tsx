@@ -10,7 +10,7 @@ export default async function Header() {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
-  const name = (user?.user_metadata?.full_name as string) || user?.email || "";
+  const name = (user?.user_metadata?.display_name as string) || (user?.user_metadata?.full_name as string) || user?.email || "";
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
   const [payouts, news] = await Promise.all([latestPayouts(10), latestAnnouncements(10)]);
   return (
@@ -18,6 +18,7 @@ export default async function Header() {
       <div className="wrap">
         <Link href="/" className="logo" aria-label="TA 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><small>Trading Assistant</small></Link>
         <NavTabs />
+        <div className="userbar">
         <Inbox payouts={payouts} news={news} />
         {user ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
@@ -28,6 +29,7 @@ export default async function Header() {
         ) : (
           <Link href="/login" className="btn light sm">用 Google 登入</Link>
         )}
+        </div>
       </div>
       <PayoutTicker items={payouts} />
     </header>

@@ -18,6 +18,9 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
   const sp = await searchParams;
   const from = okYM(sp.from), to = okYM(sp.to);
   const supabase = await supabaseServer();
+  const { data: auth } = await supabase.auth.getUser();
+  const meta = auth.user?.user_metadata ?? {};
+  const who = String(meta.display_name || meta.full_name || "").trim();
   const { data } = await supabase.from("records").select("id,date,company,category,type,usd,account_size,note").order("date", { ascending: true }).limit(5000);
   const ALL = ((data ?? []) as Rec[]).map((r) => ({ ...r, usd: Number(r.usd) }));
   // 只看選定的時間範圍（月份含頭含尾）；曲線從範圍開頭的 0 開始算
@@ -90,7 +93,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
+          <h1>{who && ALL.length ? <span style={{ display: "block", fontSize: "0.55em", fontWeight: 600, color: "var(--mut)", marginBottom: 6 }}>{who}，</span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
           <p>考試費、重置費、訂閱費、入金、出金，全部記在同一條線上。</p>
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
           <MindsetQuote />

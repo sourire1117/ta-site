@@ -22,3 +22,15 @@ export async function requestAccountDeletion() {
   if (!data.user?.email) return { error: "請先登入" };
   return createTicket({ kind: "member", email: data.user.email.toLowerCase(), body: `【申請刪除帳戶】使用者 ${data.user.id} 申請刪除帳戶與全部資料。` });
 }
+
+// 自訂顯示名稱（帳本標題、頁首用）；留空就用 Google 名字
+export async function updateDisplayName(name: string) {
+  const clean = name.replace(/[<>]/g, "").trim().slice(0, 30);
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "請先登入" };
+  const { error } = await supabase.auth.updateUser({ data: { display_name: clean || null } });
+  if (error) return { error: "儲存失敗，請稍後再試" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

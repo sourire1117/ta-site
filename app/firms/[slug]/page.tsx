@@ -82,7 +82,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
           </section>
         ))}
 
-        <div className="note">資料最後查證：{FIRMS_UPDATED}（每週自動查證）。價格為官網定價、不含折扣，「—」代表尚未查到。PropFirm 常調整規則與價格，購買前請以 <a href={f.url} target="_blank" rel="noopener noreferrer">{f.name} 官網</a> 最新公告為準。折扣碼含推廣分潤，詳見 <Link href="/affiliate">Affiliate Disclosure</Link>。</div>
+        <div className="note">資料最後查證：{FIRMS_UPDATED}（每週自動查證）。價格為官網定價、不含折扣，「—」代表尚未查到。PropFirm 常調整規則與價格，購買前請以 <a href={f.url} target="_blank" rel="noopener noreferrer">{f.name} 官網</a> 最新公告為準。TA 不收取折扣碼佣金，詳見 <Link href="/affiliate">折扣碼說明</Link>。</div>
       </div>
     </main>
   );

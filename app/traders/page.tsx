@@ -1,9 +1,10 @@
+import MindsetQuote from "@/components/MindsetQuote";
 export const metadata = { title: "出金論壇 · TA 交易助教" };
 
 const STEPS = [
-  ["上傳證明", "PropFirm 考試證書，或 PropFirm／券商的出金證明（截圖或 PDF）。"],
-  ["TA 人工審核", "比對公司、金額、日期與帳戶名稱，確認是本人且真實。"],
-  ["拿到驗證徽章", "貼文和個人頁會顯示「已驗證」，附上你的 Instagram 或其他聯絡方式。"],
+  ["準備證明", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號等個人資料都可以先打馬賽克。"],
+  ["TA 人工審核", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。"],
+  ["認證後公開", "通過後出金會出現在網站收件夾與跑馬燈，個人頁顯示「已認證」並附上你的聯絡方式。"],
 ];
 
 const BOARDS = [
@@ -21,6 +22,7 @@ export default function Traders() {
         <div className="wrap">
           <h1>出金論壇</h1>
           <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
+          <MindsetQuote />
         </div>
       </div>
       <div className="wrap band">

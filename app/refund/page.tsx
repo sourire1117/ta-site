@@ -16,7 +16,7 @@ export default function Refund() {
         <li><b>降級：</b>取消 Pro 後帳號回到免費版，你的帳本資料不會被刪除。</li>
       </ul>
       <h2>三、第三方購買不適用</h2>
-      <p>你透過本站連結向 PropFirm、交易所或交易工具購買的考試、訂閱或服務，付款與退款都由該公司處理，請依該公司的退款政策辦理。TA 不經手這些款項，詳見 <Link href="/affiliate">Affiliate Disclosure</Link>。</p>
+      <p>你透過本站連結向 PropFirm、交易所或交易工具購買的考試、訂閱或服務，付款與退款都由該公司處理，請依該公司的退款政策辦理。TA 不經手這些款項，詳見 <Link href="/affiliate">折扣碼說明</Link>。</p>
       <h2>四、聯絡方式</h2>
       <p>對收費或退款有疑問，請到 <Link href="/help#contact">聯絡我們</Link> 或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
     </LegalPage>
