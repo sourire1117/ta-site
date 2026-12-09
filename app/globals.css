@@ -279,7 +279,7 @@ nav.tabs a.tab-link{position:relative}
 /* ── 細節美化 ── */
 /* 頁首：寬螢幕一行排完；窄螢幕選單獨立一列、可左右滑，不會重疊 */
 nav.tabs a{flex:none}
-@media (min-width:1200px){header.top .wrap{display:grid;grid-template-columns:auto 1fr auto;column-gap:20px}header.top .brand{margin-right:0}nav.tabs{justify-self:center;flex:none}nav.tabs a{padding:0 14px;font-size:15px}header.top .userbar{margin-left:0}}
+@media (min-width:1200px){header.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px}header.top .brand{margin-right:0}nav.tabs{justify-self:center;flex:none}nav.tabs a{padding:0 14px;font-size:15px}header.top .userbar{margin-left:0}}
 @media (max-width:1199px){nav.tabs{order:3;width:100%;max-width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}nav.tabs a{justify-content:center;padding:0 6px;font-size:14.5px}}
 @media (max-width:760px){nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}nav.tabs a{font-size:14px;min-height:38px}nav.tabs a .tl{display:none}nav.tabs a .ts{display:inline}}
 nav.tabs .ts{display:none}
@@ -313,3 +313,5 @@ html{scroll-behavior:smooth}
 .refs a{color:var(--acc2)}
 .firm .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 nav.tabs .lock{font-size:11px;margin-right:4px;opacity:.7}
+@media (min-width:1200px) and (max-width:1480px){nav.tabs a{padding:0 9px;font-size:14px}header.top .wrap{column-gap:12px}.logo-txt small{letter-spacing:.16em}}
+.logo-txt em{white-space:nowrap}
