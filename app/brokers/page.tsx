@@ -9,7 +9,7 @@ export default function Brokers() {
       <div className="hero">
         <div className="wrap">
           <h1>交易所與輔助工具</h1>
-          <p>加密貨幣、期貨、外匯、CFD 的常見交易所與券商，加上下單軟體和輔助程式，用 ✔️ ❌ 一眼看懂。依評價分成 OP、T1～T4；星等以 Trustpilot 為主，評分被隱藏或評論太少的，改用評論更多的 App Store／Google Play 評分，並標註來源。</p>
+          <p>加密貨幣、期貨、外匯、CFD 的常見交易所與券商，加上下單軟體和輔助程式，用 ✔️ ❌ 一眼看懂。⭐ 星等以 Trustpilot 為主（評分被隱藏或評論太少的，改用評論更多的 App Store／Google Play，並標註來源）；OP、T1～T4 分級是 TA 的綜合判斷，以評價為底，再加上華語圈使用者的實際口碑（台幣出入金、中文客服、論壇討論、PropFirm 常不常用）。</p>
         </div>
       </div>
       <div className="wrap band">

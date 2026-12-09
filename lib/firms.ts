@@ -15,8 +15,8 @@ export const FIRMS_UPDATED: string = data.updated;
 export const FIRMS: Firm[] = (data.firms as unknown as Omit<Firm, "plan">[]).map((f) => ({ ...f, plan: f.programs.map((p) => p.name).join("／") }));
 
 export const TIERS: { t: Tier; label: string; desc: string }[] = [
-  { t: "OP", label: "OP", desc: "口碑頂尖、評價數最多、規則清楚" },
-  { t: "T1", label: "T1", desc: "評價高、出金穩定，值得優先考慮" },
+  { t: "OP", label: "OP", desc: "國際評價頂尖＋華語圈公認首選" },
+  { t: "T1", label: "T1", desc: "評價高、華語圈口碑好，值得優先考慮" },
   { t: "T2", label: "T2", desc: "老牌或券商背景，但評價普通或規則較嚴" },
   { t: "T3", label: "T3", desc: "評分被平台隱藏或爭議較多，買前多查" },
   { t: "T4", label: "T4", desc: "評價太少或資料不足，新手不建議" },

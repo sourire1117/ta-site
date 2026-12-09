@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-09",
- "note": "每週自動查證（排程）會更新這個檔案並開待確認版本（Pull Request）。價格為官網定價，不含折扣；— 代表未查證到。 tier＝TA 綜合評等（OP、T1～T4），依 Trustpilot 評分與評價數、出金口碑與規則友善度判斷；rating＝Trustpilot 星等與評價數。",
+ "note": "每週自動查證（排程）會更新這個檔案並開待確認版本（Pull Request）。價格為官網定價，不含折扣；— 代表未查證到。 tier＝TA 綜合評等（OP、T1～T4）：以 Trustpilot 評分與評價數為底，加上華語圈交易員的主觀口碑（論壇／社群、出金經驗、客服、亞洲時段友善度），由 TA 判斷；rating＝Trustpilot 星等與評價數（客觀數字，照抄不調整）。",
  "firms": [
   {
    "slug": "lucid",

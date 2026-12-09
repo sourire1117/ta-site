@@ -12,8 +12,8 @@ export type Broker = {
 
 export type BTier = "OP" | "T1" | "T2" | "T3" | "T4";
 export const BTIERS: { t: BTier; desc: string }[] = [
-  { t: "OP", desc: "業界標竿・評價最高、評論數最多" },
-  { t: "T1", desc: "口碑好・大量正評" },
+  { t: "OP", desc: "業界標竿・華語圈公認首選" },
+  { t: "T1", desc: "華語圈口碑好・常用" },
   { t: "T2", desc: "穩定可用・評價普通或有爭議" },
   { t: "T3", desc: "評分被隱藏・需多注意" },
   { t: "T4", desc: "新品牌・評論太少" },
