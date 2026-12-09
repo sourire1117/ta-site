@@ -59,7 +59,7 @@ export const BROKERS: Broker[] = [
     region: "澳洲 ASIC、賽普勒斯 CySEC、塞席爾 FSA 等（2026 起品牌改稱 IC）", platforms: "MT4、MT5、cTrader、TradingView",
     intro: "以低點差聞名的外匯 CFD 券商。",
     checks: [[true, "Raw 帳戶點差低"], [true, "MT5、cTrader、TradingView 都有"], [false, "亞洲客戶多開在離岸實體，保障較少"]] },
-  { name: "Fintrix Markets", tags: ["外匯 CFD"], url: "https://fintrixmarkets.com", logo: "fintrix", tier: "T4", rating: { source: "Trustpilot", score: 4.1, count: 29, url: "https://www.trustpilot.com/review/fintrixmarkets.com", note: "2025 年新成立，目前各平台評論都很少（沒有 App），Trustpilot 是數量最多的來源" },
+  { name: "Fintrix Markets", tags: ["外匯 CFD"], url: "https://fintrixmarkets.com", logo: "fintrix", tier: "T1", rating: { source: "Trustpilot", score: 4.1, count: 29, url: "https://www.trustpilot.com/review/fintrixmarkets.com", note: "2025 年新成立，目前各平台評論都很少（沒有 App），Trustpilot 是數量最多的來源" },
     region: "模里西斯 FSC（GB22200883）", platforms: "MT4、MT5、WebTrader",
     intro: "2026 年由前 Pepperstone 主管團隊推出的新興 CFD 券商，主攻亞洲。",
     checks: [[true, "主打亞洲、多語客服"], [true, "MT4、MT5 都有"], [false, "成立時間短、只有離岸監管"]] },
