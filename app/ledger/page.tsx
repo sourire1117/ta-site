@@ -8,7 +8,6 @@ import AddForm from "./AddForm";
 import RecordTable from "./RecordTable";
 import CsvImport from "./CsvImport";
 import RangeBar from "./RangeBar";
-import MindsetQuote from "@/components/MindsetQuote";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +95,6 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
           <h1>{who && ALL.length ? <span style={{ display: "block", fontSize: "0.55em", fontWeight: 600, color: "var(--mut)", marginBottom: 6 }}>{who}，</span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
           <p>考試費、重置費、訂閱費、入金、出金，全部記在同一條線上。</p>
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
-          <MindsetQuote />
         </div>
       </div>
       <div className="wrap band">

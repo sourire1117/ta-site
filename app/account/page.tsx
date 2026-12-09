@@ -2,7 +2,6 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import AccountActions from "./AccountActions";
 import NameForm from "./NameForm";
-import MindsetQuote from "@/components/MindsetQuote";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "帳戶與資料 · TA 交易助教" };
@@ -14,7 +13,7 @@ export default async function Account() {
   const u = data.user;
   return (
     <main>
-      <div className="hero"><div className="wrap"><h1>帳戶與資料</h1><p>你的資料屬於你，可以隨時刪除。</p><MindsetQuote /></div></div>
+      <div className="hero"><div className="wrap"><h1>帳戶與資料</h1><p>你的資料屬於你，可以隨時刪除。</p></div></div>
       <div className="wrap band" style={{ maxWidth: 820 }}>
         <div className="card">
           <h3 style={{ fontSize: 18 }}>登入資訊</h3>

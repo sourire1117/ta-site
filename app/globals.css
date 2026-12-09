@@ -110,8 +110,8 @@ body{background:transparent}
 
 /* 交易心理學小語：淡色、手寫感 */
 .mindset{margin:18px auto 0;max-width:36em;text-align:center;animation:ta-fade 1.2s ease both}
-.mindset blockquote{margin:0;font-family:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(18px,2.2vw,24px);letter-spacing:.02em;color:#8a97ab}
-.mindset figcaption{margin-top:2px;font-family:"Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi",serif;font-size:16px;letter-spacing:.12em;color:#9aa5b5}
+.mindset blockquote{margin:0;font-family:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(18px,2.2vw,24px);letter-spacing:.02em;color:#5b8fd6;background:linear-gradient(90deg,#7fb2ee 0%,#4f7fd9 50%,#2f5fae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:600;display:inline-block;padding:0 .15em}
+.mindset figcaption{margin-top:2px;font-family:"Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi",serif;font-size:16px;letter-spacing:.12em;color:#3d4f6b}
 @keyframes ta-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* 頁首右側：收件夾＋頭像＋名稱＋登出 永遠排在一起 */
@@ -138,3 +138,12 @@ nav.tabs a{padding:0 12px}
 .star-bg{color:#d5dce6}.star-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#00b67a}
 .stars.none{color:var(--mut)}.stars.none>span:first-child{color:#d5dce6}
 @media(max-width:700px){.tier-row{grid-template-columns:minmax(0,1fr)}.tier-badge{position:static;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px}.tier-badge span{font-size:32px}.tier-badge small{margin:0}}
+
+/* 交易所分級：卡片左側色條 */
+.tier-row .grid2{margin:0}
+.tier-OP .bcard{border-left:4px solid #e8395a}.tier-T1 .bcard{border-left:4px solid #3b5bdb}.tier-T2 .bcard{border-left:4px solid #1f8f7f}.tier-T3 .bcard{border-left:4px solid #d9822b}.tier-T4 .bcard{border-left:4px solid #8a94a3}
+.bcard .tier-pill{font-size:14px;padding:0 8px}
+@media (max-width:760px){.tier-row{grid-template-columns:1fr}.tier-badge{position:static;display:flex;align-items:center;gap:10px;text-align:left}.tier-badge span{font-size:30px}}
+/* 全站交易心理小語（頁首下方） */
+.mindset-bar{position:relative;z-index:1;padding:14px 16px 0}
+.mindset-bar .mindset{margin:0 auto}

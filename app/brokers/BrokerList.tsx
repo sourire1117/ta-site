@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { TAGS, type Broker, type Tag } from "@/lib/brokers";
+import { TAGS, BTIERS, type Broker, type Tag } from "@/lib/brokers";
 import Stars from "@/components/Stars";
 
 export default function BrokerList({ list }: { list: Broker[] }) {
@@ -17,14 +17,20 @@ export default function BrokerList({ list }: { list: Broker[] }) {
           <button key={t} type="button" className="btn sm" aria-pressed={tag === t} onClick={() => setTag(t)} style={tag === t ? active : undefined}>{t}（{count(t)}）</button>
         ))}
       </div>
+      {BTIERS.map(({ t, desc }) => {
+        const rows = shown.filter((b) => b.tier === t).sort((a, b) => (b.rating?.count ?? 0) - (a.rating?.count ?? 0));
+        if (!rows.length) return null;
+        return (
+      <section key={t} className={`tier-row tier-${t}`}>
+      <div className="tier-badge"><span>{t}</span><small>{desc}</small></div>
       <div className="grid2">
-        {shown.map((b) => (
-          <article key={b.name} className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {rows.map((b) => (
+          <article key={b.name} className="card bcard" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="mono" style={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "none" }}><img src={`/brokers/${b.logo}.png`} alt={`${b.name} logo`} width={46} height={46} style={{ objectFit: "contain" }} /></div>
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ fontSize: 18 }}><Link href={`/brokers/${b.logo}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{b.name}</Link></h3>
-                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{b.tags.map((t) => <span key={t} className="pill">{t}</span>)}</div>
+                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}><span className={`tier-pill ${b.tier}`}>{b.tier}</span>{b.tags.map((g) => <span key={g} className="pill">{g}</span>)}</div>
                 <div style={{ marginTop: 4 }}><Stars r={b.rating} compact /></div>
               </div>
             </div>
@@ -36,6 +42,9 @@ export default function BrokerList({ list }: { list: Broker[] }) {
           </article>
         ))}
       </div>
+      </section>
+        );
+      })}
     </>
   );
 }

@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WaveBackground from "@/components/WaveBackground";
+import MindsetQuote from "@/components/MindsetQuote";
 
 export const metadata: Metadata = {
   title: "TA 交易助教",
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <WaveBackground />
         <Header />
+        <div className="mindset-bar"><MindsetQuote /></div>
         {children}
         <Footer />
       </body>

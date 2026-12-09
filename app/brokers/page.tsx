@@ -1,6 +1,5 @@
 import { BROKERS } from "@/lib/brokers";
 import BrokerList from "./BrokerList";
-import MindsetQuote from "@/components/MindsetQuote";
 
 export const metadata = { title: "交易所與輔助工具 · TA 交易助教" };
 
@@ -10,8 +9,7 @@ export default function Brokers() {
       <div className="hero">
         <div className="wrap">
           <h1>交易所與輔助工具</h1>
-          <p>加密貨幣、期貨、外匯、CFD 的常見交易所與券商，加上下單軟體和輔助程式，用 ✔️ ❌ 一眼看懂。</p>
-          <MindsetQuote />
+          <p>加密貨幣、期貨、外匯、CFD 的常見交易所與券商，加上下單軟體和輔助程式，用 ✔️ ❌ 一眼看懂。依評價分成 OP、T1～T4；星等以 Trustpilot 為主，評分被隱藏或評論太少的，改用評論更多的 App Store／Google Play 評分，並標註來源。</p>
         </div>
       </div>
       <div className="wrap band">

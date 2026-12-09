@@ -1,4 +1,3 @@
-import MindsetQuote from "@/components/MindsetQuote";
 export const metadata = { title: "出金論壇 · TA 交易助教" };
 
 const STEPS = [
@@ -22,7 +21,6 @@ export default function Traders() {
         <div className="wrap">
           <h1>出金論壇</h1>
           <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
-          <MindsetQuote />
         </div>
       </div>
       <div className="wrap band">
