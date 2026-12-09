@@ -4,8 +4,8 @@ import { useState } from "react";
 import { TAGS, BTIERS, type Broker, type Tag } from "@/lib/brokers";
 import Stars from "@/components/Stars";
 
-export default function BrokerList({ list }: { list: Broker[] }) {
-  const [tag, setTag] = useState<Tag | "全部">("全部");
+export default function BrokerList({ list, initial }: { list: Broker[]; initial?: string }) {
+  const [tag, setTag] = useState<Tag | "全部">(TAGS.includes(initial as Tag) ? (initial as Tag) : "全部");
   const shown = tag === "全部" ? list : list.filter((b) => b.tags.includes(tag));
   const count = (t: Tag) => list.filter((b) => b.tags.includes(t)).length;
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };

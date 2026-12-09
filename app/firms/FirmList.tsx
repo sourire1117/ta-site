@@ -7,9 +7,9 @@ import Stars from "@/components/Stars";
 import FirmLogo from "@/components/FirmLogo";
 import { askLogin } from "@/components/LoginModal";
 
-export default function FirmList({ firms, loggedIn = true }: { firms: Firm[]; loggedIn?: boolean }) {
+export default function FirmList({ firms, loggedIn = true, initial }: { firms: Firm[]; loggedIn?: boolean; initial?: string }) {
   const lock = (slug: string) => (e: React.MouseEvent) => { if (!loggedIn) { e.preventDefault(); askLogin(`/firms/${slug}`); } };
-  const [f, setF] = useState<"all" | "期貨" | "CFD" | "加密貨幣">("all");
+  const [f, setF] = useState<"all" | "期貨" | "CFD" | "加密貨幣">((["期貨", "CFD", "加密貨幣"] as const).find((c) => c === initial) ?? "all");
   const [copied, setCopied] = useState("");
   const list = firms.filter((x) => f === "all" || x.cat === f);
   return (

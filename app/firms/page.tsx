@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "PropFirm 資助考試整理 · TA PropFirm 交易助教" };
 
-export default async function Firms() {
+export default async function Firms({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
+  const { cat } = await searchParams;
   const { data: auth } = await (await supabaseServer()).auth.getUser();
   const order = TIERS.map((x) => x.t);
   const list = [...FIRMS].sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || (b.rating.count - a.rating.count) || b.uses - a.uses);
@@ -23,7 +24,7 @@ export default async function Firms() {
       </div>
       <div className="wrap band">
         {!auth.user ? <div className="demo-note">排名、折扣碼和官網都可以直接看；<b>各家詳細規則與帳戶規模</b>登入後就能查看 · <button className="linkish" data-login="/firms">使用 Google 登入</button> <span className="free-tag sm">免費</span></div> : null}
-        <FirmList firms={list} loggedIn={!!auth.user} />
+        <FirmList key={cat ?? ""} firms={list} loggedIn={!!auth.user} initial={cat} />
         <Refs updated={FIRMS_UPDATED} items={[
           { label: "各家 PropFirm 官方網站", href: "", note: "規則、帳戶規模、價格與限制國家（每家詳細頁都有連結）" },
           { label: "PropFirmMatch", href: "https://propfirmmatch.com", note: "認證交易員評分、評論數與規則整理" },
