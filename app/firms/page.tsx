@@ -1,4 +1,5 @@
-import { FIRMS, TIERS } from "@/lib/firms";
+import { FIRMS, TIERS, FIRMS_UPDATED } from "@/lib/firms";
+import Refs from "@/components/Refs";
 import FirmList from "./FirmList";
 
 export const metadata = { title: "PropFirm 資助考試整理 · TA 交易助教" };
@@ -13,11 +14,16 @@ export default function Firms() {
           <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
           <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 ✔ ✘ 一眼看懂。</p>
-          <p className="hero-note">⭐ 星等照 PropFirmMatch 認證評論 · 名單＝PFM 上接受台灣交易員的公司 · OP～T4＝評價＋華語圈口碑的 TA 綜合判斷</p>
+          <p className="hero-note">名單只收台灣可以報名的公司 · OP～T4＝評價＋華語圈口碑的 TA 綜合判斷 · 每週一更新</p>
         </div>
       </div>
       <div className="wrap band">
         <FirmList firms={list} />
+        <Refs updated={FIRMS_UPDATED} items={[
+          { label: "各家 PropFirm 官方網站", href: "", note: "規則、帳戶規模、價格與限制國家（每家詳細頁都有連結）" },
+          { label: "PropFirmMatch", href: "https://propfirmmatch.com", note: "認證交易員評分、評論數與規則整理" },
+          { label: "Trustpilot", href: "https://www.trustpilot.com", note: "PropFirmMatch 未收錄的公司改用 Trustpilot 評分" },
+        ]} />
         <div className="note">TA 不收取任何折扣碼佣金，只是幫大家整理華語區目前最便宜的折扣碼與資源。規則每週自動查證，以官網為準。</div>
       </div>
     </main>

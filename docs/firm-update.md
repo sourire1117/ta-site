@@ -36,8 +36,17 @@
 
 ## 已移除（不要加回）
 - OANDA（2026-12：已不再經營 PropFirm）
+- My Funded Perps（官方限制台灣）
+- Orion Funded、Ment Funding、Leveraged、Nordic Funder、Ylos Trading、Propr、WenCrypto（2026-12：評論太少、資訊不足，TA 決定不收）
 
 ## 名單來源（每週也要對一次）
 - 名單＝PropFirmMatch 外匯（/all-prop-firms?tab=all&show=all）、期貨（/futures/all-prop-firms?tab=all&show=all）、加密貨幣（/crypto/all-prop-firms?tab=all&show=all）所有公司，扣掉「限制台灣」名單（/prop-firm-lists/restricted-countries/taiwan、/futures/…、/crypto/…）。
 - PFM 新增的公司：加一筆 `lite: true` 的基本資料（logo 留空會顯示縮寫，pfm 填國家／營運年數／最高資金）；PFM 移除或改成限制台灣的：在回報裡列出，等 TA 確認再刪。
 - `lite` 公司的詳細規則（checks、programs）可以每週補幾家，補完把 `lite` 拿掉、`url` 換成官網。
+
+## 寫法規定（2026-12 起）
+- 網站上不露出 PropFirmMatch 名稱；規則用 TA 自己的話整理。評分與資料來源只寫在頁面最下方「參考資料」（官網、PropFirmMatch、Trustpilot），並註明每週一更新。
+- 「台灣交易員可以報名」以官方限制國家清單為準（官網或官方 Help Center），PFM 只當交叉比對。官方有特別限制（例如 E8 Markets 對台灣帳戶規模設上限）要寫進 checks。
+- 新收錄的公司：要有一定評論數或明確的母公司背景；評論極少、資訊不足的不收。
+- 每個方案的帳戶規模要列完整（所有規模＋價格），價格用官網原價。
+- logo 放 public/logos/<slug>.png（128×128 正方形）；淺色 logo 墊深色底。
