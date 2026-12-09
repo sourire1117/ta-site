@@ -1,5 +1,5 @@
 "use client";
-// 口數換算：帳戶資金 × 風險 ÷（停損距離 × 每口每單位價值）＝ 口數。另算止盈、盈虧比與 PropFirm 每日虧損還能錯幾次。
+// 倉位換算：帳戶資金 × 風險 ÷（停損距離 × 每口每單位價值）＝ 口數。另算止盈、盈虧比與 PropFirm 每日虧損還能錯幾次。
 import { useMemo, useState } from "react";
 
 type Preset = { key: string; group: string; short: string; name: string; unit: string; per: number; step: number; hint: string };

@@ -1,6 +1,7 @@
 "use client";
 // 品牌下方的問候語：用戶名字＋依時間與隨機變化的一句問候（交易、生活都有）
 import { useEffect, useState } from "react";
+import Frog, { type FrogMood } from "./Frog";
 
 const LINES = [
   "最近過得好嗎？",
@@ -27,6 +28,7 @@ function timeHello(h: number) {
 
 export default function Greeting({ name }: { name: string }) {
   const [text, setText] = useState("");
+  const [mood, setMood] = useState<FrogMood>("wave");
   useEffect(() => {
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" }));
     const h = now.getHours(), d = now.getDay();
@@ -41,8 +43,14 @@ export default function Greeting({ name }: { name: string }) {
     if (i === last) i = (i + 1) % extra.length;
     try { sessionStorage.setItem("ta-greet", String(i)); } catch {}
     const first = name.split(/\s+/).join("");
-    setText(`${timeHello(h)}，${first}！${Math.random() < 0.35 ? "歡迎回來 👋" : extra[i]}`);
+    setMood(h < 5 || h >= 23 ? "sleep" : h < 11 ? "coffee" : d === 5 || d === 6 ? "cheer" : "wave");
+    setText(`${timeHello(h)}，${first}！${Math.random() < 0.35 ? "歡迎回來" : extra[i]}`);
   }, [name]);
   if (!text) return <div className="greet" aria-hidden="true" />;
-  return <div className="greet">{text}</div>;
+  return (
+    <div className="greet">
+      <Frog mood={mood} size={34} />
+      <span>{text}</span>
+    </div>
+  );
 }

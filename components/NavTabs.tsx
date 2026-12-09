@@ -9,7 +9,7 @@ const TABS = [
   ["/ledger", "我的帳本"],
   ["/firms", "PropFirm 資助考試整理"],
   ["/brokers", "交易所與輔助工具"],
-  ["/calculator", "口數換算"],
+  ["/calculator", "倉位換算"],
   ["/traders", "出金論壇"],
   ["/help", "Support & FAQ"],
 ];
