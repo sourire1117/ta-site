@@ -1,5 +1,5 @@
 "use client";
-// 收件夾：出金通知、網站更新、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
+// 通知：出金通知、網站更新、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Announcement, Payout } from "@/lib/payouts";
@@ -36,15 +36,15 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
   };
   return (
     <div ref={box} style={{ position: "relative" }}>
-      <button type="button" className="btn sm" aria-expanded={open} aria-label={`收件夾${unread ? `，${unread} 則新訊息` : ""}`} onClick={toggle} style={{ position: "relative", gap: 6 }}>
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
-        收件夾
+      <button type="button" className="btn sm" aria-expanded={open} aria-label={`通知${unread ? `，${unread} 則新訊息` : ""}`} onClick={toggle} style={{ position: "relative", gap: 6 }}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        通知
         {unread ? <span className="badge">{unread > 99 ? "99+" : unread}</span> : null}
       </button>
       {open ? (
-        <div role="dialog" aria-label="收件夾" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
+        <div role="dialog" aria-label="通知" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <b style={{ fontSize: 16 }}>📥 收件夾</b>
+            <b style={{ fontSize: 16 }}>🔔 通知</b>
             <span className="mut" style={{ fontSize: 12 }}>出金只顯示 TA 認證過的</span>
           </div>
           <div role="tablist" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 3, borderRadius: 10, marginBottom: 10 }}>

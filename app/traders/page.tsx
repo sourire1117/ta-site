@@ -8,7 +8,7 @@ export const metadata = { title: "出金論壇 · TA 交易助教" };
 const STEPS: [string, string, string, string][] = [
   ["📎", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
   ["🔍", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
-  ["✅", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知收件夾與跑馬燈，名字旁會有「TA 已認證」徽章。"],
+  ["✅", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知通知與跑馬燈，名字旁會有「TA 已認證」徽章。"],
   ["✍️", "留下你的足跡", "認證後隨時", "放上自我介紹讓新手認識、找你請教；每一筆認證出金都可以寫一篇出金故事，所有會員都能留言。"],
 ];
 
@@ -17,7 +17,7 @@ const excerpt = (s: string, n = 90) => (s.length > n ? s.slice(0, n).replace(/\s
 const cc = (p: Post) => p.forum_comments?.[0]?.count ?? 0;
 
 export default async function Traders() {
-  // 收件夾、跑馬燈的出金通知都來自這裡：只有 TA 認證過的出金
+  // 通知、跑馬燈的出金通知都來自這裡：只有 TA 認證過的出金
   const [payouts, intros, posts, me] = await Promise.all([latestPayouts(60), listPosts("intro", 60), listPosts("post", 40), getMe()]);
   const total = payouts.reduce((s, p) => s + p.amount_usd, 0);
   const introOf = new Map(intros.map((p) => [p.user_id, p.id]));
@@ -89,7 +89,7 @@ export default async function Traders() {
               })}
             </div>
           ) : (
-            <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知收件夾與跑馬燈。</div>
+            <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知通知與跑馬燈。</div>
           )}
         </section>
 
