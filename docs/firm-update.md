@@ -13,10 +13,10 @@
 - `updated` 改成這次查證的日期（YYYY-MM-DD，台北時間）。
 
 ## 評價與分級（每週也要更新）
-- `rating`：到 `rating.url`（Trustpilot）讀目前星等 `score` 與評價數 `count`。Trustpilot 隱藏評分時 `score` 設 `null`，`note` 寫「Trustpilot 因違反評論準則隱藏了評分」；沒有評價時 `count` 為 0、`note` 寫「Trustpilot 尚無評價」。
+- `rating`（PropFirm）：到 `rating.url`（PropFirmMatch 該公司的 reviews 頁）讀星等 `score` 與認證評論數 `count`。PFM 顯示「Less than 10/20 reviews」時 `score` 設 `null`、`count` 0、`few: true`。PFM 未收錄的公司（例如 Blue Guardian、SiegPath）才用 Trustpilot，`note` 註明。交易所（lib/brokers.ts）仍用 Trustpilot。
 - 交易所與輔助工具的評價在 `lib/brokers.ts` 每一家的 `rating`，同樣方式更新（這是唯一允許修改的程式檔，只能改 rating 的數字與 note）。
-- `rating`：客觀數字，一律照 Trustpilot（交易所評分被隱藏或少於 100 則時可改用 App Store／Google Play，source 寫清楚），不得為了分級去調整星等。
-- `tier`（OP、T1～T4）：TA 綜合評等＝Trustpilot 數據為底＋華語圈主觀判斷（論壇與社群口碑、出金經驗、中文客服、亞洲時段規則）。TA 手動調過的分級以 TA 為準，排程只能「建議」調整並在回報裡說明理由，不可自行改動。以下門檻是參考：OP＝評分 4.7 以上且評價數上萬、規則清楚；T1＝評分 4.4 以上、評價數數千以上、出金穩定；T2＝老牌或券商背景但評分 3.5–4.3 或規則較嚴；T3＝評分被平台隱藏或爭議多；T4＝評價太少（少於 100 則）或資料不足。評分或評價數跨過門檻才調整，並在回報裡寫出原因。
+- `rating`：客觀數字，PropFirm 一律照 PropFirmMatch、交易所照 Trustpilot（交易所評分被隱藏或少於 100 則時可改用 App Store／Google Play，source 寫清楚），不得為了分級去調整星等。
+- `tier`（OP、T1～T4）：TA 綜合評等＝評分數據為底＋華語圈主觀判斷（論壇與社群口碑、出金經驗、中文客服、亞洲時段規則）。TA 手動調過的分級以 TA 為準，排程只能「建議」調整並在回報裡說明理由，不可自行改動。新公司的參考門檻（PFM 分數／評論數）：OP＝4.6 以上且 300 則以上；T1＝4.3 以上且 100 則以上；T2＝4.0 以上且 20 則以上；T3＝4.0 以下；T4＝評論未滿 20 則或新公司。
 
 ## 每家要核對的項目
 每個方案（programs）：
@@ -36,3 +36,8 @@
 
 ## 已移除（不要加回）
 - OANDA（2026-12：已不再經營 PropFirm）
+
+## 名單來源（每週也要對一次）
+- 名單＝PropFirmMatch 外匯（/all-prop-firms?tab=all&show=all）、期貨（/futures/all-prop-firms?tab=all&show=all）、加密貨幣（/crypto/all-prop-firms?tab=all&show=all）所有公司，扣掉「限制台灣」名單（/prop-firm-lists/restricted-countries/taiwan、/futures/…、/crypto/…）。
+- PFM 新增的公司：加一筆 `lite: true` 的基本資料（logo 留空會顯示縮寫，pfm 填國家／營運年數／最高資金）；PFM 移除或改成限制台灣的：在回報裡列出，等 TA 確認再刪。
+- `lite` 公司的詳細規則（checks、programs）可以每週補幾家，補完把 `lite` 拿掉、`url` 換成官網。

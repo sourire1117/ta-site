@@ -304,3 +304,4 @@ footer a{transition:color .15s}footer a:hover{color:var(--acc2)}
 /* 選取顏色、捲軸 */
 ::selection{background:#cfe0fa}
 html{scroll-behavior:smooth}
+.mono-txt{display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:.04em;border:0}

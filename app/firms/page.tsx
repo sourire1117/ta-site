@@ -13,7 +13,7 @@ export default function Firms() {
           <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
           <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 ✔ ✘ 一眼看懂。</p>
-          <p className="hero-note">⭐ 星等照 Trustpilot · OP～T4 分級＝Trustpilot 評價＋華語圈口碑的 TA 綜合判斷</p>
+          <p className="hero-note">⭐ 星等照 PropFirmMatch 認證評論 · 名單＝PFM 上接受台灣交易員的公司 · OP～T4＝評價＋華語圈口碑的 TA 綜合判斷</p>
         </div>
       </div>
       <div className="wrap band">

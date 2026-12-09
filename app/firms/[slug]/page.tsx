@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FIRMS, FIRMS_UPDATED } from "@/lib/firms";
 import CopyCode from "@/components/CopyCode";
 import Stars from "@/components/Stars";
+import FirmLogo from "@/components/FirmLogo";
 
 export function generateStaticParams() { return FIRMS.map((f) => ({ slug: f.slug })); }
 
@@ -24,7 +25,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
       <div className="wrap band" style={{ maxWidth: 920 }}>
         <div className="detail-top"><Link href="/firms" className="back-link">← 返回 PropFirm 資助考試整理</Link></div>
         <div className="card" style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-          <div className="mono" style={{ width: 64, height: 64 }}><img src={`/logos/${f.logo}.png`} alt={`${f.name} logo`} /></div>
+          <FirmLogo firm={f} size={64} />
           <div style={{ flex: 1, minWidth: 200 }}>
             <h1 style={{ fontSize: 26 }}>{f.name}</h1>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
@@ -34,10 +35,25 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <CopyCode code={f.code} />
-            <a className="btn light" href={f.url} target="_blank" rel="noopener noreferrer">前往官網 ↗</a>
+            <a className="btn light" href={f.url} target="_blank" rel="noopener noreferrer">{f.lite ? "在 PropFirmMatch 查看 ↗" : "前往官網 ↗"}</a>
           </div>
         </div>
 
+        {f.pfm ? (
+          <div className="card" style={{ marginTop: 16 }}>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}>📌 基本資料</h2>
+            <table><tbody>
+              <tr><th style={{ width: "32%", fontSize: 14 }}>公司所在地</th><td>{f.pfm.country}</td></tr>
+              <tr><th style={{ fontSize: 14 }}>營運年數</th><td>{f.pfm.years ? `${f.pfm.years} 年` : "未滿 1 年（新公司）"}</td></tr>
+              <tr><th style={{ fontSize: 14 }}>最高資金上限</th><td className="num">{f.pfm.alloc}</td></tr>
+              <tr><th style={{ fontSize: 14 }}>台灣交易員</th><td>✔ 可以報名（PropFirmMatch 未列為限制國家）</td></tr>
+              <tr><th style={{ fontSize: 14 }}>評分來源</th><td><a href={f.rating.url} target="_blank" rel="noopener noreferrer">PropFirmMatch 認證評論</a></td></tr>
+            </tbody></table>
+          </div>
+        ) : null}
+        {f.lite ? (
+          <div className="note">📝 這家的詳細規則、帳戶規模與出金條件還在整理，每週自動查證時會陸續補上。想先了解可以點上方「在 PropFirmMatch 查看」。</div>
+        ) : (<>
         <div className="grid2" style={{ marginTop: 16 }}>
           <div className="card">
             <h2 style={{ fontSize: 17, marginBottom: 10 }}>✔️ 優點</h2>
@@ -83,6 +99,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
             {p.notes?.length ? <ul style={{ margin: "10px 0 0", paddingLeft: "1.2em", color: "var(--mut)", fontSize: 14 }}>{p.notes.map((n) => <li key={n}>{n}</li>)}</ul> : null}
           </section>
         ))}
+        </>)}
 
         <div className="note">資料最後查證：{FIRMS_UPDATED}（每週自動查證）。價格為官網定價、不含折扣，「—」代表尚未查到。PropFirm 常調整規則與價格，購買前請以 <a href={f.url} target="_blank" rel="noopener noreferrer">{f.name} 官網</a> 最新公告為準。TA 不收取折扣碼佣金，詳見 <Link href="/affiliate">折扣碼說明</Link>。</div>
       </div>
