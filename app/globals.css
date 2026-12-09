@@ -456,3 +456,12 @@ nav.tabs a.mega-i small{display:block;font-size:12.5px;color:var(--mut);margin-t
 .seg.seg-sm button{padding:5px 9px;font-size:13px}
 button.gear{cursor:pointer;padding:0}
 html[data-theme=dark] .ticker .mut{color:#a3b0c4}html[data-theme=dark] .ticker{background:#141b26}
+/* 出金論壇：線條圖示 */
+.flow-dot{color:var(--acc)}
+.flow-step:last-child .flow-dot{color:var(--pos)}
+.pin-tag{display:inline-flex;align-items:center;gap:4px}
+.h-ic{color:var(--acc);margin-right:8px;vertical-align:-3px}
+.sec-head h2{display:flex;align-items:center}
+.meta-ic{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.meta-ic svg:nth-of-type(2){margin-left:8px}
+html[data-theme=dark] .flow-when{background:#1f3150}
+html[data-theme=dark] .pin-tag{background:#3a1a20;border-color:#6b2a33;color:#f19aa3}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, ago, type Post } from "@/lib/forum";
 
@@ -6,10 +7,10 @@ export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
 
 // 置頂：認證流程（前後時間接起來）
 const STEPS: [string, string, string, string][] = [
-  ["📎", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
-  ["🔍", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
-  ["✅", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知通知與跑馬燈，名字旁會有「TA 已認證」徽章。"],
-  ["✍️", "留下你的足跡", "認證後隨時", "放上自我介紹讓新手認識、找你請教；每一筆認證出金都可以寫一篇出金故事，所有會員都能留言。"],
+  ["upload", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
+  ["review", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
+  ["verified", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知通知與跑馬燈，名字旁會有「TA 已認證」徽章。"],
+  ["pen", "留下你的足跡", "認證後隨時", "放上自我介紹讓新手認識、找你請教；每一筆認證出金都可以寫一篇出金故事，所有會員都能留言。"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -33,11 +34,11 @@ export default async function Traders() {
         </div>
       </div>
       <div className="wrap band">
-        {/* 📌 置頂：認證流程 */}
+        {/* 置頂：認證流程 */}
         <section className="card pinned" aria-labelledby="pin-title">
           <div className="pin-head">
             <div>
-              <span className="pin-tag">📌 置頂</span>
+              <span className="pin-tag"><Icon name="pin" size={13} />置頂</span>
               <h2 id="pin-title" style={{ fontSize: 22, marginTop: 6 }}>成為 TA 認證交易員</h2>
               <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 出金紀錄，想讓更多人看見你？從送出到公開，資料齊全<b style={{ color: "var(--ink)" }}>最慢 12 小時</b>完成。</p>
             </div>
@@ -55,7 +56,7 @@ export default async function Traders() {
           <ol className="flow">
             {STEPS.map(([icon, t, when, d], i) => (
               <li key={t} className="flow-step">
-                <div className="flow-dot"><span>{icon}</span></div>
+                <div className="flow-dot"><Icon name={icon} size={20} /></div>
                 <div className="flow-when">{when}</div>
                 <h3><span className="num">{i + 1}</span> {t}</h3>
                 <p>{d}</p>
@@ -64,10 +65,10 @@ export default async function Traders() {
           </ol>
         </section>
 
-        {/* 💸 已認證出金 */}
+        {/* 已認證出金 */}
         <section id="payouts" style={{ margin: "32px 0", scrollMarginTop: 140 }}>
           <div className="sec-head">
-            <h2>💸 已認證出金</h2>
+            <h2><Icon name="cash" size={22} className="h-ic" />已認證出金</h2>
             {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b></span> : null}
           </div>
           {payouts.length ? (
@@ -82,7 +83,7 @@ export default async function Traders() {
                     </div>
                     <div className="num pos" style={{ fontSize: 26, fontWeight: 700, margin: "8px 0 2px" }}>{usd(p.amount_usd)} <small style={{ fontSize: 13 }}>USD</small></div>
                     <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * 32).toLocaleString("en-US")}</div>
-                    <div className="mut" style={{ fontSize: 13, marginTop: 8 }}>🏢 {p.firm} · 📅 {p.payout_date}</div>
+                    <div className="mut meta-ic" style={{ fontSize: 13, marginTop: 8 }}><Icon name="building" size={14} />{p.firm}<Icon name="calendar" size={14} />{p.payout_date}</div>
                     {intro ? <Link href={`/traders/post/${intro}`} style={{ display: "inline-block", marginTop: 8, fontSize: 13 }}>看 {p.trader} 的自我介紹 →</Link> : null}
                   </article>
                 );
@@ -93,9 +94,9 @@ export default async function Traders() {
           )}
         </section>
 
-        {/* 🏅 認證交易員自我介紹 */}
+        {/* 認證交易員自我介紹 */}
         <section style={{ marginBottom: 32 }}>
-          <div className="sec-head"><h2>🏅 出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹、聯絡方式，留言請教</span></div>
+          <div className="sec-head"><h2><Icon name="award" size={22} className="h-ic" />出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹、聯絡方式，留言請教</span></div>
           {intros.length ? (
             <div className="trader-grid">
               {intros.map((p) => {
@@ -121,9 +122,9 @@ export default async function Traders() {
           )}
         </section>
 
-        {/* 📝 最新文章 */}
+        {/* 最新文章 */}
         <section>
-          <div className="sec-head"><h2>📝 出金故事</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">寫出金故事</Link> : null}</div>
+          <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />出金故事</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">寫出金故事</Link> : null}</div>
           {posts.length ? (
             <div className="post-list">
               {posts.map((p) => (
@@ -131,7 +132,7 @@ export default async function Traders() {
                   <span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span>
                   <div style={{ minWidth: 0 }}>
                     <h3>{p.title}</h3>
-                    {p.payout_feed ? <span className="payout-badge sm">💸 {usd(Number(p.payout_feed.amount_usd))} · {p.payout_feed.firm}</span> : null}
+                    {p.payout_feed ? <span className="payout-badge sm"><Icon name="cash" size={13} /> {usd(Number(p.payout_feed.amount_usd))} · {p.payout_feed.firm}</span> : null}
                     <p>{excerpt(p.body, 120)}</p>
                     <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · 💬 {cc(p)}</div>
                   </div>
