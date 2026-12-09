@@ -2,14 +2,27 @@ import ContactForm from "./ContactForm";
 
 export const metadata = { title: "Support & FAQ · TA 交易助教" };
 
-const FAQ: [string, string][] = [
-  ["多久會回覆我？", "我們會在最慢 12 小時內用 Email 回覆你，請耐心稍候。每個人同時只能有一封信在處理中，等我們回覆並結案後，才能再寄下一封。"],
-  ["我的資料別人看得到嗎？", "看不到。資料庫用列層級安全鎖住，其他會員讀不到你的帳本；站長也不會查看，除非你為了客服問題主動要求。上傳的發票只拿來辨識，不會存在網站上，也不會記錄姓名、地址或卡號。"],
-  ["為什麼只能用 Google 登入？", "網站不存任何密碼，登入安全交給 Google（包含兩步驟驗證）。換手機、換電腦，用同一個 Gmail 登入資料都在。"],
-  ["排名是怎麼排的？", "依 TA 折扣碼在台港澳華語區每月的使用次數排名，每月更新。規則整理自各家官網公開資訊，以官網最新版本為準。"],
-  ["用 TA 的折扣碼會比較貴嗎？", "不會讓你多付錢。你用 TA 的折扣碼購買時，TA 可能收到一部分佣金，用來維持網站，詳見 Affiliate Disclosure 頁面。"],
-  ["AI 辨識發票有次數限制嗎？", "每人每天 30 次。辨識完會先給你確認，確認了才存檔。"],
-  ["交易員怎麼通過驗證？", "在下方表單選「交易員，想申請上架」，TA 會跟你聯絡收證書或出金證明，人工比對後才會上架。之後若發現造假會立即下架。"],
+const FAQ: [string, [string, string][]][] = [
+  ["客服與聯絡", [
+    ["多久會回覆我？", "Email 最慢 12 小時內回覆，請耐心稍候；想更快可以私訊 Discord，在線時秒回。每個人同時只能有一封信在處理中，結案後才能再寄下一封。"],
+    ["要怎麼提供出金證明？", "在右邊表單選「交易員：出金證明聯繫／申請認證」，寫下 PropFirm 名稱與出金日期，我們會回信請你提供截圖或 PDF，人工比對後回覆結果。"],
+  ]],
+  ["帳號與資料安全", [
+    ["我的資料別人看得到嗎？", "看不到。資料庫用列層級安全鎖住，其他會員讀不到你的帳本；站長也不會查看，除非你為了客服問題主動要求。上傳的發票只拿來辨識，不會存在網站上，也不會記錄姓名、地址或卡號。"],
+    ["為什麼只能用 Google 登入？", "網站不存任何密碼，登入安全交給 Google（包含兩步驟驗證）。換手機、換電腦，用同一個 Gmail 登入資料都在。"],
+    ["怎麼刪除我的資料？", "點右上角你的名字進「帳戶與資料」，可以一鍵刪除全部帳本，或申請刪除整個帳戶。"],
+  ]],
+  ["帳本與 AI", [
+    ["AI 辨識發票有次數限制嗎？", "每人每天 30 次。辨識完會先給你確認，確認了才存檔。"],
+    ["台幣是怎麼換算的？", "全站固定用 1 USD = 32 TWD 換算，方便比較；實際匯率以你的銀行為準。"],
+  ]],
+  ["PropFirm 與折扣碼", [
+    ["排名是怎麼排的？", "依 TA 折扣碼在台港澳華語區每月的使用次數排名，每月更新。規則整理自各家官網公開資訊，以官網最新版本為準。"],
+    ["用 TA 的折扣碼會比較貴嗎？", "不會讓你多付錢。你用 TA 的折扣碼購買時，TA 可能收到一部分佣金，用來維持網站，詳見 Affiliate Disclosure 頁面。"],
+  ]],
+  ["出金論壇與認證", [
+    ["交易員怎麼通過驗證？", "在表單選「交易員：出金證明聯繫／申請認證」，TA 會跟你聯絡收證書或出金證明，人工比對後才會上架。之後若發現造假會立即下架。"],
+  ]],
 ];
 
 export default async function Help({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
@@ -25,21 +38,27 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
         <div className="grid2">
           <div>
             <h2 style={{ fontSize: 22, marginBottom: 12 }}>常見問題</h2>
-            {FAQ.map(([q, a]) => (
-              <details className="card" key={q} style={{ padding: "4px 18px", marginBottom: 10 }}>
-                <summary style={{ cursor: "pointer", minHeight: 48, display: "flex", alignItems: "center", fontWeight: 600 }}>{q}</summary>
-                <p style={{ margin: "0 0 14px", color: "#3a4453" }}>{a}</p>
-              </details>
+            {FAQ.map(([group, items]) => (
+              <section key={group} style={{ marginBottom: 18 }}>
+                <h3 style={{ fontSize: 15, color: "var(--mut)", margin: "0 0 8px" }}>{group}</h3>
+                {items.map(([q, a]) => (
+                  <details className="card" key={q} style={{ padding: "4px 18px", marginBottom: 8 }}>
+                    <summary style={{ cursor: "pointer", minHeight: 48, display: "flex", alignItems: "center", fontWeight: 600 }}>{q}</summary>
+                    <p style={{ margin: "0 0 14px", color: "#3a4453" }}>{a}</p>
+                  </details>
+                ))}
+              </section>
             ))}
           </div>
           <div>
             <h2 id="contact" style={{ fontSize: 22, marginBottom: 12, scrollMarginTop: 90 }}>聯絡我們</h2>
             <div className="card" style={{ marginBottom: 14, fontSize: 15 }}>
-              <p style={{ margin: 0 }}>📧 負責人 Gmail：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
-              <p style={{ margin: "6px 0 0" }}>📷 官方 IG：<a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a></p>
-              <p style={{ margin: "6px 0 0" }}>💬 負責人 Discord：zhegean1</p>
+              <p style={{ margin: 0, padding: "10px 12px", background: "var(--soft)", borderRadius: 10 }}>⚡ <b>Discord 在線時訊息秒回</b>，有任何問題都歡迎直接私訊提問！</p>
+              <p style={{ margin: "10px 0 0" }}>💬 Discord：<b>zhegean1</b></p>
+              <p style={{ margin: "6px 0 0" }}>📧 Gmail：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
+              <p style={{ margin: "6px 0 0" }}>📷 Instagram：<a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a></p>
             </div>
-            <ContactForm initialType={type === "trader" ? "trader" : "member"} />
+            <ContactForm initialType={["trader", "kol", "firm", "bug"].includes(type ?? "") ? type! : "member"} />
           </div>
         </div>
       </div>

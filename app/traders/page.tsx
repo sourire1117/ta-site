@@ -1,4 +1,4 @@
-export const metadata = { title: "社群 · TA 交易助教" };
+export const metadata = { title: "出金論壇 · TA 交易助教" };
 
 const STEPS = [
   ["上傳證明", "PropFirm 考試證書，或 PropFirm／券商的出金證明（截圖或 PDF）。"],
@@ -19,7 +19,7 @@ export default function Traders() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <h1>社群</h1>
+          <h1>出金論壇</h1>
           <p>大家一起分享考試心得、規則問題和出金紀錄。通過 TA 人工驗證的交易員會有「已驗證」徽章，並可以在「交易員公告」發文、留下聯絡方式。</p>
         </div>
       </div>

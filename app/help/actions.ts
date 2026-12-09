@@ -1,7 +1,7 @@
 "use server";
 import { createTicket } from "@/lib/tickets";
 
-const KINDS = ["member", "kol", "trader", "firm"];
+const KINDS = ["member", "kol", "trader", "firm", "bug"];
 
 export async function sendMessage(m: { kind: string; email: string; body: string; website: string }) {
   if (m.website) return { ok: true }; // 機器人填了隱藏欄位，假裝成功

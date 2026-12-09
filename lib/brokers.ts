@@ -1,5 +1,5 @@
 // 知名券商與交易輔助程式整理（2026-12 整理；監管、價格、功能會變動，以官網為準）
-export type Tag = "加密貨幣" | "期貨" | "外匯" | "CFD" | "下單軟體" | "輔助程式";
+export type Tag = "加密貨幣" | "期貨" | "外匯 CFD" | "下單軟體" | "輔助程式";
 export type Broker = {
   name: string; tags: Tag[]; url: string; logo: string; // logo＝/public/brokers 裡的 png 檔名
   region?: string;            // 監管／登記
@@ -8,7 +8,7 @@ export type Broker = {
   checks: [boolean, string][]; // ✔️／❌ 重點
 };
 
-export const TAGS: Tag[] = ["加密貨幣", "期貨", "外匯", "CFD", "下單軟體", "輔助程式"];
+export const TAGS: Tag[] = ["加密貨幣", "期貨", "外匯 CFD", "下單軟體", "輔助程式"];
 
 export const BROKERS: Broker[] = [
   // ── 加密貨幣 ──
@@ -44,19 +44,19 @@ export const BROKERS: Broker[] = [
     checks: [[true, "雲端下單、免安裝"], [true, "PropFirm 常用"], [false, "圖表功能較陽春"]] },
 
   // ── 外匯／CFD ──
-  { name: "IC Markets", tags: ["外匯", "CFD"], url: "https://www.icmarkets.com", logo: "icmarkets",
+  { name: "IC Markets", tags: ["外匯 CFD"], url: "https://www.icmarkets.com", logo: "icmarkets",
     region: "澳洲 ASIC、賽普勒斯 CySEC、塞席爾 FSA 等（2026 起品牌改稱 IC）", platforms: "MT4、MT5、cTrader、TradingView",
     intro: "以低點差聞名的外匯 CFD 券商。",
     checks: [[true, "Raw 帳戶點差低"], [true, "MT5、cTrader、TradingView 都有"], [false, "亞洲客戶多開在離岸實體，保障較少"]] },
-  { name: "Fintrix Markets", tags: ["外匯", "CFD"], url: "https://fintrixmarkets.com", logo: "fintrix",
+  { name: "Fintrix Markets", tags: ["外匯 CFD"], url: "https://fintrixmarkets.com", logo: "fintrix",
     region: "模里西斯 FSC（GB22200883）", platforms: "MT4、MT5、WebTrader",
     intro: "2026 年由前 Pepperstone 主管團隊推出的新興 CFD 券商，主攻亞洲。",
     checks: [[true, "主打亞洲、多語客服"], [true, "MT4、MT5 都有"], [false, "成立時間短、只有離岸監管"]] },
-  { name: "Vantage", tags: ["外匯", "CFD"], url: "https://www.vantagemarkets.com", logo: "vantage",
+  { name: "Vantage", tags: ["外匯 CFD"], url: "https://www.vantagemarkets.com", logo: "vantage",
     region: "英國 FCA、澳洲 ASIC、南非 FSCA、開曼 CIMA、萬那杜 VFSC", platforms: "MT4、MT5、ProTrader、TradingView",
     intro: "多地監管的老牌外匯 CFD 券商。",
     checks: [[true, "有一級監管實體"], [true, "可接 TradingView"], [false, "亞洲客戶多開在離岸實體"]] },
-  { name: "TMGM", tags: ["外匯", "CFD"], url: "https://www.tmgm.com", logo: "tmgm",
+  { name: "TMGM", tags: ["外匯 CFD"], url: "https://www.tmgm.com", logo: "tmgm",
     region: "澳洲 ASIC、萬那杜 VFSC、模里西斯 FSC、塞席爾 FSA", platforms: "MT4、MT5、TMGM App",
     intro: "澳洲起家的外匯 CFD 券商，商品數量多。",
     checks: [[true, "商品種類多"], [true, "MT4、MT5 都有"], [false, "亞洲客戶多開在離岸實體"]] },

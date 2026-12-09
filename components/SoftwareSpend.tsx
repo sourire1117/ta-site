@@ -67,9 +67,9 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
     <div>
       <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", marginBottom: 14 }}>
         <Kpi label="總開銷" v={total} />
-        <Kpi label="平均每月" v={avg} sub={`${months.length} 個月中有 ${active} 個月有扣款`} />
+        <Kpi label="平均每月" v={avg} note={`${months.length} 個月中有 ${active} 個月有扣款`} />
         <Kpi label="最近 12 個月" v={last12} />
-        <Kpi label="花最多的軟體" text={list[0].name} sub={`${usd(list[0].total)} USD · 佔 ${Math.round((list[0].total / total) * 100)}%`} />
+        <Kpi label="花最多的軟體" text={list[0].name} sub={`${usd(list[0].total)} USD（${twd(list[0].total)}）`} note={`佔總開銷 ${Math.round((list[0].total / total) * 100)}%`} />
       </div>
       <h4 style={{ fontSize: 15, margin: "4px 0 6px" }}>每月花了多少（依軟體分色）</h4>
       <Zoomable height={H} axisWidth={AX} axis={axis} plot={plot} />
@@ -98,12 +98,13 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
   );
 }
 
-function Kpi({ label, v, text, sub }: { label: string; v?: number; text?: string; sub?: string }) {
+function Kpi({ label, v, text, sub, note }: { label: string; v?: number; text?: string; sub?: string; note?: string }) {
   return (
     <div style={{ background: "var(--soft)", borderRadius: 12, padding: "10px 14px" }}>
       <div className="mut" style={{ fontSize: 13 }}>{label}</div>
       {text ? <b style={{ fontSize: 20, display: "block" }}>{text}</b> : <b className="num neg" style={{ fontSize: 22, display: "block" }}>{usd(v ?? 0)} <span style={{ fontSize: 12, opacity: .7 }}>USD</span></b>}
       <div className="num mut" style={{ fontSize: 12 }}>{sub ?? twd(v ?? 0)}</div>
+      {note ? <div className="mut" style={{ fontSize: 12 }}>{note}</div> : null}
     </div>
   );
 }

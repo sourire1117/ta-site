@@ -3,10 +3,11 @@ import { useState, useTransition } from "react";
 import { sendMessage } from "./actions";
 
 const KINDS = [
-  ["member", "一般會員，有問題想問"],
-  ["kol", "KOL，想合作折扣碼"],
-  ["trader", "交易員，想申請上架"],
-  ["firm", "PropFirm"],
+  ["member", "一般會員：帳本或網站使用問題"],
+  ["trader", "交易員：出金證明聯繫／申請認證"],
+  ["kol", "KOL：折扣碼合作"],
+  ["firm", "PropFirm／券商：商務合作"],
+  ["bug", "回報網站錯誤"],
 ] as const;
 
 export default function ContactForm({ initialType }: { initialType: string }) {
@@ -27,7 +28,7 @@ export default function ContactForm({ initialType }: { initialType: string }) {
       }}
     >
       <div className="note" style={{ marginTop: 0, marginBottom: 6 }}>⏱ 我們會在<b>最慢 12 小時內</b>用 Email 回覆，請耐心稍候。每個人同時只能有一封信在處理中，回覆結案後才能再寄下一封。</div>
-      <label htmlFor="kind">我是</label>
+      <label htmlFor="kind">我是／我想詢問</label>
       <select id="kind" name="kind" defaultValue={initialType}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       <label htmlFor="email">聯絡 Email</label>
       <input id="email" name="email" type="email" required placeholder="you@gmail.com" />

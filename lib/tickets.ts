@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 // 客服信：存進 contact_messages，並用 Resend 寄到站長 Gmail（Reply-To 設成會員的 Email，直接在 Gmail 按回覆就好）
 // 規則：同一個 Email（或同一個登入帳號）同時只能有一封「處理中」的信；站長在信裡按「標記已解決」後才能再寄。
 export const SUPPORT_EMAIL = "taansupport@gmail.com";
-const KIND_LABEL: Record<string, string> = { member: "一般會員", kol: "KOL 合作", trader: "交易員上架", firm: "PropFirm 合作" };
+const KIND_LABEL: Record<string, string> = { member: "一般會員", kol: "KOL 合作", trader: "出金證明／交易員認證", firm: "PropFirm／券商合作", bug: "網站錯誤回報" };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -82,3 +82,7 @@ begin
 end $$;
 revoke all on function public.resolve_ticket(uuid) from public;
 grant execute on function public.resolve_ticket(uuid) to anon, authenticated;
+
+-- ⑦ 客服類型新增「回報網站錯誤」
+alter table public.contact_messages drop constraint if exists contact_messages_kind_check;
+alter table public.contact_messages add constraint contact_messages_kind_check check (kind in ('member', 'kol', 'trader', 'firm', 'bug'));
