@@ -16,7 +16,7 @@ export default function Calculator() {
         <div className="wrap">
           <span className="calc-badge">🧮 倉位計算機</span>
           <h1 style={{ marginTop: 12 }}>倉位換算</h1>
-          <p>輸入帳戶資金、願意虧多少和停損距離，馬上算出外匯、黃金、指數與期貨該下多大的倉位（幾手／幾口），PropFirm 考試控風險必備。</p>
+          <p>輸入資金、願意虧多少和停損距離，馬上算出外匯、黃金、指數與期貨該下幾手／幾口。</p>
           <ol className="calc-how">
             {HOW.map(([n, t, d]) => <li key={t}><b>{n} {t}</b><span>{d}</span></li>)}
           </ol>

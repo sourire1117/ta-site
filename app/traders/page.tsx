@@ -29,7 +29,7 @@ export default async function Traders() {
       <div className="hero">
         <div className="wrap">
           <h1>出金論壇</h1>
-          <p>這裡是出金高手留下的足跡。每位交易員都經過 TA 人工認證出金，新手可以在這裡認識他們、看他們的出金故事、留言請教。</p>
+          <p>出金高手留下的足跡：每位都經過 TA 人工認證，新手可以認識他們、看出金故事、留言請教。</p>
         </div>
       </div>
       <div className="wrap band">
