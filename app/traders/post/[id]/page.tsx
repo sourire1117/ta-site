@@ -44,14 +44,24 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 <span className="avatar sm">{c.author_name.slice(0, 1)}</span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="meta"><b>{c.author_name}</b>{c.user_id === post.user_id ? <span className="ok-pill">作者</span> : null} · {ago(c.created_at)}{c.hidden ? " · 已被檢舉，只有你看得到" : ""}</div>
-                  <p>{c.body}</p>
-                  <CommentTools id={c.id} postId={post.id} mine={me.user?.id === c.user_id} loggedIn={!!me.user} />
+                  <CommentTools id={c.id} postId={post.id} body={c.body} mine={me.user?.id === c.user_id} loggedIn={!!me.user} />
                 </div>
               </div>
             ))}
             {!comments.length ? <p className="mut">還沒有留言，來當第一個吧。</p> : null}
           </div>
-          {me.user ? <CommentForm postId={post.id} name={me.name} /> : <div className="card" style={{ marginTop: 12 }}><Link className="btn pri" href={`/login?next=/traders/post/${post.id}`}>登入後留言</Link></div>}
+          {!me.user ? (
+            <div className="card" style={{ marginTop: 12 }}><Link className="btn pri" href="/login">登入後留言</Link></div>
+          ) : !me.phoneOk ? (
+            <div className="card" style={{ marginTop: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+              <span className="mut">📱 為了防止洗版，完成手機認證後才能留言。</span>
+              <Link className="btn pri sm" href="/account#phone">前往手機認證</Link>
+            </div>
+          ) : !mine && comments.some((c) => c.user_id === me.user!.id) ? (
+            <p className="mut" style={{ marginTop: 12, fontSize: 14 }}>每篇文章每人限留言一則，你已經留過了，可以點自己留言下的「修改」。</p>
+          ) : (
+            <CommentForm postId={post.id} name={me.name} />
+          )}
         </section>
       </div>
     </main>

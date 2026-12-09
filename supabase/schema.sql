@@ -214,3 +214,45 @@ drop policy if exists "update own avatar" on public.verified_traders;
 create policy "update own avatar" on public.verified_traders for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant update (avatar_url) on public.verified_traders to authenticated;
 update public.verified_traders v set avatar_url = u.raw_user_meta_data->>'avatar_url' from auth.users u where u.id = v.user_id and v.avatar_url is null;
+
+-- ⑫ 防刷頻：手機認證才能留言／發文；每篇文章每人只能留言一則（作者回覆不限）；一般文章每 7 天限發一篇（可編輯）
+create or replace function public.phone_verified() returns boolean
+language sql stable security definer set search_path = public, auth as $$
+  select coalesce((select phone_confirmed_at is not null from auth.users where id = auth.uid()), false);
+$$;
+grant execute on function public.phone_verified() to authenticated;
+
+drop policy if exists "members comment" on public.forum_comments;
+create policy "members comment" on public.forum_comments for insert to authenticated
+  with check (user_id = auth.uid() and hidden = false and public.phone_verified());
+drop policy if exists "edit own comments" on public.forum_comments;
+create policy "edit own comments" on public.forum_comments for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and hidden = false);
+grant update (body) on public.forum_comments to authenticated;
+
+drop policy if exists "verified write posts" on public.forum_posts;
+create policy "verified write posts" on public.forum_posts for insert to authenticated
+  with check (user_id = auth.uid() and hidden = false and public.phone_verified()
+    and exists (select 1 from public.verified_traders v where v.user_id = auth.uid()));
+
+create or replace function public.forum_comment_once() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.forum_posts p where p.id = new.post_id and p.user_id = new.user_id) then return new; end if;
+  if exists (select 1 from public.forum_comments c where c.post_id = new.post_id and c.user_id = new.user_id) then
+    raise exception 'TA_ONE_COMMENT' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists forum_comment_once on public.forum_comments;
+create trigger forum_comment_once before insert on public.forum_comments for each row execute function public.forum_comment_once();
+
+create or replace function public.forum_post_weekly() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.kind = 'post' and exists (select 1 from public.forum_posts p where p.user_id = new.user_id and p.kind = 'post' and p.created_at > now() - interval '7 days') then
+    raise exception 'TA_WEEKLY_LIMIT' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists forum_post_weekly on public.forum_posts;
+create trigger forum_post_weekly before insert on public.forum_posts for each row execute function public.forum_post_weekly();

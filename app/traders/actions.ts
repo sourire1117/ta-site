@@ -29,8 +29,9 @@ export async function savePost(input: { id?: number; kind: "intro" | "post"; tit
   // 順便更新頭像（Google 大頭貼）
   const avatar = user.user_metadata?.avatar_url as string | undefined;
   if (avatar && /^https:\/\//.test(avatar)) await supabase.from("verified_traders").update({ avatar_url: avatar.slice(0, 500) }).eq("user_id", user.id);
+  if (!user.phone_confirmed_at) return { error: "發文前請先完成手機認證" };
   const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, body }).select("id").single();
-  if (error) return { error: error.code === "23505" ? "你已經有一篇自我介紹了，可以到那篇文章修改" : "發文失敗，請稍後再試" };
+  if (error) return { error: error.code === "23505" ? "你已經有一篇自我介紹了，可以到那篇文章修改" : error.message.includes("TA_WEEKLY_LIMIT") ? "一般文章每 7 天限發一篇，已發的文章可以隨時修改" : "發文失敗，請稍後再試" };
   revalidatePath("/traders");
   return { ok: true, id: data.id as number };
 }
@@ -51,8 +52,20 @@ export async function addComment(postId: number, text: string) {
   const body = clean(text, 1000);
   if (!body) return { error: "留言不能是空的" };
   const author = ((user.user_metadata?.display_name as string) || (user.user_metadata?.full_name as string) || "會員").replace(/[<>]/g, "").slice(0, 40);
+  if (!user.phone_confirmed_at) return { error: "留言前請先完成手機認證" };
   const { error } = await supabase.from("forum_comments").insert({ post_id: postId, user_id: user.id, author_name: author, body });
-  if (error) return { error: "留言失敗，請稍後再試" };
+  if (error) return { error: error.message.includes("TA_ONE_COMMENT") ? "每篇文章只能留言一則，你可以修改原本的留言" : "留言失敗，請稍後再試" };
+  revalidatePath(`/traders/post/${postId}`);
+  return { ok: true };
+}
+
+export async function editComment(id: number, postId: number, text: string) {
+  const { supabase, user } = await me();
+  if (!user) return { error: "請先登入" };
+  const body = clean(text, 1000);
+  if (!body) return { error: "留言不能是空的" };
+  const { error } = await supabase.from("forum_comments").update({ body }).eq("id", id).eq("user_id", user.id);
+  if (error) return { error: "修改失敗" };
   revalidatePath(`/traders/post/${postId}`);
   return { ok: true };
 }

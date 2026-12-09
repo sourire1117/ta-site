@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMe, getPost } from "@/lib/forum";
+import { getMe, getPost, nextPostAt } from "@/lib/forum";
 import { supabaseServer } from "@/lib/supabase/server";
 import PostForm from "./PostForm";
 
@@ -13,6 +13,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
   const editId = Number(sp.edit) || 0;
   const edit = editId ? await getPost(editId) : null;
   if (edit && edit.post.user_id !== me.user.id) redirect(`/traders/post/${editId}`);
+  const next = me.trader && !edit ? await nextPostAt(me.user.id) : null;
   let hasIntro = false;
   if (me.trader) {
     const supabase = await supabaseServer();
@@ -29,8 +30,15 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
             <p className="mut">送出出金證明，資料齊全最慢 12 小時內完成認證。認證前你仍然可以在每篇文章下面留言。</p>
             <div style={{ display: "flex", gap: 8 }}><a className="btn pri" href="/help?type=trader">申請認證</a><Link className="btn light" href="/traders">回出金論壇</Link></div>
           </div>
+        ) : !me.phoneOk && !edit ? (
+          <div className="card">
+            <h2 style={{ fontSize: 20 }}>📱 發文前請先完成手機認證</h2>
+            <p className="mut">為了防止洗版，認證交易員發文也需要手機認證，只要做一次。</p>
+            <Link className="btn pri" href="/account#phone">前往手機認證</Link>
+          </div>
         ) : (
           <PostForm
+            nextPost={next ? next.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}
             name={me.trader.display_name}
             hasIntro={hasIntro && !(edit?.post.kind === "intro")}
             initial={edit ? { id: edit.post.id, kind: edit.post.kind, title: edit.post.title, body: edit.post.body } : { kind: sp.kind === "intro" && !hasIntro ? "intro" : hasIntro ? "post" : "intro", title: "", body: "" }}

@@ -16,10 +16,10 @@ export async function getMe() {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
-  if (!user) return { user: null, trader: null as Trader | null, name: "" };
+  if (!user) return { user: null, trader: null as Trader | null, name: "", phoneOk: false };
   const { data: t } = await supabase.from("verified_traders").select("user_id, display_name, contact, verified_at").eq("user_id", user.id).maybeSingle();
   const name = (user.user_metadata?.display_name as string) || (user.user_metadata?.full_name as string) || (user.email ?? "").split("@")[0];
-  return { user, trader: (t as Trader | null) ?? null, name };
+  return { user, trader: (t as Trader | null) ?? null, name, phoneOk: !!user.phone_confirmed_at };
 }
 
 export async function listPosts(kind: "intro" | "post", limit = 50): Promise<Post[]> {
@@ -38,6 +38,15 @@ export async function getPost(id: number) {
   if (!data) return null;
   const { data: c } = await supabase.from("forum_comments").select("id, post_id, user_id, author_name, body, hidden, created_at").eq("post_id", id).order("created_at", { ascending: true }).limit(500);
   return { post: data as unknown as Post, comments: (c ?? []) as Comment[] };
+}
+
+// 一般文章每 7 天限發一篇：回傳下次可以發文的時間（null＝現在就可以）
+export async function nextPostAt(userId: string): Promise<Date | null> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("forum_posts").select("created_at").eq("user_id", userId).eq("kind", "post").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!data) return null;
+  const next = new Date(new Date(data.created_at as string).getTime() + 7 * 86400000);
+  return next > new Date() ? next : null;
 }
 
 export const ago = (iso: string) => {
