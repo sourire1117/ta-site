@@ -26,7 +26,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-w
 nav.tabs{display:flex;gap:2px;background:var(--soft);border-radius:12px;padding:4px;overflow-x:auto}
 nav.tabs a{min-height:38px;padding:0 14px;border-radius:9px;color:var(--mut);display:flex;align-items:center;white-space:nowrap;font-weight:500;text-decoration:none}
 nav.tabs a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #1f27331a}
-.hero{text-align:center;background:linear-gradient(180deg,#eaf1fb 0%,var(--bg) 100%);padding:clamp(36px,5vw,64px) 0 clamp(22px,3vw,34px)}
+.hero{text-align:center;background:transparent;padding:clamp(36px,5vw,64px) 0 clamp(22px,3vw,34px)}
 .hero h1{font-size:clamp(26px,4vw,42px);font-weight:700;max-width:20em;margin:0 auto}
 .hero p{color:var(--mut);max-width:40em;margin:12px auto 0}
 .band{padding-top:26px;padding-bottom:56px}
@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;t
 .drop.over{border-color:var(--acc);background:#eef3fa}
 .note{font-size:13px;color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:14px}
 .scroll{overflow-x:auto}
-footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color:var(--mut);background:#fff}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.72);backdrop-filter:blur(8px)}
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600;cursor:pointer;font-size:16px}
 .gbtn svg{width:20px;height:20px}
 .firm{display:grid;grid-template-columns:44px 52px minmax(0,1.2fr) minmax(0,2.4fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
@@ -64,3 +64,22 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color
 .foot-cols nav{display:flex;flex-direction:column;gap:8px}.foot-cols nav a{color:var(--mut);text-decoration:none}.foot-cols nav a:hover{color:var(--acc)}
 .foot-bottom{padding-top:16px}
 @media(max-width:700px){.foot-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* 背景：灰白漸層慢慢流動＋底部兩層波浪（純 CSS，不影響閱讀；系統設定減少動態時自動停止） */
+html{background:#f3f5f8}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38% 32% at 18% 22%,#ffffff 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(34% 30% at 82% 18%,#e7ecf3 0%,rgba(231,236,243,0) 70%),
+    radial-gradient(40% 36% at 70% 78%,#ffffff 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(36% 34% at 25% 85%,#e9edf3 0%,rgba(233,237,243,0) 70%),
+    linear-gradient(135deg,#f7f8fa 0%,#eef1f5 45%,#f8f9fb 100%);
+  animation:ta-drift 28s ease-in-out infinite alternate;will-change:transform}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:260px;z-index:-1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='240' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C240 60 480 180 720 120 S1200 60 1440 120 V240 H0Z' fill='%23e3e8ef' fill-opacity='.55'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='240' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cpath d='M0 150 C200 200 520 90 720 150 S1240 200 1440 150 V240 H0Z' fill='%23d9e1eb' fill-opacity='.45'/%3E%3C/svg%3E");
+  background-size:1440px 240px,1200px 240px;background-repeat:repeat-x;background-position:0 bottom,0 bottom;
+  animation:ta-wave 40s linear infinite;opacity:.9}
+@keyframes ta-drift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(-5%,3%,0) rotate(4deg) scale(1.05)}100%{transform:translate3d(4%,-3%,0) rotate(-3deg) scale(1)}}
+@keyframes ta-wave{from{background-position:0 bottom,0 bottom}to{background-position:1440px bottom,-1200px bottom}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
