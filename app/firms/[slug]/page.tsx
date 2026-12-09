@@ -6,7 +6,8 @@ import CopyCode from "@/components/CopyCode";
 export function generateStaticParams() { return FIRMS.map((f) => ({ slug: f.slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const f = FIRMS.find((x) => x.slug === (await params).slug);
+  const { slug } = await params;
+  const f = FIRMS.find((x) => x.slug === slug);
   return { title: f ? `${f.name} ${f.plan} 規則 · TA 交易助教` : "找不到" };
 }
 
