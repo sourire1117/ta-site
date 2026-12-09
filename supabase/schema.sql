@@ -103,3 +103,18 @@ drop policy if exists "read verified payouts" on public.payout_feed;
 create policy "read verified payouts" on public.payout_feed for select to anon, authenticated using (verified);
 grant select on public.payout_feed to anon, authenticated;
 -- 刪除測試資料：delete from public.payout_feed where is_test;
+
+-- ⑨ 收件夾公告：網站更新（update）、活動抽獎（event），published = true 才公開
+create table if not exists public.announcements (
+  id bigint generated always as identity primary key,
+  kind text not null check (kind in ('update', 'event')),
+  title text not null check (char_length(title) between 1 and 80),
+  body text check (char_length(body) <= 500),
+  link text,
+  published boolean not null default false,
+  is_test boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.announcements enable row level security;
+create policy "read published announcements" on public.announcements for select to anon, authenticated using (published);
+grant select on public.announcements to anon, authenticated;
