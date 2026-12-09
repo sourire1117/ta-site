@@ -113,7 +113,7 @@ body{background:transparent}
 /* 交易心理學小語：淡色、手寫感 */
 .mindset{margin:18px auto 0;max-width:36em;text-align:center;animation:ta-fade 1.2s ease both}
 .mindset blockquote{margin:0;font-family:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(18px,2.2vw,24px);letter-spacing:.02em;color:#5b8fd6;background:linear-gradient(90deg,#7fb2ee 0%,#4f7fd9 50%,#2f5fae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:600;display:inline-block;padding:0 .15em}
-.mindset figcaption{margin-top:2px;font-family:"Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi",serif;font-size:16px;letter-spacing:.12em;color:#3d4f6b}
+.mindset figcaption{margin-top:2px;font-family:"Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi",serif;font-size:clamp(18px,2vw,21px);letter-spacing:.12em;color:#3d4f6b;margin-top:4px}
 @keyframes ta-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* 頁首右側：收件夾＋頭像＋名稱＋登出 永遠排在一起 */
