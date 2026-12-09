@@ -86,3 +86,20 @@ grant execute on function public.resolve_ticket(uuid) to anon, authenticated;
 -- ⑦ 客服類型新增「回報網站錯誤」
 alter table public.contact_messages drop constraint if exists contact_messages_kind_check;
 alter table public.contact_messages add constraint contact_messages_kind_check check (kind in ('member', 'kol', 'trader', 'firm', 'bug'));
+
+-- ⑧ 出金通知：站長認證過的出金（verified = true）才會公開顯示；由站長在 Table Editor 新增／認證
+create table if not exists public.payout_feed (
+  id bigint generated always as identity primary key,
+  trader text not null check (char_length(trader) between 1 and 40),
+  firm text not null check (char_length(firm) between 1 and 60),
+  amount_usd numeric(12,2) not null check (amount_usd > 0),
+  payout_date date not null default current_date,
+  verified boolean not null default false,
+  is_test boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.payout_feed enable row level security;
+drop policy if exists "read verified payouts" on public.payout_feed;
+create policy "read verified payouts" on public.payout_feed for select to anon, authenticated using (verified);
+grant select on public.payout_feed to anon, authenticated;
+-- 刪除測試資料：delete from public.payout_feed where is_test;

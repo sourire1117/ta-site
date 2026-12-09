@@ -2,6 +2,9 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import NavTabs from "./NavTabs";
 import SignOut from "./SignOut";
+import PayoutBell from "./PayoutBell";
+import PayoutTicker from "./PayoutTicker";
+import { latestPayouts } from "@/lib/payouts";
 
 export default async function Header() {
   const supabase = await supabaseServer();
@@ -9,11 +12,13 @@ export default async function Header() {
   const user = data.user;
   const name = (user?.user_metadata?.full_name as string) || user?.email || "";
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  const payouts = await latestPayouts(10);
   return (
     <header className="top">
       <div className="wrap">
         <Link href="/" className="logo" aria-label="TA 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><small>Trading Assistant</small></Link>
         <NavTabs />
+        <PayoutBell items={payouts} />
         {user ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}>
             {avatar ? <img src={avatar} alt="" width={32} height={32} style={{ borderRadius: "50%" }} referrerPolicy="no-referrer" /> : null}
@@ -24,6 +29,7 @@ export default async function Header() {
           <Link href="/login" className="btn light sm">用 Google 登入</Link>
         )}
       </div>
+      <PayoutTicker items={payouts} />
     </header>
   );
 }
