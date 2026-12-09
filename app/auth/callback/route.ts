@@ -8,5 +8,7 @@ export async function GET(req: Request) {
     const supabase = await supabaseServer();
     await supabase.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL("/ledger", url.origin));
+  const next = url.searchParams.get("next") ?? "";
+  const safe = /^\/(ledger|firms|brokers|traders|account|calculator|help)(\/[\w-]*)*$/.test(next) ? next : "/ledger";
+  return NextResponse.redirect(new URL(safe, url.origin));
 }

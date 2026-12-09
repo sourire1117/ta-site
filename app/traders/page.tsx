@@ -2,7 +2,7 @@ import Link from "next/link";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, ago, type Post } from "@/lib/forum";
 
-export const metadata = { title: "出金論壇 · TA 交易助教" };
+export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
 
 // 置頂：認證流程（前後時間接起來）
 const STEPS: [string, string, string, string][] = [

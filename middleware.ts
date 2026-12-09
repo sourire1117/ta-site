@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// 每次請求都更新登入狀態；沒登入不能進「我的帳本」
+// 每次請求都更新登入狀態；會員專區沒登入會被導到登入頁
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   const supabase = createServerClient(
@@ -19,9 +19,13 @@ export async function middleware(req: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getUser();
-  if (!data.user && (req.nextUrl.pathname.startsWith("/ledger") || req.nextUrl.pathname.startsWith("/account"))) {
+  // 沒登入只能看 FAQ、倉位換算、登入頁與法律頁；其他（帳本、PropFirm 整理、交易所、出金論壇、帳戶）要先登入
+  const p = req.nextUrl.pathname;
+  const members = ["/ledger", "/account", "/firms", "/brokers", "/traders"];
+  if (!data.user && members.some((m) => p === m || p.startsWith(m + "/"))) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(p)}`;
     return NextResponse.redirect(url);
   }
   return res;

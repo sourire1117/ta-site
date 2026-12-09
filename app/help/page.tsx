@@ -1,6 +1,6 @@
 import ContactForm from "./ContactForm";
 
-export const metadata = { title: "Support & FAQ · TA 交易助教" };
+export const metadata = { title: "Support & FAQ · TA PropFirm 交易助教" };
 
 const FAQ: [string, [string, string][]][] = [
   ["客服與聯絡", [

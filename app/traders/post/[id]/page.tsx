@@ -7,7 +7,7 @@ import { PostTools, CommentTools } from "./Tools";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const d = await getPost(Number(id) || 0);
-  return { title: d ? `${d.post.title} · 出金論壇 · TA 交易助教` : "出金論壇 · TA 交易助教" };
+  return { title: d ? `${d.post.title} · 出金論壇 · TA PropFirm 交易助教` : "出金論壇 · TA PropFirm 交易助教" };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {

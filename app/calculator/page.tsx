@@ -1,7 +1,7 @@
 import Calc from "./Calc";
 import MiniCalc from "./MiniCalc";
 
-export const metadata = { title: "倉位換算 · TA 交易助教" };
+export const metadata = { title: "倉位換算 · TA PropFirm 交易助教" };
 
 const HOW: [string, string, string][] = [
   ["①", "選商品", "外匯、黃金、指數 CFD 或期貨"],

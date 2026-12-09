@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "Cookie 政策 · TA 交易助教" };
+export const metadata = { title: "Cookie 政策 · TA PropFirm 交易助教" };
 
 export default function Cookies() {
   return (

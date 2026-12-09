@@ -21,7 +21,7 @@ export default function GoogleButton() {
             setBusy(true);
             await supabaseBrowser().auth.signInWithOAuth({
               provider: "google",
-              options: { redirectTo: `${location.origin}/auth/callback` },
+              options: { redirectTo: `${location.origin}/auth/callback${new URLSearchParams(location.search).get("next") ? `?next=${encodeURIComponent(new URLSearchParams(location.search).get("next")!)}` : ""}` },
             });
           }}
         >

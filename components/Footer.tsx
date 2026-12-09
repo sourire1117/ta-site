@@ -7,7 +7,7 @@ export default function Footer() {
     <footer>
       <div className="wrap">
         <div className="foot-top">
-          <p style={{ margin: "0 0 6px" }}><b style={{ color: "var(--ink)" }}>TA 交易助教</b> · Trading Assistant</p>
+          <p style={{ margin: "0 0 6px" }}><b style={{ color: "var(--ink)" }}>TA PropFirm 交易助教</b> · Trading Assistant</p>
           <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。PropFirm 規則以各官網最新版本為準。TA 不收取折扣碼佣金，只整理華語區最便宜的折扣碼與資源，詳見 <Link href="/affiliate">折扣碼說明</Link>。</p>
         </div>
         <div className="foot-cols">

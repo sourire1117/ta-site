@@ -1,6 +1,6 @@
 import { resolveTicket } from "./actions";
 
-export const metadata = { title: "結案 · TA 交易助教", robots: { index: false } };
+export const metadata = { title: "結案 · TA PropFirm 交易助教", robots: { index: false } };
 
 // 站長從 Gmail 信裡點進來，按按鈕才結案（避免信箱自動掃描連結就誤結案）
 export default async function Resolve({ searchParams }: { searchParams: Promise<{ t?: string; done?: string }> }) {

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "退款與訂閱政策 · TA 交易助教" };
+export const metadata = { title: "退款與訂閱政策 · TA PropFirm 交易助教" };
 
 export default function Refund() {
   return (
     <LegalPage title="退款與訂閱政策" updated="2026-12-08">
       <h2>一、目前方案</h2>
-      <p>TA 交易助教目前<b>全部功能免費</b>，不會向你收取任何費用，也不需要綁定信用卡。</p>
+      <p>TA PropFirm 交易助教目前<b>全部功能免費</b>，不會向你收取任何費用，也不需要綁定信用卡。</p>
       <h2>二、未來的付費方案（Pro）</h2>
       <p>若未來推出付費方案，會在上線前於本頁與網站公告價格、內容與以下規則的完整版本，並在你付款前清楚顯示：</p>
       <ul>

@@ -6,7 +6,7 @@ import WaveBackground from "@/components/WaveBackground";
 import MindsetQuote from "@/components/MindsetQuote";
 
 export const metadata: Metadata = {
-  title: "TA 交易助教",
+  title: "TA PropFirm 交易助教",
   description: "記錄 PropFirm 考試成本與出金，整理各家考試規則與折扣碼。",
 };
 

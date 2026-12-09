@@ -2,7 +2,7 @@ import { FIRMS, TIERS, FIRMS_UPDATED } from "@/lib/firms";
 import Refs from "@/components/Refs";
 import FirmList from "./FirmList";
 
-export const metadata = { title: "PropFirm 資助考試整理 · TA 交易助教" };
+export const metadata = { title: "PropFirm 資助考試整理 · TA PropFirm 交易助教" };
 
 export default function Firms() {
   const order = TIERS.map((x) => x.t);

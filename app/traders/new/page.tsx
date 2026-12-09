@@ -7,7 +7,7 @@ import PostForm from "./PostForm";
 import { avatarOf } from "@/lib/avatar";
 import IntroForm from "./IntroForm";
 
-export const metadata = { title: "發表文章 · 出金論壇 · TA 交易助教" };
+export const metadata = { title: "發表文章 · 出金論壇 · TA PropFirm 交易助教" };
 
 export default async function NewPost({ searchParams }: { searchParams: Promise<{ kind?: string; edit?: string }> }) {
   const sp = await searchParams;

@@ -6,7 +6,7 @@ import AvatarUpload from "@/components/AvatarUpload";
 import { avatarOf } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "帳戶與資料 · TA 交易助教" };
+export const metadata = { title: "帳戶與資料 · TA PropFirm 交易助教" };
 
 export default async function Account() {
   const supabase = await supabaseServer();

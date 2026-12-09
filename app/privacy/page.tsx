@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "隱私權政策 · TA 交易助教" };
+export const metadata = { title: "隱私權政策 · TA PropFirm 交易助教" };
 
 export default function Privacy() {
   return (

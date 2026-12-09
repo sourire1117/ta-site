@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "折扣碼說明 · TA 交易助教" };
+export const metadata = { title: "折扣碼說明 · TA PropFirm 交易助教" };
 
 export default function Affiliate() {
   return (

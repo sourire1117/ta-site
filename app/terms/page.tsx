@@ -1,12 +1,12 @@
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "服務條款 · TA 交易助教" };
+export const metadata = { title: "服務條款 · TA PropFirm 交易助教" };
 
 export default function Terms() {
   return (
     <LegalPage title="服務條款" updated="2026-12-08">
       <h2>一、服務內容</h2>
-      <p>TA 交易助教（以下稱「本站」）提供 PropFirm 考試、券商與交易輔助軟體的<b>資金紀錄工具</b>、PropFirm 資訊整理、出金論壇與折扣碼資訊。使用本站即表示你同意本條款與 <Link href="/privacy">隱私權政策</Link>。</p>
+      <p>TA PropFirm 交易助教（以下稱「本站」）提供 PropFirm 考試、券商與交易輔助軟體的<b>資金紀錄工具</b>、PropFirm 資訊整理、出金論壇與折扣碼資訊。使用本站即表示你同意本條款與 <Link href="/privacy">隱私權政策</Link>。</p>
       <h2>二、交易免責聲明</h2>
       <ul>
         <li>本站是<b>資金紀錄與資訊整理工具</b>，不是投資顧問，不提供任何投資建議，也<b>不保證任何交易成果</b>或考試通過。</li>

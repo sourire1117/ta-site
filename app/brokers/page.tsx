@@ -1,7 +1,7 @@
 import { BROKERS } from "@/lib/brokers";
 import BrokerList from "./BrokerList";
 
-export const metadata = { title: "交易所與輔助工具 · TA 交易助教" };
+export const metadata = { title: "交易所與輔助工具 · TA PropFirm 交易助教" };
 
 export default function Brokers() {
   return (
