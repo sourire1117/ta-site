@@ -76,11 +76,20 @@ body{background:transparent}
     radial-gradient(32% 28% at 65% 62%,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 70%),
     radial-gradient(30% 26% at 30% 70%,rgba(208,219,234,.75) 0%,rgba(208,219,234,0) 70%);
   animation:ta-drift 22s ease-in-out infinite alternate}
-.wave-lines{position:absolute;left:0;top:22%;width:200%;height:46vh;animation:ta-lines 20s linear infinite;opacity:1}
+.wave-lines{position:absolute;left:0;top:22%;width:200%;height:46vh;animation:ta-lines 20s linear infinite,ta-swell 9s ease-in-out infinite alternate;opacity:1}
+@keyframes ta-swell{0%{top:20%}100%{top:30%}}
 .wave-lines path{fill:none;stroke:#bccadb;stroke-width:2;vector-effect:non-scaling-stroke}
 .wave-lines path:nth-child(2){stroke:#cdd8e6;stroke-width:1.6}
 .wave-lines path:nth-child(3){stroke:#b3c3d7;stroke-width:1.2}
-.waves{position:absolute;left:0;bottom:0;width:100%;height:42vh;min-height:200px;max-height:420px}
+.tide{position:absolute;left:0;width:100%;height:42vh;min-height:200px;max-height:420px}
+.tide .waves{display:block;width:100%;height:100%}
+.tide-bottom{bottom:-6vh;animation:ta-tide 11s ease-in-out infinite alternate}
+.tide-top{top:-8vh;height:26vh;min-height:130px;transform:scaleY(-1);animation:ta-tide-top 13s ease-in-out infinite alternate;opacity:.85}
+.parallax.slow>use{animation-duration:20s}
+.parallax.slow>use:nth-child(2){animation-duration:28s}
+.parallax.slow>use:nth-child(3){animation-duration:36s}
+@keyframes ta-tide{0%{transform:translateY(0)}100%{transform:translateY(-9vh)}}
+@keyframes ta-tide-top{0%{transform:scaleY(-1) translateY(0)}100%{transform:scaleY(-1) translateY(-5vh)}}
 .parallax>use{animation:ta-sea 25s cubic-bezier(.55,.5,.45,.5) infinite}
 .parallax>use:nth-child(1){animation-delay:-2s;animation-duration:9s}
 .parallax>use:nth-child(2){animation-delay:-3s;animation-duration:13s}
@@ -89,4 +98,4 @@ body{background:transparent}
 @keyframes ta-sea{0%{transform:translate3d(-90px,0,0)}100%{transform:translate3d(85px,0,0)}}
 @keyframes ta-lines{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes ta-drift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(-6%,4%,0) rotate(5deg) scale(1.08)}100%{transform:translate3d(5%,-3%,0) rotate(-4deg) scale(1)}}
-@media (prefers-reduced-motion:reduce){.wave-glow,.wave-lines,.parallax>use{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.wave-glow,.wave-lines,.parallax>use,.tide{animation:none!important}}
