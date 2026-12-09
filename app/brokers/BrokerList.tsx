@@ -5,14 +5,17 @@ import { TAGS, BTIERS, type Broker, type Tag } from "@/lib/brokers";
 import Stars from "@/components/Stars";
 
 export default function BrokerList({ list, initial }: { list: Broker[]; initial?: string }) {
-  const [tag, setTag] = useState<Tag | "全部">(TAGS.includes(initial as Tag) ? (initial as Tag) : "全部");
-  const shown = tag === "全部" ? list : list.filter((b) => b.tags.includes(tag));
+  // 「券商」＝外匯 CFD＋期貨一起看
+  type F = Tag | "全部" | "券商";
+  const [tag, setTag] = useState<F>(initial === "券商" ? "券商" : TAGS.includes(initial as Tag) ? (initial as Tag) : "全部");
+  const shown = tag === "全部" ? list : tag === "券商" ? list.filter((b) => b.tags.includes("期貨") || b.tags.includes("外匯 CFD")) : list.filter((b) => b.tags.includes(tag));
   const count = (t: Tag) => list.filter((b) => b.tags.includes(t)).length;
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
   return (
     <>
       <div role="group" aria-label="分類" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <button type="button" className="btn sm" aria-pressed={tag === "全部"} onClick={() => setTag("全部")} style={tag === "全部" ? active : undefined}>全部（{list.length}）</button>
+        <button type="button" className="btn sm" aria-pressed={tag === "券商"} onClick={() => setTag("券商")} style={tag === "券商" ? active : undefined}>外匯／期貨券商（{list.filter((b) => b.tags.includes("期貨") || b.tags.includes("外匯 CFD")).length}）</button>
         {TAGS.map((t) => (
           <button key={t} type="button" className="btn sm" aria-pressed={tag === t} onClick={() => setTag(t)} style={tag === t ? active : undefined}>{t}（{count(t)}）</button>
         ))}
