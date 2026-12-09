@@ -423,7 +423,7 @@ html[data-theme=dark] .demo-mode .band::before{opacity:.6;filter:invert(1)}
 @media (max-width:700px){.demo-bar{flex-wrap:wrap}.demo-bar-ic{width:42px;height:42px;font-size:10px}.demo-strip{font-size:12.5px}}
 .logo-txt small,.logo-txt em{white-space:nowrap}
 header.top .brand{min-width:max-content}.logo{overflow:visible}
-/* 第一排的「資料大統整」下拉選單 */
+/* 第一排的「交易大統整」下拉選單 */
 nav.tabs .tab-drop{position:relative;display:flex}
 nav.tabs button.tab-link{min-height:38px;padding:0 14px;border-radius:9px;color:var(--mut);display:flex;align-items:center;gap:5px;white-space:nowrap;font-weight:500;border:0;background:none;cursor:pointer;font-size:inherit;width:100%;justify-content:center}
 nav.tabs button.tab-link[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #1f27331a}

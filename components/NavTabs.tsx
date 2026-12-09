@@ -6,7 +6,7 @@ import { askLogin } from "./LoginModal";
 
 const KEY = "ta-traders-seen"; // 上次看出金論壇的時間
 
-// 第一排：帳本、資料大統整（下拉）、倉位換算、出金論壇、FAQ
+// 第一排：帳本、交易大統整（下拉）、倉位換算、出金論壇、FAQ
 const OPEN = ["/ledger", "/firms", "/calculator", "/help"]; // 沒登入也能看的（帳本是示範資料、PropFirm 只看排名）
 const MENU: { group: string; items: [string, string, string][] }[] = [
   { group: "PropFirm 資助考試", items: [
@@ -57,7 +57,7 @@ export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payout
       {tab("/ledger", "我的帳本", "帳本")}
       <div className="tab-drop" ref={box}>
         <button type="button" className="tab-link" aria-expanded={drop} aria-haspopup="menu" aria-current={inData ? "page" : undefined} onClick={() => setDrop(!drop)}>
-          <span className="tl">資料大統整</span><span className="ts">統整</span>
+          <span className="tl">交易大統整</span><span className="ts">統整</span>
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="caret"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         {drop ? (
