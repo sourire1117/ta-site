@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 // 小算盤：一般四則運算，換算時順手算一下（只接受數字與 + − × ÷ ( ) .）
 import { useState } from "react";
 
@@ -29,7 +30,7 @@ export default function MiniCalc() {
   };
   return (
     <aside className="card mini-calc" aria-label="小算盤">
-      <h3>🧮 小算盤</h3>
+      <h3><Icon name="calc" size={18} className="ic-in" />小算盤</h3>
       <div className="mc-screen">
         <div className="mc-expr">{expr || "0"}</div>
         <div className="mc-res">{preview && !done ? `= ${preview}` : " "}</div>

@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import ContactForm from "./ContactForm";
 
 export const metadata = { title: "Support & FAQ · TA PropFirm 交易助教" };
@@ -54,10 +55,10 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
           <div>
             <h2 id="contact" style={{ fontSize: 22, marginBottom: 12, scrollMarginTop: 90 }}>聯絡我們</h2>
             <div className="card" style={{ marginBottom: 14, fontSize: 15 }}>
-              <p style={{ margin: 0, padding: "10px 12px", background: "var(--soft)", borderRadius: 10 }}>⚡ <b>Discord 在線時訊息秒回</b>，有任何問題都歡迎直接私訊提問！</p>
-              <p style={{ margin: "10px 0 0" }}>💬 Discord：<b>zhegean1</b></p>
-              <p style={{ margin: "6px 0 0" }}>📧 Gmail：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
-              <p style={{ margin: "6px 0 0" }}>📷 Instagram：<a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a></p>
+              <p style={{ margin: 0, padding: "10px 12px", background: "var(--soft)", borderRadius: 10 }}><Icon name="zap" size={15} className="ic-in" /><b>Discord 在線時訊息秒回</b>，有任何問題都歡迎直接私訊提問！</p>
+              <p style={{ margin: "10px 0 0" }}><Icon name="discord" size={16} className="ic-in" />Discord：<b>zhegean1</b></p>
+              <p style={{ margin: "6px 0 0" }}><Icon name="mail" size={16} className="ic-in" />Gmail：<a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
+              <p style={{ margin: "6px 0 0" }}><Icon name="insta" size={16} className="ic-in" />Instagram：<a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a></p>
             </div>
             <ContactForm initialType={["trader", "kol", "firm", "bug"].includes(type ?? "") ? type! : "member"} />
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 // 更換頭像：選圖 → 裁成正方形、縮到 320px → 上傳到 Supabase Storage → 存成自訂頭像
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -58,7 +59,7 @@ export default function AvatarUpload({ current, name, size = 80, custom, onChang
     <div className="avatar-up">
       <button type="button" className="trader-ring avatar-btn" style={{ width: size, height: size }} onClick={() => input.current?.click()} disabled={busy} aria-label="更換頭像">
         {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial" style={{ fontSize: size * 0.36 }}>{(name || "?").slice(0, 1)}</span>}
-        <span className="avatar-cam" aria-hidden="true">{busy ? "…" : "📷"}</span>
+        <span className="avatar-cam" aria-hidden="true">{busy ? "…" : <Icon name="camera" size={14} />}</span>
       </button>
       <div style={{ display: "grid", gap: 4 }}>
         <button type="button" className="btn sm light" onClick={() => input.current?.click()} disabled={busy}>{busy ? "上傳中…" : "更換頭像"}</button>

@@ -32,7 +32,7 @@ async function mailOwner(t: { kind: string; email: string; body: string }, token
 <p><b>類型：</b>${esc(kind)}<br><b>會員 Email：</b>${esc(t.email)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
 <div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>
 <p style="margin-top:18px">直接按「回覆」就會寄給這位會員。處理完後請按下面按鈕結案，對方才能再寄下一封：</p>
-<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">✅ 標記為已解決</a></p></div>`;
+<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">標記為已解決</a></p></div>`;
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

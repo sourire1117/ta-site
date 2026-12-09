@@ -37,7 +37,7 @@ export default function CsvImport() {
         for (let i = 0; i < recs.length; i += 200) {
           setMsg(`匯入中… ${done}/${recs.length}`);
           const r = await addRecords(recs.slice(i, i + 200));
-          if (r.error) { setMsg("❌ " + r.error); return; }
+          if (r.error) { setMsg("⚠ " + r.error); return; }
           done += Math.min(200, recs.length - i);
         }
         setMsg(`已匯入 ${done} 筆 ✓${bad ? `，略過 ${bad} 筆格式不對的` : ""}`);

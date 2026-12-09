@@ -32,7 +32,7 @@ export default function AddForm({ companies }: { companies: Co[] }) {
             account_size: String(f.get("size") || ""),
             note: String(f.get("note") || ""),
           }]);
-          setMsg(r.error ? "❌ " + r.error : "已新增 ✓");
+          setMsg(r.error ? "⚠ " + r.error : "已新增 ✓");
           if (!r.error) { form.reset(); if (co === NEW) setCo(company); }
         });
       }}

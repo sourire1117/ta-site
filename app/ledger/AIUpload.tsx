@@ -32,7 +32,7 @@ export default function AIUpload() {
       setRows((j.records as NewRec[]).map((r) => ({ ...r, keep: true })));
       setMsg(j.records.length ? `找到 ${j.records.length} 筆，確認後再存檔` : "這些檔案裡沒有找到可記錄的金額");
     } catch (e) {
-      setMsg("❌ " + (e as Error).message);
+      setMsg("⚠ " + (e as Error).message);
     } finally { setBusy(false); }
   };
 
@@ -77,7 +77,7 @@ export default function AIUpload() {
           <button className="btn pri" disabled={saving} onClick={() => start(async () => {
             const keep = rows.filter((r) => r.keep).map(({ keep, confidence, ...r }) => r);
             const res = await addRecords(keep);
-            if (res.error) setMsg("❌ " + res.error); else { setRows([]); setFiles([]); setMsg(`已存 ${keep.length} 筆 ✓`); }
+            if (res.error) setMsg("⚠ " + res.error); else { setRows([]); setFiles([]); setMsg(`已存 ${keep.length} 筆 ✓`); }
           })}>{saving ? "存檔中…" : "確認存檔"}</button>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FIRMS, FIRMS_UPDATED } from "@/lib/firms";
@@ -42,7 +43,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
 
         {f.pfm ? (
           <div className="card" style={{ marginTop: 16 }}>
-            <h2 style={{ fontSize: 17, marginBottom: 10 }}>📌 基本資料</h2>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}><Icon name="info" size={18} className="ic-in" />基本資料</h2>
             <table><tbody>
               <tr><th style={{ width: "32%", fontSize: 14 }}>公司所在地</th><td>{f.pfm.country}</td></tr>
               <tr><th style={{ fontSize: 14 }}>營運年數</th><td>{f.pfm.years ? `${f.pfm.years} 年` : "未滿 1 年（新公司）"}</td></tr>
@@ -54,13 +55,13 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
         {f.lite ? null : (<>
         <div className="grid2" style={{ marginTop: 16 }}>
           <div className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 10 }}>✔️ 優點</h2>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}><Icon name="check" size={18} className="ic-in" />優點</h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
               {pros.map(([t, , d]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--pos)", fontWeight: 700 }}>✔</span><div><b style={{ fontWeight: 600 }}>{t}</b>{d ? <div className="mut" style={{ fontSize: 14, marginTop: 2 }}>{d}</div> : null}</div></li>)}
             </ul>
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 10 }}>❌ 要注意</h2>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}><Icon name="alert" size={18} className="ic-in" />要注意</h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
               {cons.map(([t, , d]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--neg)", fontWeight: 700 }}>✘</span><div><b style={{ fontWeight: 600 }}>{t}</b>{d ? <div className="mut" style={{ fontSize: 14, marginTop: 2 }}>{d}</div> : null}</div></li>)}
             </ul>
@@ -84,13 +85,13 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
                 </table>
               </div>
             ) : null}
-            <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}>📋 考試與交易規則</h4>
+            <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}><Icon name="list" size={16} className="ic-in" />考試與交易規則</h4>
             <table>
               <tbody>{p.rules.map(([key, v]) => <tr key={key}><th style={{ width: "32%", fontSize: 14 }}>{key}</th><td>{v}</td></tr>)}</tbody>
             </table>
             {p.payout?.length ? (
               <>
-                <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}>💰 出金規則</h4>
+                <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}><Icon name="coins" size={16} className="ic-in" />出金規則</h4>
                 <table><tbody>{p.payout.map(([key, v]) => <tr key={key}><th style={{ width: "32%", fontSize: 14 }}>{key}</th><td>{v}</td></tr>)}</tbody></table>
               </>
             ) : null}

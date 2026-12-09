@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveIntro } from "../actions";
@@ -43,7 +44,7 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
   return (
     <form onSubmit={submit} className="pf-form">
       <section className="card pf-block">
-        <h2>👤 基本資料</h2>
+        <h2><Icon name="user" size={18} className="ic-in" />基本資料</h2>
         <div className="pf-who">
           <AvatarUpload current={f.avatar} name={f.name} custom={!!f.customAvatar} size={88} />
           <div style={{ display: "grid", gap: 10, flex: 1, minWidth: 220 }}>
@@ -55,17 +56,17 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
       </section>
 
       <section className="card pf-block">
-        <h2>🎯 主要交易</h2>
+        <h2><Icon name="target" size={18} className="ic-in" />主要交易</h2>
         <TagPicker label="主要交易的商品" hint="可以多選，最多 12 個" options={markets} value={f.markets} onChange={(v) => set("markets", v)} max={12} />
       </section>
 
       <section className="card pf-block">
-        <h2>🏆 考試資助</h2>
+        <h2><Icon name="trophy" size={18} className="ic-in" />考試資助</h2>
         <TagPicker label="考過、出金過的 PropFirm" hint="可以多選，最多 16 個" options={firms} value={f.firms} onChange={(v) => set("firms", v)} max={16} />
       </section>
 
       <section className="card pf-block">
-        <h2>📝 自我介紹</h2>
+        <h2><Icon name="pen" size={18} className="ic-in" />自我介紹</h2>
         <label className="pf-label">一句話介紹<input value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={80} required placeholder="例如：專做黃金的全職交易員，FTMO 出金 3 次" /></label>
         <label className="pf-label" style={{ marginTop: 12 }}>介紹內文
           <textarea value={f.body} onChange={(e) => set("body", e.target.value)} maxLength={5000} required rows={10} placeholder={"例如：\n・交易幾年、怎麼開始的\n・你的交易風格與風控習慣\n・考試與出金的經驗\n・想對新手說的話"} />

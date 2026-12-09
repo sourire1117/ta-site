@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 // 通知：網站更新、論壇發布（TA 認證出金）、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +9,7 @@ const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 const KEY = "ta-inbox-seen";
 type Item = { key: string; type: "forum" | "update" | "event"; at: string; p?: Payout; a?: Announcement };
 const TABS = [["all", "全部"], ["update", "網站更新"], ["forum", "論壇發布"], ["event", "活動抽獎"]] as const;
-const ICON = { forum: "🎉", update: "🆕", event: "🎁" };
+const ICON = { forum: "party", update: "spark", event: "gift" } as const;
 const mmdd = (s: string) => { const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
 
 export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Announcement[] }) {
@@ -44,7 +45,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
       {open ? (
         <div role="dialog" aria-label="通知" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <b style={{ fontSize: 16 }}>🔔 通知</b>
+            <b style={{ fontSize: 16, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="bell" size={17} />通知</b>
             <span className="mut" style={{ fontSize: 12 }}>論壇只顯示 TA 認證過的出金</span>
           </div>
           <div role="tablist" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 3, borderRadius: 10, marginBottom: 10 }}>
@@ -71,7 +72,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                   </>
                 );
                 const style = { display: "flex", gap: 10, background: fresh ? "var(--fresh, #eaf1fc)" : "var(--soft)", borderRadius: 10, padding: "9px 11px", color: "var(--ink)", textDecoration: "none" } as const;
-                const body = <><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1.4 }}>{ICON[i.type]}</span><div style={{ minWidth: 0 }}>{inner}</div></>;
+                const body = <><span className={"in-ic in-" + i.type}><Icon name={ICON[i.type]} size={16} /></span><div style={{ minWidth: 0 }}>{inner}</div></>;
                 const href = i.p ? `/traders#p-${i.p.id}` : i.a?.link;
                 return <li key={i.key}>{href ? <Link href={href} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
               })}

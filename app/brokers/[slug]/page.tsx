@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BROKERS } from "@/lib/brokers";
@@ -32,11 +33,11 @@ export default async function BrokerDetail({ params }: { params: Promise<{ slug:
         </div>
         <div className="grid2" style={{ marginTop: 16 }}>
           <div className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 10 }}>✔️ 優點</h2>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}><Icon name="check" size={18} className="ic-in" />優點</h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>{pros.map(([, t]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--pos)", fontWeight: 700 }}>✔</span>{t}</li>)}</ul>
           </div>
           <div className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 10 }}>❌ 要注意</h2>
+            <h2 style={{ fontSize: 17, marginBottom: 10 }}><Icon name="alert" size={18} className="ic-in" />要注意</h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>{cons.map(([, t]) => <li key={t} style={{ display: "flex", gap: 8 }}><span style={{ color: "var(--neg)", fontWeight: 700 }}>✘</span>{t}</li>)}</ul>
           </div>
         </div>

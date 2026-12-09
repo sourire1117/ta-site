@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { savePost } from "../actions";
@@ -42,7 +43,7 @@ export default function PostForm({ name, initial, payouts = [] }: { name: string
             <div className="chips">
               {payouts.map((p) => (
                 <button key={p.id} type="button" disabled={p.used} className={"chip" + (payoutId === p.id ? " on" : "")} aria-pressed={payoutId === p.id} onClick={() => setPayoutId(p.id)}>
-                  💸 {p.firm} {usd(p.amount_usd)} · {p.payout_date.slice(5).replace("-", "/")}{p.used ? "（已寫過）" : ""}
+                  <Icon name="cash" size={14} className="ic-in" />{p.firm} {usd(p.amount_usd)} · {p.payout_date.slice(5).replace("-", "/")}{p.used ? "（已寫過）" : ""}
                 </button>
               ))}
             </div>

@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { Gear } from "./UserMenu";
@@ -21,8 +20,6 @@ export default function SettingsMenu() {
         <div className="umenu-pop" role="menu">
           <div className="umenu-sec">外觀</div>
           <div className="umenu-row"><span>深色模式</span><ThemeToggle compact /></div>
-          <hr />
-          <Link role="menuitem" href="/settings" onClick={() => setOpen(false)}>所有設定</Link>
         </div>
       ) : null}
     </div>

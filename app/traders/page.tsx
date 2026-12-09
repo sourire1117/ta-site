@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import Carousel from "@/components/Carousel";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, ago, type Post } from "@/lib/forum";
 
@@ -7,10 +8,10 @@ export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
 
 // 置頂：認證流程（前後時間接起來）
 const STEPS: [string, string, string, string][] = [
-  ["upload", "準備證明", "隨時送出", "① 聯絡方式（例如 Discord）② PropFirm 出金頁面或儀表板截圖 ③ PropFirm 寄到 Gmail 的出金通知信。姓名、地址、帳號編號都可以先打馬賽克。"],
-  ["review", "TA 人工審核", "資料齊全，最慢 12 小時", "比對 PropFirm、金額、日期與通知信，確認是本人且真實。資料不齊會用 Gmail 或 Discord 通知你補件。"],
-  ["verified", "認證後公開", "審核通過立即", "出金出現在本頁「已認證出金」，同時通知通知與跑馬燈，名字旁會有「TA 已認證」徽章。"],
-  ["pen", "留下你的足跡", "認證後隨時", "放上自我介紹讓新手認識、找你請教；每一筆認證出金都可以寫一篇出金故事，所有會員都能留言。"],
+  ["upload", "準備證明", "隨時送出", "聯絡方式、出金截圖、出金通知信，個資可以打碼。"],
+  ["review", "TA 人工審核", "最慢 12 小時", "確認本人與金額，資料不齊會通知你補件。"],
+  ["verified", "認證後公開", "審核通過立即", "出金上榜，名字旁加上「TA 已認證」。"],
+  ["pen", "留下你的足跡", "認證後隨時", "寫自我介紹和出金故事，大家都能留言。"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -72,7 +73,7 @@ export default async function Traders() {
             {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b></span> : null}
           </div>
           {payouts.length ? (
-            <div className="grid3">
+            <Carousel label="已認證出金">
               {payouts.map((p) => {
                 const intro = p.user_id ? introOf.get(p.user_id) : undefined;
                 return (
@@ -88,7 +89,7 @@ export default async function Traders() {
                   </article>
                 );
               })}
-            </div>
+            </Carousel>
           ) : (
             <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知通知與跑馬燈。</div>
           )}
@@ -112,7 +113,7 @@ export default async function Traders() {
                     {sumOf.get(p.user_id) ? <span className="num pos" style={{ fontSize: 13, fontWeight: 700 }}>出金 {usd(sumOf.get(p.user_id)!.usd)} · {sumOf.get(p.user_id)!.n} 次</span> : null}
                     <span className="trader-title">{p.title}</span>
                     {p.verified_traders?.markets?.length ? <span className="trader-tags">{p.verified_traders.markets.slice(0, 3).join(" · ")}</span> : null}
-                    <span className="meta" style={{ justifyContent: "center" }}>💬 {cc(p)}</span>
+                    <span className="meta" style={{ justifyContent: "center" }}><Icon name="chat" size={13} className="ic-in" />{cc(p)}</span>
                   </Link>
                 );
               })}
@@ -134,7 +135,7 @@ export default async function Traders() {
                     <h3>{p.title}</h3>
                     {p.payout_feed ? <span className="payout-badge sm"><Icon name="cash" size={13} /> {usd(Number(p.payout_feed.amount_usd))} · {p.payout_feed.firm}</span> : null}
                     <p>{excerpt(p.body, 120)}</p>
-                    <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · 💬 {cc(p)}</div>
+                    <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · <Icon name="chat" size={13} className="ic-in" />{cc(p)}</div>
                   </div>
                 </Link>
               ))}

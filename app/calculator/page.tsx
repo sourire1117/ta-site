@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import Calc from "./Calc";
 import MiniCalc from "./MiniCalc";
 
@@ -14,7 +15,7 @@ export default function Calculator() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <span className="calc-badge">🧮 倉位計算機</span>
+          <span className="calc-badge"><Icon name="calc" size={14} className="ic-in" />倉位計算機</span>
           <h1 style={{ marginTop: 12 }}>倉位換算</h1>
           <p>輸入資金、願意虧多少和停損距離，馬上算出外匯、黃金、指數與期貨該下幾手／幾口。</p>
           <ol className="calc-how">
@@ -27,7 +28,7 @@ export default function Calculator() {
         <div className="calc-extra">
           <MiniCalc />
           <div className="card calc-tips">
-            <h3>💡 小提醒</h3>
+            <h3><Icon name="bulb" size={18} className="ic-in" />小提醒</h3>
             <ul>
               <li>PropFirm 考試建議每筆風險 <b>0.25%～1%</b>，連錯幾次也不會碰到每日虧損。</li>
               <li>算出來的手數一律<b>無條件捨去</b>，寧可小一點，不要超過風險。</li>

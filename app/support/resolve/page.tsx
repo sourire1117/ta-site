@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import { resolveTicket } from "./actions";
 
 export const metadata = { title: "結案 · TA PropFirm 交易助教", robots: { index: false } };
@@ -12,7 +13,7 @@ export default async function Resolve({ searchParams }: { searchParams: Promise<
         {done ? <p>對方現在可以再寄新的問題了。</p> : (
           <form action={resolveTicket} style={{ marginTop: 20 }}>
             <input type="hidden" name="t" value={t} />
-            <button className="btn pri">✅ 確認已解決</button>
+            <button className="btn pri">確認已解決</button>
           </form>
         )}
       </div>

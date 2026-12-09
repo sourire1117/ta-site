@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 // 倉位換算：帳戶資金 × 風險 ÷（停損距離 × 每口每單位價值）＝ 口數。另算止盈、盈虧比與 PropFirm 每日虧損還能錯幾次。
 import { useMemo, useState } from "react";
 
@@ -96,7 +97,7 @@ export default function Calc() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {PRESETS.filter((x) => x.group === group).map((x) => <Chip key={x.key} on={pk === x.key} onClick={() => pick(x.key)}>{x.short}</Chip>)}
           </div>
-          <p className="mut" style={{ fontSize: 13, margin: "10px 0 0", padding: "8px 10px", background: "var(--soft)", borderRadius: 10 }}>ℹ️ {p.name}：{p.hint}</p>
+          <p className="mut" style={{ fontSize: 13, margin: "10px 0 0", padding: "8px 10px", background: "var(--soft)", borderRadius: 10 }}><Icon name="info" size={14} className="ic-in" />️ {p.name}：{p.hint}</p>
           <Field id="per" label={`每${lotWord}，價格動 1 ${unitWord(p.unit)}＝多少 USD`} suffix="USD" value={per} onChange={setPer} />
         </section>
 

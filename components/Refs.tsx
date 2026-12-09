@@ -1,10 +1,11 @@
+import Icon from "@/components/Icon";
 // 頁面最下方的參考資料（評分與規則來源），每週一更新
 export type Ref = { label: string; href: string; note?: string };
 
 export default function Refs({ items, updated }: { items: Ref[]; updated: string }) {
   return (
     <section className="refs" aria-labelledby="refs-title">
-      <h2 id="refs-title">📚 參考資料</h2>
+      <h2 id="refs-title"><Icon name="library" size={18} className="ic-in" />參考資料</h2>
       <ol>
         {items.map((r) => (
           <li key={r.href + r.label}>

@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useState } from "react";
 import { TAGS, BTIERS, type Broker, type Tag } from "@/lib/brokers";
@@ -38,8 +39,8 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
               </div>
             </div>
             <p style={{ margin: 0, fontSize: 15 }}>{b.intro}</p>
-            {b.region ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🛡️ {b.region}</p> : null}
-            {b.platforms ? <p className="mut" style={{ margin: 0, fontSize: 13 }}>🖥️ {b.platforms}</p> : null}
+            {b.region ? <p className="mut" style={{ margin: 0, fontSize: 13 }}><Icon name="shield" size={14} className="ic-in" />{b.region}</p> : null}
+            {b.platforms ? <p className="mut" style={{ margin: 0, fontSize: 13 }}><Icon name="monitor" size={14} className="ic-in" />{b.platforms}</p> : null}
             <div className="checks">{b.checks.map(([ok, t]) => <span key={t} className="ck"><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {t}</span>)}</div>
             <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="btn sm pri" href={`/brokers/${b.logo}`}>看詳細</Link><a className="btn sm light" href={b.url} target="_blank" rel="noopener noreferrer nofollow">前往官網 ↗</a></div>
           </article>

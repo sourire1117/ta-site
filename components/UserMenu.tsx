@@ -34,7 +34,6 @@ export default function UserMenu({ name, avatar }: { name: string; avatar: strin
           <hr />
           <div className="umenu-sec">設定</div>
           <div className="umenu-row"><span>深色模式</span><ThemeToggle compact /></div>
-          <Link role="menuitem" href="/settings">所有設定</Link>
           <hr />
           <button role="menuitem" type="button" className="umenu-out" onClick={async () => { await supabaseBrowser().auth.signOut(); router.push("/"); router.refresh(); }}>登出</button>
         </div>
