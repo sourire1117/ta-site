@@ -2,6 +2,8 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import AccountActions from "./AccountActions";
 import NameForm from "./NameForm";
+import AvatarUpload from "@/components/AvatarUpload";
+import { avatarOf } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "帳戶與資料 · TA 交易助教" };
@@ -19,6 +21,11 @@ export default async function Account() {
           <h3 style={{ fontSize: 18 }}>登入資訊</h3>
           <p style={{ margin: "6px 0 0" }}>{(u?.user_metadata?.full_name as string) || ""}　<span className="mut">{u?.email}</span></p>
           <p className="mut" style={{ fontSize: 14 }}>用 Google 登入 · 帳本共 {count ?? 0} 筆 · 詳見 <Link href="/privacy">隱私權政策</Link>、<Link href="/terms">服務條款</Link></p>
+        </div>
+        <div className="card">
+          <h3 style={{ fontSize: 18, marginBottom: 10 }}>頭像</h3>
+          <AvatarUpload current={avatarOf(u)} name={String(u?.user_metadata?.display_name || u?.user_metadata?.full_name || "")} custom={!!u?.user_metadata?.custom_avatar} />
+          <p className="mut" style={{ fontSize: 13, margin: "10px 0 0" }}>會顯示在頁首與出金論壇。支援 JPG、PNG、WebP，會自動裁成正方形。</p>
         </div>
         <NameForm current={String(u?.user_metadata?.display_name ?? "")} google={String(u?.user_metadata?.full_name ?? "")} />
         <AccountActions count={count ?? 0} />

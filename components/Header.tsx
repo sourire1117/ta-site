@@ -4,6 +4,7 @@ import NavTabs from "./NavTabs";
 import SignOut from "./SignOut";
 import Inbox from "./Inbox";
 import Greeting from "./Greeting";
+import { avatarOf } from "@/lib/avatar";
 import PayoutTicker from "./PayoutTicker";
 import { latestAnnouncements, latestPayouts } from "@/lib/payouts";
 
@@ -12,7 +13,7 @@ export default async function Header() {
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   const name = (user?.user_metadata?.display_name as string) || (user?.user_metadata?.full_name as string) || user?.email || "";
-  const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  const avatar = avatarOf(user);
   const [payouts, news] = await Promise.all([latestPayouts(10), latestAnnouncements(10)]);
   return (
     <header className="top">

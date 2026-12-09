@@ -43,7 +43,7 @@ export async function savePost(input: { id?: number; kind: "intro" | "post"; tit
   if (!v) return { error: "只有通過 TA 出金認證的交易員可以發文" };
   const kind = input.kind === "intro" ? "intro" : "post";
   // 順便更新頭像（Google 大頭貼）
-  const avatar = user.user_metadata?.avatar_url as string | undefined;
+  const avatar = ((user.user_metadata?.custom_avatar as string) || (user.user_metadata?.avatar_url as string)) as string | undefined;
   if (avatar && /^https:\/\//.test(avatar)) await supabase.from("verified_traders").update({ avatar_url: avatar.slice(0, 500) }).eq("user_id", user.id);
   const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, body, ...(kind === "post" ? { payout_id: input.payoutId ?? null } : {}) }).select("id").single();
   if (error) return { error: error.code === "23505" ? (error.message.includes("payout") ? "這筆出金已經寫過文章了，可以去那篇修改" : "你已經有一篇自我介紹了，可以到那篇文章修改") : guardMsg(error.message) ?? "發文失敗，請稍後再試" };

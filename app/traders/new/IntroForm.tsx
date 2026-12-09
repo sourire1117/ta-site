@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveIntro } from "../actions";
+import AvatarUpload from "@/components/AvatarUpload";
 
-type Init = { id?: number; name: string; contact: string; markets: string[]; firms: string[]; title: string; body: string; avatar: string | null };
+type Init = { id?: number; name: string; contact: string; markets: string[]; firms: string[]; title: string; body: string; avatar: string | null; customAvatar?: boolean };
 
 function TagPicker({ label, hint, options, value, onChange, max }: { label: string; hint: string; options: string[]; value: string[]; onChange: (v: string[]) => void; max: number }) {
   const [custom, setCustom] = useState("");
@@ -44,13 +45,13 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
       <section className="card pf-block">
         <h2>👤 基本資料</h2>
         <div className="pf-who">
-          <span className="trader-ring" style={{ width: 80, height: 80 }}>{f.avatar ? <img src={f.avatar} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial" style={{ fontSize: 28 }}>{(f.name || "?").slice(0, 1)}</span>}</span>
+          <AvatarUpload current={f.avatar} name={f.name} custom={!!f.customAvatar} size={88} />
           <div style={{ display: "grid", gap: 10, flex: 1, minWidth: 220 }}>
             <label className="pf-label">名字<input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={40} required placeholder="大家怎麼稱呼你" /></label>
             <label className="pf-label">聯絡方式<input value={f.contact} onChange={(e) => set("contact", e.target.value)} maxLength={120} placeholder="例如 Discord: abc123、IG: @abc（可不填）" /></label>
           </div>
         </div>
-        <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>頭像使用你的 Google 大頭貼。聯絡方式會公開在自我介紹頁。</p>
+        <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>點頭像可以更換照片（自動裁成正方形）。聯絡方式會公開在自我介紹頁。</p>
       </section>
 
       <section className="card pf-block">

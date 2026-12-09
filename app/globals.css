@@ -236,3 +236,9 @@ nav.tabs a.tab-link{position:relative}
 .brand{display:flex;flex-direction:column;gap:4px;margin-right:auto;min-width:0}
 .brand .logo{margin-right:0}
 .greet{min-height:18px;font-size:13px;color:#3d5f93;font-weight:500;letter-spacing:.04em;padding-left:2px;animation:ta-fade .8s ease both;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+
+/* 更換頭像 */
+.avatar-up{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avatar-btn{border:0;cursor:pointer;flex:none}
+.avatar-btn:disabled{opacity:.7;cursor:progress}
+.avatar-cam{position:absolute;right:-2px;bottom:0;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}

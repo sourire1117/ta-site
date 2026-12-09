@@ -4,6 +4,7 @@ import { getMe, getPost, myPayouts, MARKETS } from "@/lib/forum";
 import { FIRMS } from "@/lib/firms";
 import { supabaseServer } from "@/lib/supabase/server";
 import PostForm from "./PostForm";
+import { avatarOf } from "@/lib/avatar";
 import IntroForm from "./IntroForm";
 
 export const metadata = { title: "發表文章 · 出金論壇 · TA 交易助教" };
@@ -25,7 +26,8 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
   const introMode = edit ? edit.post.kind === "intro" : sp.kind === "intro" || !introId;
   const introPost = introMode && !edit && introId ? (await getPost(introId))?.post ?? null : edit?.post ?? null;
   const payouts = me.trader && !edit && !introMode ? await myPayouts(me.user.id) : [];
-  const avatar = me.trader?.avatar_url ?? (me.user.user_metadata?.avatar_url as string | undefined) ?? null;
+  const avatar = avatarOf(me.user);
+  const customAvatar = !!me.user.user_metadata?.custom_avatar;
   const title = introMode ? (introPost ? "編輯自我介紹" : "寫自我介紹") : edit ? "修改文章" : "發表文章";
 
   return (
@@ -51,7 +53,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
             init={{
               id: introPost?.id, name: me.trader.display_name, contact: me.trader.contact ?? "",
               markets: me.trader.markets ?? [], firms: me.trader.firms ?? [],
-              title: introPost?.title ?? "", body: introPost?.body ?? "", avatar,
+              title: introPost?.title ?? "", body: introPost?.body ?? "", avatar, customAvatar,
             }}
           />
         ) : (

@@ -342,3 +342,14 @@ begin
   if new.kind = 'intro' then new.payout_id := null; end if;
   return new;
 end $$;
+
+-- ⑰ 自訂頭像：Storage 公開 bucket「avatars」，每人只能寫自己的資料夾（<user_id>/...），2MB 內的圖片
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/webp', 'image/jpeg', 'image/png'];
+drop policy if exists "avatar upload own" on storage.objects;
+create policy "avatar upload own" on storage.objects for insert to authenticated with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "avatar update own" on storage.objects;
+create policy "avatar update own" on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "avatar delete own" on storage.objects;
+create policy "avatar delete own" on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
