@@ -106,7 +106,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
   return (
     <main className={demo ? "demo-mode" : undefined}>
       {demo ? <div className="demo-strip"><span className="demo-strip-tag">DEMO</span>示範模式：以下全部是 TEST 假資料，不是真實交易紀錄</div> : null}
-      <div className="hero">
+      <div className="hero hero-slide">
         <div className="wrap">
           {demo ? <div className="demo-badge"><span>DEMO</span>示範帳本</div> : null}
           <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-name"><SkyIcon size={40} />{greeting(who)}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
