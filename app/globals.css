@@ -749,3 +749,18 @@ html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8
 .tide-pop small{white-space:nowrap}
 /* 動畫的字放在網站內容後面（不擋到任何操作與文字），只在空白處看得到 */
 .tide-ov.is-bg{z-index:-1!important}
+/* 白天：小鳥帶的字像一朵雲（半透明、圓潤、有雲朵的鼓起），不要那麼白 */
+html:not([data-theme=dark]) .tide-pop.carry{background:radial-gradient(120% 140% at 30% 20%,rgba(255,255,255,.86),rgba(236,243,251,.72))!important;border:0!important;border-radius:999px!important;padding:14px 26px 12px!important;backdrop-filter:blur(8px) saturate(1.1);box-shadow:0 10px 30px rgba(70,100,140,.16),inset 0 1px 0 rgba(255,255,255,.7)!important;overflow:visible}
+html:not([data-theme=dark]) .tide-pop.carry::before,html:not([data-theme=dark]) .tide-pop.carry::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.66),rgba(232,240,250,.38));backdrop-filter:blur(8px)}
+html:not([data-theme=dark]) .tide-pop.carry::before{width:58px;height:58px;top:-26px;left:22%}
+html:not([data-theme=dark]) .tide-pop.carry::after{width:42px;height:42px;top:-16px;left:52%}
+html:not([data-theme=dark]) .tide-pop.carry.news small{color:#a77a26!important}
+html:not([data-theme=dark]) .tide-pop.carry .ann{color:#1d2633}
+/* 晚上：像一團發光的星雲 */
+html[data-theme=dark] .tide-pop.carry{background:radial-gradient(120% 140% at 30% 20%,rgba(40,54,84,.62),rgba(10,14,24,.5))!important;border-radius:22px!important;backdrop-filter:blur(8px)}
+.logo-txt em{letter-spacing:.06em!important;font-size:11.5px!important}
+/* 深色：出金論壇置頂卡片 */
+html[data-theme=dark] .pinned{background:linear-gradient(180deg,#1a2436,#151c28 60%)!important;border-color:#2c3a52}
+html[data-theme=dark] .flow-when{color:#a9c1ea}
+html[data-theme=dark] .pinned .mut{color:#9aa7ba}
+html[data-theme=dark] .pinned .btn.light{background:transparent;color:#e3e9f2;border-color:#e3e9f2}
