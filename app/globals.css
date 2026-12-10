@@ -1582,3 +1582,21 @@ html[data-theme=dark] .cmp-dots button.on{background:#6f9bff}
 .dm-body .wrap{max-width:none!important}
 @media (max-width:640px){.dm-back{padding:0;align-items:end}.dm-box{max-height:92vh;border-radius:20px 20px 0 0}}
 .cmp-fine{margin:0;padding:10px 22px 14px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+/* 公司與成本比較：logo、金額、左右等高 */
+.cmp-grid{align-items:stretch}
+.cmp-card{display:flex;flex-direction:column}
+.cmp-card>.cmp-kind{flex:1;display:flex;flex-direction:column;justify-content:center}
+.cmp-card>.cmp-kind.on{flex:none}
+.cmp-page{flex:1}
+.cmp-badge.img{background:#fff;border:1px solid var(--line);padding:3px;overflow:hidden}
+.cmp-badge.img img{width:100%;height:100%;object-fit:contain;border-radius:5px}
+.cmp-amt em,.cmp-kamt em,.cmp-total em{font-style:normal;font-size:11px;font-weight:600;margin-left:3px;opacity:.75}
+.cmp-side small.num{font-size:12px;font-weight:500}
+.cmp-kamt{display:grid;justify-items:end;gap:2px}
+.cmp-kamt b{font-size:15.5px}
+.cmp-kamt small{font-size:12px;color:var(--mut)}
+.cmp-kamt b.mut{color:var(--mut);font-weight:500}
+.cmp-krow{grid-template-columns:10px 1fr auto 16px}
+.cmp-total{display:grid;justify-items:end;gap:1px}
+.cmp-total b{font-size:15px}
+.cmp-total small{font-size:11.5px;color:var(--mut)}

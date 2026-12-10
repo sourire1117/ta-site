@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { fmtUSD } from "@/lib/constants";
+import { fmtUSD, fmtTWD } from "@/lib/constants";
 
 type Row = { id: string; date: string; company: string; type: string; usd: number; note: string | null; broker?: boolean };
 const PERIODS = [["all", "累計全部期間"], ["year", "今年"], ["90", "近 90 天"], ["30", "近 30 天"]] as const;
@@ -25,12 +25,12 @@ const $ = (v: number) => fmtUSD(Math.abs(v));
 const day = (d: string) => d.slice(5).replace("-", "/");
 
 // 帳本：各家公司回本了嗎＋成本組成（點公司或費用種類展開相關紀錄）
-export default function CompanyCompare({ rows }: { rows: Row[] }) {
+export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logos?: Record<string, string> }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number][0]>("all");
   const [openCo, setOpenCo] = useState<string | null>(null);
   const [openKind, setOpenKind] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const PER = 5; // 每頁 5 家
+  const PER = 4; // 每頁 4 家（高度跟右邊成本組成對齊）
 
   const R = useMemo(() => {
     if (period === "all") return rows;
@@ -115,7 +115,7 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
               return (
                 <div key={c.name} className={"cmp-co" + (on ? " on" : "")}>
                   <button type="button" className="cmp-row" onClick={() => setOpenCo(on ? null : c.name)} aria-expanded={on}>
-                    <span className="cmp-badge">{initials(c.name)}</span>
+                    {logos[c.name] ? <span className="cmp-badge img"><img src={logos[c.name]} alt="" /></span> : <span className="cmp-badge">{initials(c.name)}</span>}
                     <span className="cmp-main">
                       <b>{c.name}</b>
                       <small>成本 {$(c.cost)} · 出金 {$(c.payout)}</small>
@@ -123,7 +123,8 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
                       <small>回本 {pct == null ? "∞" : `${pct}%`} · {c.n} 筆紀錄</small>
                     </span>
                     <span className="cmp-side">
-                      <b className={"num " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{$(c.net)}</b>
+                      <b className={"num cmp-amt " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{$(c.net)}<em>USD</em></b>
+                      <small className={"num " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{fmtTWD(Math.abs(c.net))}</small>
                       <small>{c.net >= 0 ? "淨收入" : `還差 ${$(c.net)}`}</small>
                       <span className="cmp-arrow" aria-hidden="true">↗</span>
                     </span>
@@ -143,7 +144,7 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
             ) : null}
           </div>
           <div className="card cmp-card">
-            <div className="cmp-card-h"><b>成本組成</b><span className="mut">原始支出 {$(gross)}</span></div>
+            <div className="cmp-card-h"><b>成本組成</b><span className="cmp-total"><b className="num neg">-{$(gross)}<em>USD</em></b><small className="num">-{fmtTWD(gross)}</small></span></div>
             <div className="cmp-stack">
               {kinds.map((k, i) => k.v <= 0 ? null : <i key={k.name} title={`${k.name} ${$(k.v)}`} style={{ flex: k.v, background: COLORS[i % COLORS.length] }} />)}
             </div>
@@ -154,7 +155,10 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
                   <button type="button" className="cmp-krow" onClick={() => setOpenKind(on ? null : k.name)} aria-expanded={on}>
                     <span className="cmp-dot" style={{ background: COLORS[i % COLORS.length] }} />
                     <span className="cmp-main"><b>{k.name}</b><small>{k.n} 筆 · {gross ? Math.round((k.v / gross) * 100) : 0}%</small></span>
-                    <b className="num">{$(k.v)}</b>
+                    <span className="cmp-kamt">
+                      <b className={"num " + (k.v > 0 ? "neg" : "mut")}>{k.v > 0 ? "-" : ""}{$(k.v)}<em>USD</em></b>
+                      <small className="num">{k.v > 0 ? `-${fmtTWD(k.v)}` : fmtTWD(0)}</small>
+                    </span>
                     <span className="cmp-arrow" aria-hidden="true">↗</span>
                   </button>
                   {on ? list(k.rows) : null}
