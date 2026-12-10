@@ -15,7 +15,6 @@ export default function Calculator() {
     <main>
       <div className="hero">
         <div className="wrap">
-          <span className="calc-badge"><Icon name="calc" size={14} className="ic-in" />倉位計算機</span>
           <h1 style={{ marginTop: 12 }}>倉位換算</h1>
           <p>輸入資金、願意虧多少和停損距離，馬上算出外匯、黃金、指數與期貨該下幾手／幾口。</p>
           <ol className="calc-how">

@@ -10,6 +10,7 @@ import CsvImport from "./CsvImport";
 import SkyIcon from "@/components/SkyIcon";
 import RangeBar from "./RangeBar";
 import { DEMO } from "@/lib/demo";
+import { greeting } from "@/lib/greetings";
 import LoginGate from "@/components/LoginGate";
 import DemoBanner from "./DemoBanner";
 
@@ -108,7 +109,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
       <div className="hero">
         <div className="wrap">
           {demo ? <div className="demo-badge"><span>DEMO</span>示範帳本</div> : null}
-          <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-date">{today()}</span><span className="hero-name"><SkyIcon size={40} />又見面啦 ~ {who}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
+          <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-date">{today()}</span><span className="hero-name"><SkyIcon size={40} />{greeting(who)}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
           {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b> 台幣</div> : null}
           <p>考試費、重置費、訂閱費、入金、出金，全部記在同一條線上。</p>
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}

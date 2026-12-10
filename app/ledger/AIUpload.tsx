@@ -87,7 +87,17 @@ export default function AIUpload() {
             if (res.error) setMsg("⚠ " + res.error); else { setRows([]); setFiles([]); setMsg(`已存 ${keep.length} 筆 ✓`); }
           })}>{saving ? "存檔中…" : "確認存檔"}</button>
         </div>
-      ) : null}
+      ) : (
+        <div className="howto">
+          <div className="howto-h">怎麼記帳？三步就好</div>
+          <ol>
+            <li><b>丟檔案</b><span>考試收據、出金通知、券商報表的截圖或 PDF，拖進上面的框，或按「選擇檔案」。</span></li>
+            <li><b>AI 辨識</b><span>按「用 AI 辨識」，TA 會讀出日期、公司、金額和類型，列成表格。</span></li>
+            <li><b>檢查後存檔</b><span>黃底的欄位請再看一次，沒問題按「確認存檔」，圖表會馬上更新。</span></li>
+          </ol>
+          <p className="howto-tip">沒有檔案也可以用右邊「手動新增一筆」。券商的「餘額」以最新一筆為準，舊的會自動不計入。</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { TWD_RATE } from "@/lib/constants";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import Carousel from "@/components/Carousel";
+import TraderGrid from "./TraderGrid";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, ago, type Post } from "@/lib/forum";
 
@@ -98,27 +99,13 @@ export default async function Traders() {
 
         {/* 認證交易員自我介紹 */}
         <section style={{ marginBottom: 32 }}>
-          <div className="sec-head"><h2><Icon name="award" size={22} className="h-ic" />出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹、聯絡方式，留言請教</span></div>
+          <div className="sec-head"><h2><Icon name="award" size={22} className="h-ic" />出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹與聯絡方式</span></div>
           {intros.length ? (
-            <div className="trader-grid">
-              {intros.map((p) => {
-                const n = p.verified_traders?.display_name ?? "交易員";
-                const a = p.verified_traders?.avatar_url;
-                return (
-                  <Link key={p.id} href={`/traders/post/${p.id}`} className="trader-item" title={p.title}>
-                    <span className="trader-ring">
-                      {a ? <img src={a} alt="" referrerPolicy="no-referrer" /> : <span className="trader-initial">{n.slice(0, 1)}</span>}
-                      <span className="trader-check" aria-label="TA 已認證">✔</span>
-                    </span>
-                    <b className="trader-name">{n}</b>
-                    {sumOf.get(p.user_id) ? <span className="num pos" style={{ fontSize: 13, fontWeight: 700 }}>出金 {usd(sumOf.get(p.user_id)!.usd)} · {sumOf.get(p.user_id)!.n} 次</span> : null}
-                    <span className="trader-title">{p.title}</span>
-                    {p.verified_traders?.markets?.length ? <span className="trader-tags">{p.verified_traders.markets.slice(0, 3).join(" · ")}</span> : null}
-                    <span className="meta" style={{ justifyContent: "center" }}><Icon name="chat" size={13} className="ic-in" />{cc(p)}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            <TraderGrid items={intros.map((p) => ({
+              id: p.id, name: p.verified_traders?.display_name ?? "交易員", avatar: p.verified_traders?.avatar_url ?? null,
+              title: p.title, body: p.body, markets: p.verified_traders?.markets ?? [], firms: p.verified_traders?.firms ?? [],
+              contact: p.verified_traders?.contact ?? null, total: sumOf.get(p.user_id)?.usd ?? 0, count: sumOf.get(p.user_id)?.n ?? 0, comments: cc(p),
+            }))} />
           ) : (
             <div className="card mut">還沒有交易員寫自我介紹。通過認證後，你就可以成為第一個！</div>
           )}

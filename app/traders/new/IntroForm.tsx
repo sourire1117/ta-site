@@ -7,7 +7,7 @@ import AvatarUpload from "@/components/AvatarUpload";
 
 type Init = { id?: number; name: string; contact: string; markets: string[]; firms: string[]; title: string; body: string; avatar: string | null; customAvatar?: boolean };
 
-function TagPicker({ label, hint, options, value, onChange, max }: { label: string; hint: string; options: string[]; value: string[]; onChange: (v: string[]) => void; max: number }) {
+function TagPicker({ label, hint, options, value, onChange, max, suggest = [] }: { label: string; hint: string; options: string[]; value: string[]; onChange: (v: string[]) => void; max: number; suggest?: string[] }) {
   const [custom, setCustom] = useState("");
   const toggle = (t: string) => onChange(value.includes(t) ? value.filter((x) => x !== t) : value.length < max ? [...value, t] : value);
   const add = () => { const t = custom.trim(); if (t && !value.includes(t) && value.length < max) onChange([...value, t]); setCustom(""); };
@@ -20,12 +20,16 @@ function TagPicker({ label, hint, options, value, onChange, max }: { label: stri
         {all.map((t) => <button key={t} type="button" className={"chip" + (value.includes(t) ? " on" : "")} aria-pressed={value.includes(t)} onClick={() => toggle(t)}>{value.includes(t) ? "✓ " : ""}{t}</button>)}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 10, maxWidth: 360 }}>
-        <input value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="其他（自己輸入）" maxLength={24} aria-label={`${label}：自己輸入`} />
+        <input list={suggest.length ? `dl-${label}` : undefined} value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="其他（自己輸入）" maxLength={24} aria-label={`${label}：自己輸入`} />
         <button type="button" className="btn sm light" onClick={add} disabled={!custom.trim()}>加入</button>
+        {suggest.length ? <datalist id={`dl-${label}`}>{suggest.map((s) => <option key={s} value={s} />)}</datalist> : null}
       </div>
     </fieldset>
   );
 }
+
+// 只先顯示華語圈最常見的幾家，其他讓交易員自己輸入
+const POPULAR = ["FTMO", "Topstep", "Lucid Trading", "Apex", "The5ers", "FundedNext", "Tradeify", "Fintokei"];
 
 export default function IntroForm({ init, markets, firms }: { init: Init; markets: string[]; firms: string[] }) {
   const router = useRouter();
@@ -62,7 +66,7 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
 
       <section className="card pf-block">
         <h2><Icon name="trophy" size={18} className="ic-in" />考試資助</h2>
-        <TagPicker label="考過、出金過的 PropFirm" hint="可以多選，最多 16 個" options={firms} value={f.firms} onChange={(v) => set("firms", v)} max={16} />
+        <TagPicker label="考過、出金過的 PropFirm" hint="先列出最常見的幾家，其他的在下面輸入（會跳出建議）" options={POPULAR.filter((x) => firms.includes(x) || true)} suggest={firms} value={f.firms} onChange={(v) => set("firms", v)} max={16} />
       </section>
 
       <section className="card pf-block">
