@@ -8,13 +8,26 @@ export const dynamic = "force-dynamic";
 
 type Ticket = { id: number; created_at: string; kind: string; email: string; body: string; status: string; attachments: string[]; user_name: string; replies: { body: string; at: string }[] };
 type Post = { id: number; created_at: string; updated_at: string; kind: string; title: string; summary: string | null; body: string; hidden: boolean; user_id: string; author: string | null; media: { url: string; type: string }[]; likes: number; comments: number };
-type Cmt = { id: number; created_at: string; post_id: number; post_title: string | null; user_id: string; author_name: string; email: string | null; body: string; hidden: boolean; banned: boolean };
+type Cmt = { id: number; created_at: string; post_id: number; post_title: string | null; post_kind: string | null; post_author: string | null; user_id: string; author_name: string; email: string | null; body: string; hidden: boolean; banned: boolean };
 type Trader = { user_id: string; display_name: string; contact: string | null; avatar_url: string | null; markets: string[]; firms: string[]; is_test: boolean; verified_at: string; email: string | null; banned: boolean; posts: number };
 type Rep = { id: number; created_at: string; reason: string | null; status: string; post_id: number | null; comment_id: number | null; title: string | null; body: string | null; author_id: string | null; author_name: string | null; reporter_email: string | null; banned: boolean };
 type Ban = { user_id: string; name: string; email: string; reason: string | null; created_at: string };
 
 const KIND: Record<string, string> = { member: "一般會員", kol: "KOL 合作", trader: "出金證明／認證", firm: "PropFirm／券商", bug: "網站錯誤" };
 const REP: Record<string, string> = { open: "待處理", deleted: "已刪除", kept: "已保留" };
+// 這則內容在網站上的位置：出金論壇 › 論壇區／交易員介紹 › 誰的哪一篇
+function Where({ kind, author, title, id, comment }: { kind: string | null; author: string | null; title: string | null; id: number | null; comment?: boolean }) {
+  if (!id || !kind) return <div className="adm-where gone">📍 原文章已刪除</div>;
+  const intro = kind === "intro";
+  const href = intro ? "/traders" : `/traders/post/${id}`;
+  return (
+    <div className="adm-where">
+      <span className="aw-ic" aria-hidden="true">📍</span>
+      <span className="aw-path">出金論壇<i>›</i>{intro ? "交易員介紹" : "論壇區"}<i>›</i><b>{author ?? "（未知交易員）"}</b> 的{intro ? "自我介紹" : <>文章「<b>{title}</b>」</>}{comment ? <em>底下的留言</em> : null}</span>
+      <a href={href} target="_blank" rel="noopener noreferrer">開啟原文 ↗</a>
+    </div>
+  );
+}
 const t = (iso: string) => new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const TABS = [["inbox", "客服收件匣"], ["posts", "論壇文章"], ["comments", "留言"], ["traders", "交易員資料"], ["reports", "檢舉"], ["bans", "禁言名單"]] as const;
 type Tab = (typeof TABS)[number][0];
@@ -80,18 +93,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const list = ((data ?? []) as Post[]).filter((x) => match(x.title, x.body, x.author, x.summary));
     body = list.length ? list.map((x) => (
       <article key={x.id} className={"card adm-card" + (x.hidden ? " is-hidden" : "")}>
+        <Where kind={x.kind} author={x.author} title={x.title} id={x.id} />
         <div className="adm-top">
-          <span className="pill">{x.kind === "intro" ? "自我介紹" : "文章"}</span>
+          <span className={"pill adm-kind k-" + x.kind}>{x.kind === "intro" ? "自我介紹" : "論壇文章"}</span>
           {x.hidden ? <span className="pill adm-st st-deleted">已隱藏</span> : null}
-          <b>{x.title}</b>
-          <span className="mut">by {x.author ?? "—"}</span>
-          <span className="mut adm-time">{t(x.created_at)} · ♥ {x.likes} · 💬 {x.comments}</span>
+          <b className="adm-title">{x.title}</b>
+          <span className="mut adm-time">發布 {t(x.created_at)} · ♥ {x.likes} · 💬 {x.comments} 則留言</span>
         </div>
+        <div className="adm-sub">作者：<b>{x.author ?? "—"}</b></div>
         {x.summary ? <p className="adm-sum">{x.summary}</p> : null}
         <details className="adm-more"><summary>看內文{x.media?.length ? `（${x.media.length} 個圖片／影片）` : ""}</summary><p className="adm-body">{x.body}</p></details>
         <div className="adm-row">
           <PostEditor p={x} />
-          <a className="adm-link" href={x.kind === "intro" ? "/traders" : `/traders/post/${x.id}`} target="_blank" rel="noopener noreferrer">在論壇查看 ↗</a>
         </div>
       </article>
     )) : <div className="card mut">沒有文章</div>;
@@ -100,14 +113,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const list = ((data ?? []) as Cmt[]).filter((x) => match(x.body, x.author_name, x.email, x.post_title));
     body = list.length ? list.map((x) => (
       <article key={x.id} className={"card adm-card" + (x.hidden ? " is-hidden" : "")}>
+        <Where kind={x.post_kind} author={x.post_author} title={x.post_title} id={x.post_id} comment />
         <div className="adm-top">
+          <span className="pill adm-kind k-comment">留言</span>
           {x.hidden ? <span className="pill adm-st st-deleted">已隱藏</span> : null}
-          <b>{x.author_name}</b><span className="mut">{x.email}</span>
+          <span>留言者：<b>{x.author_name}</b></span><span className="mut">{x.email}</span>
           {x.banned ? <span className="adm-banned">已禁言</span> : null}
           <span className="mut adm-time">{t(x.created_at)}</span>
         </div>
         <p className="adm-body">{x.body}</p>
-        <div className="mut adm-sub">在「{x.post_title ?? "（文章已刪除）"}」</div>
         <div className="adm-row">
           <CommentEditor c={x} />
           <BanButton userId={x.user_id} banned={x.banned} />
@@ -138,6 +152,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const list = ((data ?? []) as Rep[]).filter((x) => match(x.body, x.title, x.author_name, x.reason));
     body = list.length ? list.map((r) => (
       <article key={r.id} className={"card adm-card" + (r.status === "open" ? " is-open" : "")}>
+        {r.post_id || r.title ? <div className="adm-where"><span className="aw-ic" aria-hidden="true">📍</span><span className="aw-path">出金論壇<i>›</i>{r.comment_id ? <>文章「<b>{r.title ?? "—"}</b>」<em>底下的留言</em></> : <>文章「<b>{r.title ?? "—"}</b>」</>}</span>{r.post_id ? <a href={`/traders/post/${r.post_id}`} target="_blank" rel="noopener noreferrer">開啟原文 ↗</a> : null}</div> : null}
         <div className="adm-top">
           <span className={"pill adm-st st-" + r.status}>{REP[r.status] ?? r.status}</span>
           <b>{r.comment_id ? "留言" : "文章"}</b>

@@ -647,3 +647,20 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
+-- 2026-12-10：管理員留言列表多回傳文章種類與文章作者（顯示留言在哪一篇）
+drop function if exists public.admin_comments();
+create function public.admin_comments() returns table (id bigint, created_at timestamptz, post_id bigint, post_title text, post_kind text, post_author text, user_id uuid, author_name text, email text, body text, hidden boolean, banned boolean)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select c.id, c.created_at, c.post_id, p.title, p.kind, v.display_name, c.user_id, c.author_name, u.email::text, c.body, c.hidden,
+    exists (select 1 from public.forum_bans b where b.user_id = c.user_id)
+  from public.forum_comments c
+  left join public.forum_posts p on p.id = c.post_id
+  left join public.verified_traders v on v.user_id = p.user_id
+  left join auth.users u on u.id = c.user_id
+  order by c.created_at desc limit 500;
+end $$;
+revoke all on function public.admin_comments() from public;
+grant execute on function public.admin_comments() to authenticated;
