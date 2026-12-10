@@ -29,7 +29,14 @@ export async function updateDisplayName(name: string) {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: "請先登入" };
-  const { error } = await supabase.auth.updateUser({ data: { display_name: clean || null } });
+  // 名字每週只能改一次（第一次改不限制）
+  const last = data.user.user_metadata?.name_changed_at as string | undefined;
+  if ((data.user.user_metadata?.display_name ?? "") === clean) return { ok: true };
+  if (last) {
+    const next = new Date(new Date(last).getTime() + 7 * 24 * 3600 * 1000);
+    if (next.getTime() > Date.now()) return { error: `名字每週只能改一次，${next.toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric" })} 之後才能再改` };
+  }
+  const { error } = await supabase.auth.updateUser({ data: { display_name: clean || null, name_changed_at: new Date().toISOString() } });
   if (error) return { error: "儲存失敗，請稍後再試" };
   revalidatePath("/", "layout");
   return { ok: true };

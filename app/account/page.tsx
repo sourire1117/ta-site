@@ -27,7 +27,7 @@ export default async function Account() {
           <AvatarUpload current={avatarOf(u)} name={String(u?.user_metadata?.display_name || u?.user_metadata?.full_name || "")} custom={!!u?.user_metadata?.custom_avatar} />
           <p className="mut" style={{ fontSize: 13, margin: "10px 0 0" }}>會顯示在頁首與出金論壇。支援 JPG、PNG、WebP，會自動裁成正方形</p>
         </div>
-        <NameForm current={String(u?.user_metadata?.display_name ?? "")} google={String(u?.user_metadata?.full_name ?? "")} />
+        <NameForm current={String(u?.user_metadata?.display_name ?? "")} google={String(u?.user_metadata?.full_name ?? "")} changedAt={(u?.user_metadata?.name_changed_at as string) || undefined} />
         <AccountActions count={count ?? 0} />
       </div>
     </main>
