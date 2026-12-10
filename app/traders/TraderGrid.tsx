@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { toggleLike } from "./actions";
 import Icon from "@/components/Icon";
 import Portal from "@/components/Portal";
 import ContactLinks from "@/components/ContactLinks";
@@ -15,6 +15,20 @@ const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 // 出金高手：點頭像不換頁，直接打開小視窗看自我介紹
 export default function TraderGrid({ items }: { items: TItem[] }) {
   const [open, setOpen] = useState<TItem | null>(null);
+  const [showC, setShowC] = useState(false);
+  const [lk, setLk] = useState<{ liked: boolean; n: number; me: boolean } | null>(null);
+  const [pending, start] = useTransition();
+  useEffect(() => {
+    setShowC(false); setLk(null);
+    if (!open) return;
+    fetch(`/api/forum/post?id=${open.id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d) setLk({ liked: !!d.liked, n: d.post?.forum_likes?.[0]?.count ?? 0, me: !!d.me });
+    }).catch(() => {});
+  }, [open]);
+  const like = () => open && start(async () => {
+    const r = await toggleLike(open.id);
+    if ("count" in r) setLk((o) => ({ liked: !!r.liked, n: r.count ?? 0, me: o?.me ?? true }));
+  });
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
@@ -57,12 +71,15 @@ export default function TraderGrid({ items }: { items: TItem[] }) {
             <dl className="tp-meta">
               {open.markets.length ? <><dt>主要交易</dt><dd>{open.markets.map((m) => <span key={m} className="chip on">{m}</span>)}</dd></> : null}
               {open.firms.length ? <><dt>考試資助</dt><dd>{open.firms.map((m) => <span key={m} className="chip">{m}</span>)}</dd></> : null}
-              {open.contact ? <><dt>聯絡方式</dt><dd><ContactLinks contact={open.contact} /></dd></> : null}
+
             </dl>
             {open.body.trim() && !open.body.startsWith("（這位交易員還沒有寫介紹內文）") ? <div className="tp-body">{open.body.trim()}</div> : null}
+            {showC ? <div className="tp-contact"><ContactLinks contact={open.contact} empty="這位交易員還沒有留下聯絡方式" /></div> : null}
             <div className="tp-foot">
-              <span className="mut"><Icon name="chat" size={14} className="ic-in" />{open.comments} 則留言</span>
-              <Link className="btn pri sm" href={`/traders/post/${open.id}`}>看完整介紹與留言</Link>
+              <button type="button" className={"like-btn" + (lk?.liked ? " on" : "")} disabled={pending || !lk?.me} onClick={like} aria-pressed={!!lk?.liked} title={lk?.me ? "" : "登入後可以按愛心"}>
+                <span aria-hidden="true">{lk?.liked ? "♥" : "♡"}</span> {lk?.n ?? 0}
+              </button>
+              <button type="button" className="btn pri sm" onClick={() => setShowC((v) => !v)} aria-expanded={showC}>{showC ? "收起社群媒體" : "查看社群媒體"}</button>
             </div>
           </div>
         </div></Portal>
