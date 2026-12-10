@@ -16,7 +16,7 @@ export default async function Login() {
         <img src="/brand/ta-sign.webp" alt="TA" width={900} height={494} className="login-logo" />
         <div className="login-eyebrow">TRADING ASSISTANT</div>
         <h1>TA PropFirm 交易助教</h1>
-        <p className="login-tag">每一次考試的潮起潮落，都記錄在這裡。</p>
+        <p className="login-tag">這裡就像潮汐一樣，記錄著你的潮起潮落。</p>
         <GoogleButton />
         <p className="login-fine">全部功能免費 · 只用 Google 帳號、不存密碼 · 帳本只有你看得到</p>
         <p className="login-fine dim">海面上跳出的是示範紀錄。TA 不提供投資建議，也不收取折扣碼佣金。</p>
