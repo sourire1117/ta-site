@@ -747,3 +747,5 @@ html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8
 .tide-pop{white-space:normal!important;width:max-content;max-width:min(300px,78vw)!important;box-sizing:border-box;overflow-wrap:anywhere}
 .tide-pop .ann{white-space:normal;line-height:1.5}
 .tide-pop small{white-space:nowrap}
+/* 動畫的字放在網站內容後面（不擋到任何操作與文字），只在空白處看得到 */
+.tide-ov.is-bg{z-index:-1!important}

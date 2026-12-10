@@ -309,8 +309,37 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       ctx.globalAlpha = 1;
       for (const f of fish) {
         const p = (t - f.start) / f.dur;
-        if (p < 0 || p > 1) continue;
+        if (p < 0 || p > 1.9) continue;
+        // 水花與漣漪：跳出水面、落回水面時各有一圈水波，跳起時帶起一道水柱
+        const sc = f.big ? 1.6 : 1, x0 = f.x, x1 = f.x + f.dir * 70;
+        const waterC = f.a ? "255,214,120" : P.line;
+        const ripple = (cx: number, age: number) => {
+          if (age < 0 || age > 1) return;
+          const cy = yAt(1, cx, t) + 2;
+          for (let i = 0; i < 3; i++) { const a2 = age - i * 0.16; if (a2 <= 0) continue;
+            ctx.strokeStyle = `rgba(${waterC},${(isDark() ? 0.7 : 0.9) * (1 - a2)})`; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(cx, cy, (10 + a2 * 70) * sc, (3 + a2 * 12) * sc, 0, 0, 6.28); ctx.stroke(); }
+        };
+        const crown = (cx: number, age: number, up: number) => {
+          if (age < 0 || age > 1) return;
+          const cy = yAt(1, cx, t);
+          ctx.fillStyle = isDark() ? `rgba(225,236,255,${0.9 * (1 - age)})` : `rgba(80,130,190,${0.85 * (1 - age)})`;
+          for (let i = 0; i < 9; i++) {
+            const a2 = Math.PI * (0.15 + (i / 8) * 0.7), v = (24 + (i % 3) * 10) * sc;
+            const dx = cx + Math.cos(a2) * v * age * 1.4, dy = cy - Math.sin(a2) * v * up * age * 2 + 90 * age * age * sc;
+            ctx.beginPath(); ctx.ellipse(dx, dy, 1.5 * sc, 2.6 * sc, 0, 0, 6.28); ctx.fill();
+          }
+          // 水柱（跳出時）
+          if (up > 1 && age < 0.5) { const hgt = (1 - age * 2) * 26 * sc; const g2 = ctx.createLinearGradient(cx, cy - hgt, cx, cy); g2.addColorStop(0, `rgba(${P.foam},0)`); g2.addColorStop(1, `rgba(${P.foam},${0.6 * (1 - age * 2)})`); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx - 6 * sc, cy); ctx.quadraticCurveTo(cx, cy - hgt * 2, cx + 6 * sc, cy); ctx.fill(); }
+        };
+        ripple(x0, p / 0.9); crown(x0, p / 0.35, 1.4);
+        ripple(x1, (p - 0.95) / 0.9); crown(x1, (p - 0.95) / 0.35, 0.8);
+        if (p > 1) continue;
         const x = f.x + f.dir * p * 70, y = yAt(1, f.x, t) - Math.sin(p * Math.PI) * f.h;
+        // 魚身後甩出的一串水滴
+        ctx.fillStyle = isDark() ? "rgba(220,232,255,.7)" : "rgba(80,130,190,.7)";
+        for (let i = 1; i <= 5; i++) { const pp = p - i * 0.035; if (pp <= 0) continue; const tx = f.x + f.dir * pp * 70, ty = yAt(1, f.x, t) - Math.sin(pp * Math.PI) * f.h + i * i * 0.8; ctx.globalAlpha = 1 - i / 6; ctx.beginPath(); ctx.arc(tx, ty, (2.2 - i * 0.3) * sc, 0, 6.28); ctx.fill(); }
+        ctx.globalAlpha = 1;
         const ang = Math.atan2(-Math.cos(p * Math.PI) * f.h * Math.PI, f.dir * 70);
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
         ctx.fillStyle = f.a ? "#e7b04a" : P.ink; ctx.shadowColor = f.a ? "#ffd36b" : P.ink; ctx.shadowBlur = f.a ? 16 : P.glow ? 10 : 0;
