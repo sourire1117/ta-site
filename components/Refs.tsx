@@ -2,7 +2,7 @@ import Icon from "@/components/Icon";
 // 頁面最下方的參考資料（評分與規則來源），每週一更新
 export type Ref = { label: string; href: string; note?: string };
 
-export default function Refs({ items, updated }: { items: Ref[]; updated: string }) {
+export default function Refs({ items, updated, extra }: { items: Ref[]; updated: string; extra?: string }) {
   return (
     <section className="refs" aria-labelledby="refs-title">
       <h2 id="refs-title"><Icon name="library" size={18} className="ic-in" />參考資料</h2>
@@ -13,6 +13,7 @@ export default function Refs({ items, updated }: { items: Ref[]; updated: string
           </li>
         ))}
       </ol>
+      {extra ? <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>{extra}</p> : null}
       <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>以上資料每週一更新（最後查證：{updated}）。規則、價格與評分以各家官方網站最新公告為準；TA 的 OP～T4 分級為綜合評價加上華語圈口碑的主觀判斷。</p>
     </section>
   );

@@ -836,3 +836,31 @@ html:not([data-theme=dark]) .tide-pop.carry::before,html:not([data-theme=dark]) 
 /* 晚上：字直接跟著流星跑，不用框 */
 html[data-theme=dark] .tide-pop.carry{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;text-shadow:0 0 10px rgba(0,0,0,.9),0 0 18px rgba(120,150,220,.5)}
 html[data-theme=dark] .tide-pop.carry.adpop .ad-tag,html[data-theme=dark] .tide-pop.carry.adpop .ad-badge{text-shadow:none}
+/* 深色：logo 旁的字有一道光慢慢掃過（閃耀感） */
+html[data-theme=dark] .logo-txt small,html[data-theme=dark] .logo-txt em{background:linear-gradient(100deg,#8fa3c4 0%,#8fa3c4 38%,#ffffff 48%,#e9d9ff 52%,#8fa3c4 62%,#8fa3c4 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4.5s linear infinite}
+html[data-theme=dark] .logo-txt em{background-image:linear-gradient(100deg,#7f98c8 0%,#7f98c8 38%,#ffffff 48%,#cfe0ff 52%,#7f98c8 62%,#7f98c8 100%);animation-delay:.25s}
+html[data-theme=dark] .logo-txt{filter:drop-shadow(0 0 6px rgba(160,180,255,.25))}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion:reduce){html[data-theme=dark] .logo-txt small,html[data-theme=dark] .logo-txt em{animation:none}}
+/* 出金訊息：日期 + 認證標籤 排版 */
+.tide-pop .pay-meta{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;font-style:normal}
+.tide-pop .pay-meta i{font-style:normal;line-height:1}
+.tide-pop .pay-date{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;opacity:.75}
+.tide-pop .pay-tag{font-size:10px;letter-spacing:.14em;padding:3px 7px;border:1px solid rgba(212,175,55,.55);border-radius:999px;color:#c9a227;background:rgba(212,175,55,.08)}
+html[data-theme=dark] .tide-pop .pay-tag{color:#f2d27a;border-color:rgba(242,210,122,.5);background:rgba(242,210,122,.08);text-shadow:0 0 6px rgba(242,210,122,.45)}
+html[data-theme=dark] .tide-pop .pay-date{color:#cdd6ea}
+/* 魚跳起、名言、扣款：不要框框，跟流星一樣只留發光文字 */
+.tide-pop:not(.carry){background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:4px 8px!important}
+html[data-theme=dark] .tide-pop:not(.carry){text-shadow:0 0 10px rgba(0,0,0,.95),0 0 18px rgba(120,150,220,.45)}
+html:not([data-theme=dark]) .tide-pop:not(.carry){text-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.8)}
+.tide-pop:not(.carry) .pay-tag{text-shadow:none}
+/* 白天小鳥：不要雲，直接字幕跟著飛（同流星），置中排版 */
+html:not([data-theme=dark]) .tide-pop.carry{background:none!important;filter:none!important;padding:6px 10px!important;color:#1b2533;text-shadow:0 0 6px rgba(255,255,255,.95),0 0 16px rgba(255,255,255,.85)}
+.tide-pop.carry.news{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tide-pop.carry.news .ann{font-size:14px;letter-spacing:.03em;margin:0}
+.tide-pop.carry.news > b.pos{font-size:17px;letter-spacing:.04em}
+html:not([data-theme=dark]) .tide-pop.carry.news > b.pos{color:#1f8a63}
+html:not([data-theme=dark]) .tide-pop.carry .pay-tag{color:#9a7420;border-color:rgba(154,116,32,.45);background:rgba(255,255,255,.6);text-shadow:none}
+html:not([data-theme=dark]) .tide-pop.carry .pay-date{color:#5a6678}
+.ok-mark{color:#1f9e6e;font-weight:700}.no-mark{color:#e5484d;font-weight:700}
+html[data-theme=dark] .ok-mark{color:#4fd1a0}html[data-theme=dark] .no-mark{color:#ff7b84}
