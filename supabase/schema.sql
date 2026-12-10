@@ -422,7 +422,7 @@ grant execute on function public.moderate_report(uuid, text) to anon, authentica
 -- 管理員名單用 Google 登入的 Email 判斷（只有名單裡的信箱能進管理員分頁）
 create table if not exists public.site_admins (email text primary key check (email = lower(email)));
 alter table public.site_admins enable row level security; -- 沒有任何 policy：一般會員讀不到也改不了
-insert into public.site_admins (email) values ('taanpropfirm@gmail.com') on conflict do nothing;
+insert into public.site_admins (email) values ('taansupport@gmail.com') on conflict do nothing;
 create or replace function public.is_site_admin() returns boolean
 language sql stable security definer set search_path = public as $$ select exists (select 1 from public.site_admins where email = lower(coalesce(auth.jwt() ->> 'email', ''))) $$;
 grant execute on function public.is_site_admin() to authenticated;
