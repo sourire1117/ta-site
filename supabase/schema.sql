@@ -489,3 +489,7 @@ revoke all on function public.admin_act(bigint, text, text, uuid) from public;
 grant execute on function public.admin_reports() to authenticated;
 grant execute on function public.admin_bans() to authenticated;
 grant execute on function public.admin_act(bigint, text, text, uuid) to authenticated;
+
+-- 2026-12-10：回報附件可以由本人讀取（伺服器用本人的登入狀態把附件夾進客服信）
+drop policy if exists "reports read own" on storage.objects;
+create policy "reports read own" on storage.objects for select to authenticated using (bucket_id = 'reports' and (storage.foldername(name))[1] = auth.uid()::text);

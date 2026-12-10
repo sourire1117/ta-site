@@ -18,27 +18,36 @@ export async function createTicket(t: { kind: string; email: string; body: strin
     return { error: "送出失敗，請稍後再試" };
   }
   // 附件：產生 7 天有效的私密連結放進信裡（檔案本身不公開）
-  const links: string[] = [];
+  // 附件：直接夾進客服信（總共 30MB 內），太大的改給 7 天有效的私密連結
+  const links: string[] = [], attachments: { filename: string; content: string }[] = [];
+  let total = 0;
   for (const p of t.files ?? []) {
-    const { data } = await supabase.storage.from("reports").createSignedUrl(p, 7 * 24 * 3600);
-    if (data?.signedUrl) links.push(data.signedUrl);
+    const { data: blob } = await supabase.storage.from("reports").download(p);
+    if (blob && total + blob.size <= 30 * 1024 * 1024) {
+      total += blob.size;
+      attachments.push({ filename: p.split("/").pop() || "attachment", content: Buffer.from(await blob.arrayBuffer()).toString("base64") });
+    } else {
+      const { data } = await supabase.storage.from("reports").createSignedUrl(p, 7 * 24 * 3600);
+      if (data?.signedUrl) links.push(data.signedUrl);
+    }
   }
-  await mailOwner({ ...t, links }, token).catch(() => {}); // 寄信失敗也不影響（信件仍存在資料庫）
+  await mailOwner({ ...t, links, attachments }, token).catch(() => {}); // 寄信失敗也不影響（信件仍存在資料庫）
   return { ok: true };
 }
 
-async function mailOwner(t: { kind: string; email: string; body: string; files?: string[]; links?: string[] }, token: string) {
+async function mailOwner(t: { kind: string; email: string; body: string; files?: string[]; links?: string[]; attachments?: { filename: string; content: string }[] }, token: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-  const link = `${origin}/support/resolve?t=${token}`;
   const kind = KIND_LABEL[t.kind] ?? t.kind;
+  // 結案連結帶上會員 Email、類型、時間、內容開頭，結案頁會顯示出來，避免按錯人
+  const link = `${origin}/support/resolve?t=${token}&who=${encodeURIComponent(t.email)}&k=${encodeURIComponent(kind)}&at=${encodeURIComponent(new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }))}&s=${encodeURIComponent(t.body.slice(0, 60))}`;
   const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2733">
 <p><b>類型：</b>${esc(kind)}<br><b>會員 Email：</b>${esc(t.email)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
-<div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>${t.files?.length ? `<p><b>附件（${t.files.length} 個）：</b><br>${(t.links?.length ? t.links : []).map((l, i) => `<a href="${esc(l)}">附件 ${i + 1}</a>`).join("<br>") || "請到 Supabase › Storage › reports 查看"}<br><span style="color:#8a94a3;font-size:12px">連結 7 天內有效；也可以到 Supabase › Storage › reports 查看：${t.files.map(esc).join("、")}</span></p>` : ""}
+<div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>${t.files?.length ? `<p><b>附件（${t.files.length} 個）：</b>${t.attachments?.length ? `已夾在這封信裡（${t.attachments.length} 個）` : ""}${t.links?.length ? `<br>檔案太大沒辦法夾進信裡，請點連結下載（7 天內有效）：<br>${t.links.map((l, i) => `<a href="${esc(l)}">附件 ${i + 1}</a>`).join("<br>")}` : ""}${!t.attachments?.length && !t.links?.length ? "請到 Supabase › Storage › reports 查看" : ""}</p>` : ""}
 <p style="margin-top:18px">直接按「回覆」就會寄給這位會員。處理完後請按下面按鈕結案，對方才能再寄下一封：</p>
-<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">標記為已解決</a></p></div>`;
+<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">標記為已解決：${esc(t.email)}</a></p></div>`;
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -48,6 +57,7 @@ async function mailOwner(t: { kind: string; email: string; body: string; files?:
       reply_to: t.email,
       subject: `【TA 客服】${kind}｜${t.email}`,
       html,
+      ...(t.attachments?.length ? { attachments: t.attachments } : {}),
     }),
   });
 }
