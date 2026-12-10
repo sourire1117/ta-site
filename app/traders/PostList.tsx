@@ -4,12 +4,15 @@ import Icon from "@/components/Icon";
 import ReportMenu from "@/components/ReportMenu";
 import { addComment, toggleLike } from "./actions";
 
-export type Row = { id: number; title: string; summary: string | null; excerpt: string; name: string; when: string; comments: number; likes: number; payout: { usd: string; firm: string } | null };
+export type Row = { id: number; avatar: string | null; title: string; summary: string | null; excerpt: string; name: string; when: string; comments: number; likes: number; payout: { usd: string; firm: string } | null };
 type Detail = {
   post: { id: number; user_id: string; body: string; media?: { url: string; type: "image" | "video" }[]; forum_likes?: { count: number }[] };
   comments: { id: number; user_id: string; author_name: string; body: string; hidden: boolean; created_at: string }[];
-  liked: boolean; me: { id: string; name: string } | null;
+  liked: boolean; me: { id: string; name: string; avatar: string | null } | null; avatars?: Record<string, string | null>;
 };
+const Av = ({ src, name, sm = false }: { src?: string | null; name: string; sm?: boolean }) => (
+  <span className={"avatar" + (sm ? " sm" : "")}>{src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : name.slice(0, 1)}</span>
+);
 const when = (iso: string) => new Date(iso).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric" });
 
 // 論壇區：點文章就在原地往下展開完整內容、留言、愛心、檢舉，不換頁
@@ -46,11 +49,12 @@ export default function PostList({ rows }: { rows: Row[] }) {
         return (
           <article key={p.id} className={"card post-row" + (isOpen ? " open" : "")}>
             <button type="button" className="pr-head" onClick={() => toggle(p.id)} aria-expanded={isOpen}>
-              <span className="avatar">{p.name.slice(0, 1)}</span>
+              <Av src={p.avatar} name={p.name} />
               <div style={{ minWidth: 0, textAlign: "left", flex: 1 }}>
                 <h3>{p.title}</h3>
                 {p.payout ? <span className="payout-badge sm"><Icon name="cash" size={13} /> {p.payout.usd} · {p.payout.firm}</span> : null}
-                <p>{p.summary || p.excerpt}</p>
+                {p.summary || !isOpen ? <p className="pr-preview">{p.summary || p.excerpt}</p> : null}
+                {!isOpen ? <span className="pr-more">觀看更多</span> : null}
                 <div className="meta"><b>{p.name}</b> <span className="ok-pill">✔</span> · {p.when} · <span className="pl-like">♥ {likeN}</span> · <Icon name="chat" size={13} className="ic-in" />{d ? d.comments.filter((c) => !c.hidden).length : p.comments}</div>
               </div>
               <svg className="pr-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -71,7 +75,7 @@ export default function PostList({ rows }: { rows: Row[] }) {
                     <div className="pm-comments">
                       {d.comments.filter((c) => !c.hidden).map((c) => (
                         <div key={c.id} className="comment">
-                          <span className="avatar sm">{c.author_name.slice(0, 1)}</span>
+                          <Av src={d.avatars?.[c.user_id]} name={c.author_name} sm />
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div className="meta"><b>{c.author_name}</b>{c.user_id === d.post.user_id ? <span className="ok-pill">作者</span> : null} · {when(c.created_at)}<span style={{ marginLeft: "auto" }}>{d.me?.id !== c.user_id ? <ReportMenu commentId={c.id} loggedIn={!!d.me} onDone={() => load(p.id)} /> : null}</span></div>
                             <div style={{ whiteSpace: "pre-wrap" }}>{c.body}</div>
@@ -84,6 +88,7 @@ export default function PostList({ rows }: { rows: Row[] }) {
                       : mineCommented ? <p className="mut" style={{ fontSize: 13 }}>每篇文章每人限留言一則</p>
                       : (
                         <div className="pm-reply">
+                          <Av src={d.me.avatar} name={d.me.name} sm />
                           <textarea rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={`以 ${d.me.name} 留言：友善交流，問問題或給作者鼓勵`} />
                           <button type="button" className="btn pri sm" disabled={pending || !text.trim()} onClick={send}>{pending ? "送出中…" : "送出"}</button>
                         </div>

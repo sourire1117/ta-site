@@ -118,7 +118,7 @@ export default async function Traders() {
           <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />論壇區</h2>{me.trader ? <WriteButton name={me.trader.display_name} payouts={mine} /> : null}</div>
           {posts.length ? (
             <PostList rows={posts.map((p) => ({
-              id: p.id, title: p.title, summary: p.summary ?? null, excerpt: excerpt(p.body, 120), name: p.verified_traders?.display_name ?? "交易員",
+              id: p.id, avatar: p.verified_traders?.avatar_url ?? null, title: p.title, summary: p.summary ?? null, excerpt: excerpt(p.body, 120), name: p.verified_traders?.display_name ?? "交易員",
               when: ago(p.created_at), comments: cc(p), likes: p.forum_likes?.[0]?.count ?? 0,
               payout: p.payout_feed ? { usd: usd(Number(p.payout_feed.amount_usd)), firm: p.payout_feed.firm } : null,
             }))} />
