@@ -1123,3 +1123,12 @@ html[data-theme=dark] .post-row .pr-more{color:#a9b1ff}
 @keyframes badgeBounce{0%,100%{transform:none}40%{transform:scale(1.06) rotate(-2deg)}70%{transform:scale(.98)}}
 html[data-theme=dark] .tier-list .firm:hover,html[data-theme=dark] .bcard:hover{box-shadow:0 14px 32px rgba(0,0,0,.45)}
 @media (prefers-reduced-motion:reduce){.tier-list .firm:hover,.bcard:hover{transform:none}.tier-list .firm:hover .mono,.bcard:hover .mono,.tier-list .firm:hover .ck,.tier-row:hover .tier-badge{animation:none}}
+/* 看詳細規則／官網按鈕：滑上去浮起、光掃過、箭頭滑出；按下去會壓一下 */
+.tier-list .side .btn,.bcard .btn{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s}
+.tier-list .side .btn:hover,.bcard .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,39,51,.18)}
+.tier-list .side .btn:active,.bcard .btn:active{transform:translateY(1px) scale(.96);box-shadow:none;transition-duration:.06s}
+.tier-list .side .btn.pri::after,.bcard .btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%)}
+.tier-list .side .btn.pri:hover::after,.bcard .btn.pri:hover::after{transform:translateX(120%);transition:transform .6s ease}
+.tier-list .side .btn.pri::before{content:"→";position:absolute;right:12px;opacity:0;transform:translateX(-6px);transition:all .2s}
+.tier-list .side .btn.pri:hover{padding-right:28px}
+.tier-list .side .btn.pri:hover::before{opacity:1;transform:none}
