@@ -1099,3 +1099,27 @@ html[data-theme=dark] .rep-opt.on,html[data-theme=dark] .rep-opt:hover{backgroun
 html[data-theme=dark] .post-row .pr-more{color:#a9b1ff}
 .tp-contact{margin:12px 0 4px;padding:12px;border-radius:14px;background:var(--soft);animation:rollDown .22s ease}
 .tp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* 站長後台 */
+.adm-rep.is-open{border-left:3px solid #e5484d}
+.adm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-st.st-open{background:#fff0f2;color:#d23a4f}.adm-st.st-kept{background:#eef6f1;color:#1f7a57}.adm-st.st-deleted{background:var(--soft);color:var(--mut)}
+.adm-body{white-space:pre-wrap;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;max-height:180px;overflow:auto}
+.adm-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.adm-banned{margin-left:6px;padding:1px 8px;border-radius:999px;background:#d23a4f;color:#fff;font-size:11px}
+.adm-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn.adm-del{background:#d23a4f;border-color:#d23a4f;color:#fff}
+.btn.adm-ban{border-color:#f3b7bf;color:#d23a4f}
+/* 交易大統整：滑鼠碰到卡片時彈一下、logo 晃一下，有觸感 */
+.tier-list .firm,.bcard{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,border-color .25s}
+.tier-list .firm:hover,.bcard:hover{transform:translateY(-4px) scale(1.008);box-shadow:0 14px 32px rgba(31,39,51,.12)}
+.tier-list .firm:hover .mono,.bcard:hover .mono{animation:logoWiggle .55s cubic-bezier(.36,.07,.19,.97)}
+.tier-list .firm:active,.bcard:active{transform:translateY(-1px) scale(.995);transition-duration:.08s}
+.tier-list .firm .ck{transition:transform .2s}
+.tier-list .firm:hover .ck{animation:ckPop .4s ease both}
+.tier-list .firm:hover .ck:nth-child(2){animation-delay:.03s}.tier-list .firm:hover .ck:nth-child(3){animation-delay:.06s}.tier-list .firm:hover .ck:nth-child(4){animation-delay:.09s}.tier-list .firm:hover .ck:nth-child(5){animation-delay:.12s}.tier-list .firm:hover .ck:nth-child(6){animation-delay:.15s}
+.tier-row:hover .tier-badge{animation:badgeBounce .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes logoWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(6deg) scale(1.06)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes ckPop{0%{transform:none}50%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes badgeBounce{0%,100%{transform:none}40%{transform:scale(1.06) rotate(-2deg)}70%{transform:scale(.98)}}
+html[data-theme=dark] .tier-list .firm:hover,html[data-theme=dark] .bcard:hover{box-shadow:0 14px 32px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.tier-list .firm:hover,.bcard:hover{transform:none}.tier-list .firm:hover .mono,.bcard:hover .mono,.tier-list .firm:hover .ck,.tier-row:hover .tier-badge{animation:none}}

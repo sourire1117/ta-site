@@ -417,3 +417,75 @@ begin
 end $$;
 revoke all on function public.moderate_report(uuid, text) from public;
 grant execute on function public.moderate_report(uuid, text) to anon, authenticated;
+
+-- 2026-12-10：站長後台（檢舉處理、禁言、刪除留言）
+create table if not exists public.site_admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.site_admins enable row level security;
+insert into public.site_admins (user_id) values ('964c6e35-0804-4d95-85c4-7cd0ab603dad') on conflict do nothing;
+create or replace function public.is_site_admin() returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.site_admins where user_id = auth.uid()) $$;
+grant execute on function public.is_site_admin() to authenticated;
+
+create or replace function public.admin_reports() returns table (id bigint, created_at timestamptz, reason text, status text, post_id bigint, comment_id bigint, title text, body text, author_id uuid, author_name text, reporter_email text, banned boolean)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select r.id, r.created_at, r.reason, coalesce(r.status, 'open'), r.post_id, r.comment_id,
+    coalesce(p.title, (select p2.title from public.forum_posts p2 where p2.id = c.post_id)),
+    coalesce(p.body, c.body), coalesce(p.user_id, c.user_id),
+    coalesce(c.author_name, (select v.display_name from public.verified_traders v where v.user_id = p.user_id)),
+    (select u.email from auth.users u where u.id = r.reporter)::text,
+    exists (select 1 from public.forum_bans b where b.user_id = coalesce(p.user_id, c.user_id))
+  from public.forum_reports r
+  left join public.forum_posts p on p.id = r.post_id
+  left join public.forum_comments c on c.id = r.comment_id
+  order by (coalesce(r.status, 'open') = 'open') desc, r.created_at desc
+  limit 200;
+end $$;
+
+create or replace function public.admin_bans() returns table (user_id uuid, name text, email text, reason text, created_at timestamptz)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select b.user_id, coalesce(u.raw_user_meta_data->>'display_name', u.raw_user_meta_data->>'full_name', split_part(u.email, '@', 1))::text, u.email::text, b.reason, b.created_at
+  from public.forum_bans b join auth.users u on u.id = b.user_id order by b.created_at desc;
+end $$;
+
+-- 動作：delete 刪除內容、keep 保留並結案、ban 禁言作者、unban 解除禁言
+create or replace function public.admin_act(p_report bigint, p_action text, p_reason text default null, p_user uuid default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.forum_reports; uid uuid;
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  if p_action = 'unban' and p_user is not null then delete from public.forum_bans where user_id = p_user; return 'unbanned'; end if;
+  select * into r from public.forum_reports where id = p_report;
+  if r.id is null then return 'notfound'; end if;
+  uid := coalesce((select user_id from public.forum_posts where id = r.post_id), (select user_id from public.forum_comments where id = r.comment_id));
+  if p_action = 'delete' then
+    update public.forum_reports set status = 'deleted' where id = p_report;
+    if r.comment_id is not null then delete from public.forum_comments where id = r.comment_id; end if;
+    if r.post_id is not null then delete from public.forum_posts where id = r.post_id; end if;
+    return 'deleted';
+  elsif p_action = 'keep' then
+    update public.forum_reports set status = 'kept' where id = p_report;
+    update public.forum_posts set hidden = false where id = r.post_id;
+    update public.forum_comments set hidden = false where id = r.comment_id;
+    return 'kept';
+  elsif p_action = 'ban' then
+    if uid is null then return 'nouser'; end if;
+    insert into public.forum_bans (user_id, reason) values (uid, coalesce(p_reason, '檢舉後禁言')) on conflict (user_id) do update set reason = excluded.reason;
+    return 'banned';
+  elsif p_action = 'unban' then
+    delete from public.forum_bans where user_id = uid;
+    return 'unbanned';
+  end if;
+  return 'bad';
+end $$;
+revoke all on function public.admin_reports() from public;
+revoke all on function public.admin_bans() from public;
+revoke all on function public.admin_act(bigint, text, text, uuid) from public;
+grant execute on function public.admin_reports() to authenticated;
+grant execute on function public.admin_bans() to authenticated;
+grant execute on function public.admin_act(bigint, text, text, uuid) to authenticated;
