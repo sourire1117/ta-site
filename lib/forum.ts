@@ -7,7 +7,7 @@ export type Trader = { user_id: string; display_name: string; contact: string | 
 export const MARKETS = ["外匯", "黃金", "白銀", "原油", "美股指數", "NQ 那斯達克", "ES 標普", "加密貨幣", "比特幣", "以太幣", "美股", "台股"];
 export type Post = {
   id: number; user_id: string; kind: "intro" | "post"; title: string; body: string; hidden: boolean;
-  created_at: string; updated_at: string;
+  created_at: string; updated_at: string; media?: { url: string; type: "image" | "video" }[];
   verified_traders: { display_name: string; contact: string | null; avatar_url: string | null; markets: string[]; firms: string[] } | null;
   forum_comments?: { count: number }[];
   payout_id?: number | null;
@@ -15,7 +15,7 @@ export type Post = {
 };
 export type Comment = { id: number; post_id: number; user_id: string; author_name: string; body: string; hidden: boolean; created_at: string };
 
-const POST_COLS = "id, user_id, kind, title, body, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms), forum_comments(count)";
+const POST_COLS = "id, user_id, kind, title, body, media, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms), forum_comments(count)";
 
 export async function getMe() {
   const supabase = await supabaseServer();

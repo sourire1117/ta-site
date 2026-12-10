@@ -78,7 +78,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                 return <li key={i.key}>{href ? <Link href={href} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
               })}
             </ul>
-          ) : <p className="mut" style={{ margin: "6px 0", fontSize: 14 }}>這裡還沒有訊息。</p>}
+          ) : <p className="mut" style={{ margin: "6px 0", fontSize: 14 }}>這裡還沒有訊息</p>}
         </div>
       ) : null}
     </div>

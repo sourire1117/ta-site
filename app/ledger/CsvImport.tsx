@@ -23,7 +23,7 @@ export default function CsvImport() {
   return (
     <details className="card" style={{ marginTop: 18 }}>
       <summary style={{ cursor: "pointer", fontWeight: 600 }}>匯入 CSV（從 Notion 或舊網站搬資料）</summary>
-      <p className="mut" style={{ fontSize: 14 }}>欄位順序：日期, 公司, 總分類, 類型, 金額USD, 帳戶規模, 備註。第一列是標題。金額填正數；退款填負數。</p>
+      <p className="mut" style={{ fontSize: 14 }}>欄位順序：日期, 公司, 總分類, 類型, 金額USD, 帳戶規模, 備註。第一列是標題。金額填正數；退款填負數</p>
       <input type="file" accept=".csv,text/csv" onChange={async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
         const rows = parse((await f.text()).replace(/^﻿/, "")).slice(1);

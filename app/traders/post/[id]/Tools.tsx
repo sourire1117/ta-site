@@ -28,7 +28,7 @@ export function PostTools({ id, mine, loggedIn }: { id: number; mine: boolean; l
       {mine ? (
         <>
           <Link href={`/traders/new?edit=${id}`} className="link-btn">修改</Link>
-          <button type="button" className="link-btn" disabled={pending} onClick={() => { if (confirm("確定刪除這篇文章？留言也會一起刪除。")) start(async () => { await deletePost(id); router.push("/traders"); }); }}>刪除</button>
+          <button type="button" className="link-btn" disabled={pending} onClick={() => { if (confirm("確定刪除這篇文章？留言也會一起刪除")) start(async () => { await deletePost(id); router.push("/traders"); }); }}>刪除</button>
         </>
       ) : loggedIn ? <ReportButton onReport={(r) => report({ postId: id }, r)} /> : null}
     </div>

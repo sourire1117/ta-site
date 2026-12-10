@@ -11,10 +11,10 @@ export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
 
 // 置頂：認證流程（前後時間接起來）
 const STEPS: [string, string, string, string][] = [
-  ["upload", "準備證明", "隨時送出", "聯絡方式、出金截圖、出金通知信，個資可以打碼。"],
-  ["review", "TA 人工審核", "最慢 12 小時", "確認本人與金額，資料不齊會通知你補件。"],
-  ["verified", "認證後公開", "審核通過立即", "出金上榜，名字旁加上「TA 已認證」。"],
-  ["pen", "留下你的足跡", "認證後隨時", "寫自我介紹、在論壇區發文，大家都能留言。"],
+  ["upload", "準備證明", "隨時送出", "聯絡方式、出金截圖、出金通知信，個資可以打碼"],
+  ["review", "TA 人工審核", "最慢 12 小時", "確認本人與金額，資料不齊會通知你補件"],
+  ["verified", "認證後公開", "審核通過立即", "出金上榜，名字旁加上「TA 已認證」"],
+  ["pen", "留下你的足跡", "認證後隨時", "寫自我介紹、在論壇區發文，大家都能留言"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -35,7 +35,7 @@ export default async function Traders() {
       <div className="hero">
         <div className="wrap">
           <h1>出金論壇</h1>
-          <p>出金高手留下的足跡：每位都經過 TA 人工認證，新手可以認識他們、看論壇文章、留言請教。</p>
+          <p>出金高手留下的足跡：每位都經過 TA 人工認證，新手可以認識他們、看論壇文章、留言請教</p>
         </div>
       </div>
       <div className="wrap band">
@@ -45,13 +45,13 @@ export default async function Traders() {
             <div>
               <span className="pin-tag"><Icon name="pin" size={13} />置頂</span>
               <h2 id="pin-title" style={{ fontSize: 22, marginTop: 6 }}>成為 TA 認證交易員</h2>
-              <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 出金紀錄，想讓更多人看見你？從送出到公開，資料齊全<b style={{ color: "var(--ink)" }}>最慢 12 小時</b>完成。</p>
+              <p className="mut" style={{ margin: "6px 0 0" }}>有 PropFirm 出金紀錄，想讓更多人看見你？從送出到公開，資料齊全<b style={{ color: "var(--ink)" }}>最慢 12 小時</b>完成</p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {me.trader ? (
                 <>
                   {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
-                  <WriteButton name={me.trader.display_name} payouts={mine} className={myIntro ? "btn pri" : "btn light"} />
+                  <WriteButton name={me.trader.display_name} payouts={mine} className="btn write-btn" />
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
@@ -95,7 +95,7 @@ export default async function Traders() {
               })}
             </Carousel>
           ) : (
-            <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知通知與跑馬燈。</div>
+            <div className="card mut">還沒有認證過的出金。通過 TA 審核的出金會出現在這裡，同時通知通知與跑馬燈</div>
           )}
         </section>
 
@@ -131,11 +131,11 @@ export default async function Traders() {
               ))}
             </div>
           ) : (
-            <div className="card mut">論壇區還沒有文章。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗。</div>
+            <div className="card mut">論壇區還沒有文章。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗</div>
           )}
         </section>
 
-        <div className="note">自我介紹限 TA 認證交易員；論壇區一筆認證出金可寫一篇。所有登入會員都可以留言（每篇每人一則）。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
+        <div className="note">自我介紹限 TA 認證交易員；論壇區一筆認證出金可寫一篇。所有登入會員都可以留言（每篇每人一則）。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架</div>
       </div>
     </main>
   );

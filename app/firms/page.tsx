@@ -16,7 +16,7 @@ export default async function Firms({ searchParams }: { searchParams: Promise<{ 
         <div className="wrap">
           <img className="hero-logo" src="/brand/ta-sign.webp" alt="TA" width={900} height={494} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
-          <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 <span className="ok-mark">✔</span> <span className="no-mark">✘</span> 一眼看懂。</p>
+          <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 <span className="ok-mark">✔</span> <span className="no-mark">✘</span> 一眼看懂</p>
         </div>
       </div>
       <div className="wrap band">
@@ -26,7 +26,7 @@ export default async function Firms({ searchParams }: { searchParams: Promise<{ 
           { label: "PropFirmMatch", href: "https://propfirmmatch.com", note: "認證交易員評分、評論數與規則整理" },
           { label: "Trustpilot", href: "https://www.trustpilot.com", note: "PropFirmMatch 未收錄的公司改用 Trustpilot 評分" },
         ]} />
-        <div className="note">TA 不收取任何折扣碼佣金，只是幫大家整理華語區目前最便宜的折扣碼與資源。規則每週自動查證，以官網為準。</div>
+        <div className="note">TA 幫大家整理華語區目前最划算的折扣碼與資源，標示「TA 合作」的為合作對象。規則每週自動查證，以官網為準。歡迎 PropFirm、券商與 KOL 洽談合作，詳見 <a href="/affiliate">折扣碼說明</a></div>
       </div>
     </main>
   );

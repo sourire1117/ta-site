@@ -3,8 +3,9 @@ import Icon from "@/components/Icon";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { savePost } from "../actions";
+import MediaUpload, { type MediaItem } from "@/components/MediaUpload";
 
-type Init = { id?: number; kind: "intro" | "post"; title: string; body: string };
+type Init = { id?: number; kind: "intro" | "post"; title: string; body: string; media?: MediaItem[] };
 
 const INTRO_HINT = "例如：\n・交易幾年、主要做什麼商品（黃金、NQ、外匯…）\n・考過哪些 PropFirm、出金幾次\n・你的交易風格與風控習慣\n・想對新手說的話\n・聯絡方式（Discord、IG，可不填）";
 const POST_HINT = "例如：這次在哪家出金、花了多久過關、遇到什麼規則、到帳時間與方式……";
@@ -20,6 +21,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
   const kind = initial.kind;
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
+  const [media, setMedia] = useState<MediaItem[]>(initial.media ?? []);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   const editing = !!initial.id;
@@ -27,7 +29,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
     e.preventDefault();
     setErr("");
     start(async () => {
-      const r = await savePost({ id: initial.id, kind, title, body, payoutId });
+      const r = await savePost({ id: initial.id, kind, title, body, payoutId, media });
       if ("error" in r && r.error) return setErr(r.error);
       if ("id" in r && r.id) router.push(`/traders/post/${r.id}`);
     });
@@ -39,7 +41,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
         free.length ? (
           <fieldset className="pf-field">
             <legend>這篇要寫哪一筆出金？</legend>
-            <p className="mut" style={{ margin: "0 0 8px", fontSize: 13 }}>每一筆 TA 認證出金可以發一篇文章。</p>
+            <p className="mut" style={{ margin: "0 0 8px", fontSize: 13 }}>每一筆 TA 認證出金可以發一篇文章</p>
             <div className="chips">
               {payouts.map((p) => (
                 <button key={p.id} type="button" disabled={p.used} className={"chip" + (payoutId === p.id ? " on" : "")} aria-pressed={payoutId === p.id} onClick={() => setPayoutId(p.id)}>
@@ -49,7 +51,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
             </div>
           </fieldset>
         ) : (
-          <p className="note" style={{ margin: 0 }}>每一筆 TA 認證出金可以發一篇文章。你目前的認證出金都寫過了（或還沒有認證出金）。下次出金送審通過後就能再發一篇；已發的文章隨時可以修改。</p>
+          <p className="note" style={{ margin: 0 }}>每一筆 TA 認證出金可以發一篇文章。你目前的認證出金都寫過了（或還沒有認證出金）。下次出金送審通過後就能再發一篇；已發的文章隨時可以修改</p>
         )
       ) : null}
       {blocked ? null : (<>
@@ -62,8 +64,12 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
         <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} required rows={12} placeholder={kind === "intro" ? INTRO_HINT : POST_HINT} />
         <span className="mut" style={{ fontSize: 12, textAlign: "right" }}>{body.length} / 5000</span>
       </label>
+      <div style={{ display: "grid", gap: 6 }}>
+        <b>照片與影片（可不放）</b>
+        <MediaUpload bucket="media" value={media} onChange={setMedia} />
+      </div>
       </>)}
-      <p className="mut" style={{ margin: 0, fontSize: 13 }}>禁止喊單、帶單、保證獲利與不實績效；被檢舉的文章會先隱藏，等站長看過再決定。</p>
+      <p className="mut" style={{ margin: 0, fontSize: 13 }}>禁止喊單、帶單、保證獲利與不實績效；被檢舉的文章會先隱藏，等站長看過再決定</p>
       {err ? <p role="alert" style={{ color: "var(--neg)", margin: 0 }}>{err}</p> : null}
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn pri" disabled={pending || blocked}>{pending ? "送出中…" : editing ? "儲存修改" : "發布"}</button>

@@ -9,7 +9,7 @@ const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v)
 
 export default function Curve({ series, height = 260 }: { series: Series[]; height?: number }) {
   const all = series.flatMap((s) => s.points);
-  if (all.length < 2) return <p className="mut">紀錄還不夠畫曲線。</p>;
+  if (all.length < 2) return <p className="mut">紀錄還不夠畫曲線</p>;
   const W = 1000, H = height, L = 64, R = 16, T = 28, B = 28;
   const t = (d: string) => new Date(d + "T00:00:00Z").getTime();
   const t0 = Math.min(...all.map((p) => t(p.d))), t1 = Math.max(...all.map((p) => t(p.d)));

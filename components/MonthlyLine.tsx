@@ -20,7 +20,7 @@ export default function MonthlyLine({ months, series, height = 300, labels: labe
   const [dHover, setDHover] = useState<{ d: string; x: number } | null>(null); // 放大到日時，滑鼠所在的日期
   const vis = focus ? series.filter((s) => s.name === focus) : series;
   const vals = vis.flatMap((s) => s.values.filter((v): v is number => v != null));
-  if (months.length < 2 || !vals.length) return <p className="mut">這段期間的紀錄還不夠畫曲線。</p>;
+  if (months.length < 2 || !vals.length) return <p className="mut">這段期間的紀錄還不夠畫曲線</p>;
   const H = height, AX = 70, PL = 14, PR = 48, T = 22, B = 62;
   // Y 軸刻度：依目前看得到的月份範圍自動調整（放大後刻度會變細，例如 5 萬 → 1 萬 → 5 千）
   const scale = (v: Vis) => {

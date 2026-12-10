@@ -9,7 +9,7 @@ const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
 
 export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: string[] }) {
-  if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄。</p>;
+  if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄</p>;
   // 每個軟體總花費（正數＝花掉的錢；退款會抵掉）
   const by = new Map<string, { name: string; total: number; n: number; first: string; last: string }>();
   rows.forEach((r) => {

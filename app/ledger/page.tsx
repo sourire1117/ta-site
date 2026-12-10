@@ -113,7 +113,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         <div className="wrap">
           {demo ? <div className="demo-badge"><span>DEMO</span>示範帳本</div> : null}
           <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-name"><SkyIcon size={40} />{greeting(who)}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))} USD</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)} USD</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)} USD</span></>}</h1>
-          {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b> 台幣</div> : null}
+          {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b> 新台幣</div> : null}
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
         </div>
       </div>
@@ -130,14 +130,14 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
             <ChartCard title="整體總盈虧曲線" sub="考試、券商、訂閱費全部加總，每個月底的累積金額"><MonthlyLine months={axisMonths} series={totalLine} /></ChartCard>
             <ChartCard title="考試與券商曲線" sub="藍線是考試、灰線是券商，兩條線都從同一個起點 0 USD 開始往下累積"><MonthlyLine months={axisMonths} series={splitLine} /></ChartCard>
             <h2 className="sec-h">考試 <small>CFD考試＋期貨考試</small></h2>
-            <p className="sec-sub">只算考試費、重置費、其他費用和 PropFirm 出金，不含券商入出金。</p>
+            <p className="sec-sub">只算考試費、重置費、其他費用和 PropFirm 出金，不含券商入出金</p>
               <ChartCard title="考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
             <ChartCard title="每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" rangeText={rangeText} /></ChartCard>
             {softRows.length ? (
               <>
                 <h2 className="sec-h">交易輔助軟體開銷</h2>
-                <p className="sec-sub">訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商。</p>
+                <p className="sec-sub">訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商</p>
                 <div className="card" style={{ marginTop: 14 }}>
                   <SoftwareSpend rows={softRows.map((r) => ({ date: r.date, company: r.company, usd: r.usd }))} months={allMonths} />
                 </div>

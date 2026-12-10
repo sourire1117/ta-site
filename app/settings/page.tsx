@@ -9,7 +9,7 @@ export default function Settings() {
       <div className="hero">
         <div className="wrap">
           <h1>設定</h1>
-          <p>依照你的習慣調整網站，設定存在這台裝置上，不用登入也能用。</p>
+          <p>依照你的習慣調整網站，設定存在這台裝置上，不用登入也能用</p>
         </div>
       </div>
       <div className="wrap band" style={{ maxWidth: 760 }}>

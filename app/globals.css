@@ -981,3 +981,57 @@ html[data-theme=dark] .ptag.fm{background:rgba(80,200,150,.1);color:#8fe3c3;bord
 .trader-item .trader-tags{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}
 html[data-theme=dark] .trader-item{box-shadow:none}
 .write-modal{max-width:640px}
+/* 照片／影片上傳 */
+.mup-list{display:flex;flex-wrap:wrap;gap:10px}
+.mup-item{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.mup-item img,.mup-item video{width:100%;height:100%;object-fit:cover;display:block}
+.mup-file{display:grid;place-items:center;height:100%;font-size:12px;color:var(--mut);text-align:center}
+.mup-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:22px;padding:0}
+.mup-add{width:96px;height:96px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;cursor:pointer}
+.mup-add:hover{border-color:var(--ink);color:var(--ink)}
+/* 文章裡的照片影片 */
+.post-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.post-media img,.post-media video{width:100%;max-height:420px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#000}
+.post-media a{display:block}
+.btn.write-btn{background:linear-gradient(120deg,#4f7cf7,#8a63f2);color:#fff;border:0;box-shadow:0 6px 16px rgba(90,110,240,.32);font-weight:600}
+.btn.write-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+/* 長條圖：點柱子展開整個月 */
+.mb-pin{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);animation:rollDown .25s ease}
+.mb-pin-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px}
+.mb-pin-h .btn{margin-left:auto}
+.mb-pin-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mb-col-h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
+.mb-col-h i{width:10px;height:10px;border-radius:3px}
+.mb-col-h span{margin-left:auto}
+.mb-col.k-payout .mb-col-h{color:#2f9e7a}.mb-col.k-payout i{background:#5fb89a}
+.mb-col.k-cost .mb-col-h{color:#d0525f}.mb-col.k-cost i{background:#e58a95}
+.mb-col.k-soft .mb-col-h{color:#3f6fc4}.mb-col.k-soft i{background:#6f9be6}
+.mb-col ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.mb-col li{display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
+.mb-col li b{font-weight:600}
+.mb-col.k-payout li b{color:#2f9e7a}.mb-col.k-cost li b,.mb-col.k-soft li b{color:#d0525f}
+.mb-c{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme=dark] .mb-col.k-payout .mb-col-h,html[data-theme=dark] .mb-col.k-payout li b{color:#5fe0b0}
+html[data-theme=dark] .mb-col.k-cost .mb-col-h,html[data-theme=dark] .mb-col.k-cost li b,html[data-theme=dark] .mb-col.k-soft li b{color:#ff8f9a}
+html[data-theme=dark] .mb-col.k-soft .mb-col-h{color:#8fb4ff}
+/* 口數對照表 */
+.qtable input.qin{width:110px;margin:0;padding:6px 10px;font:600 15px/1.2 "IBM Plex Mono",monospace;border-radius:10px}
+.qtable input.q-usd,.qtable input.q-pct{color:#d0525f;background:#fff5f6;border-color:#f3c9ce}
+.qtable input.q-stop{color:#b86b00;background:#fff8ec;border-color:#f1d9b0}
+.qtable .q-loss{color:#d0525f;font-weight:600}
+.qtable .q-pct{color:var(--mut)}
+.qtable .q-lots{font-size:17px;font-weight:700;color:var(--ink)}
+.qtable .q-lots small{font-size:12px;font-weight:500;color:var(--mut)}
+html[data-theme=dark] .qtable input.q-usd,html[data-theme=dark] .qtable input.q-pct{color:#ff8f9a;background:rgba(255,120,130,.08);border-color:rgba(255,120,130,.25)}
+html[data-theme=dark] .qtable input.q-stop{color:#ffc46b;background:rgba(255,190,90,.08);border-color:rgba(255,190,90,.25)}
+html[data-theme=dark] .qtable .q-loss{color:#ff8f9a}
+/* VERIFIED PAYOUT：改成淡金色 */
+.tide-pop .pay-tag{background:linear-gradient(110deg,#fdf6dd 0%,#f8e9b8 45%,#fffaf0 55%,#f6e3a8 100%)!important;background-size:220% 100%!important;color:#8a6414!important;box-shadow:0 1px 6px rgba(214,170,70,.18),inset 0 0 0 1px rgba(214,170,70,.35)!important}
+.tide-pop .pay-tag::before{background-color:#c9982f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf0' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
+html[data-theme=dark] .tide-pop .pay-tag{background:rgba(242,210,122,.14)!important;color:#f2d27a!important;box-shadow:inset 0 0 0 1px rgba(242,210,122,.4)!important;animation:none}
+html[data-theme=dark] .tide-pop .pay-tag::before{background-color:#f2d27a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141a26' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
+/* 交易員名字：改成玫瑰珊瑚漸層，跟金色徽章、日期區分 */
+.tide-pop .pay-trader{background-image:linear-gradient(100deg,#d9456f 0%,#f0717a 50%,#f59a5b 100%)!important}
+html[data-theme=dark] .tide-pop .pay-trader{background-image:linear-gradient(100deg,#ff8fb1 0%,#ffa48f 55%,#ffc58a 100%)!important;filter:drop-shadow(0 0 6px rgba(255,140,160,.4))}
+.tide-pop.carry .pay-date,.tide-pop .pay-date{color:#6b7a90!important}
+html[data-theme=dark] .tide-pop .pay-date{color:#aab6ca!important}

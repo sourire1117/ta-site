@@ -45,7 +45,7 @@ export default async function BrokerDetail({ params }: { params: Promise<{ slug:
           <h2 style={{ fontSize: 17, marginBottom: 8 }}>基本資料</h2>
           <table><tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ width: "34%", fontSize: 14 }}>{k}</th><td>{v}</td></tr>)}</tbody></table>
         </div>
-        <div className="note">2026 年 12 月整理，監管、價格與功能會變動，開戶前請以官網與監管機關查詢結果為準。海外業者多數不是台灣金管會核准或登記的業者，請自行評估風險。本頁不構成投資建議。</div>
+        <div className="note">2026 年 12 月整理，監管、價格與功能會變動，開戶前請以官網與監管機關查詢結果為準。海外業者多數不是台灣金管會核准或登記的業者，請自行評估風險。本頁不構成投資建議</div>
       </div>
     </main>
   );

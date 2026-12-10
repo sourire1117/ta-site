@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="foot-top">
           <p style={{ margin: "0 0 6px" }}><b style={{ color: "var(--ink)" }}>TA PropFirm 交易助教</b> · Trading Assistant</p>
-          <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。PropFirm 規則以各官網最新版本為準。TA 不收取折扣碼佣金，只整理華語區最便宜的折扣碼與資源，詳見 <Link href="/affiliate">折扣碼說明</Link>。</p>
+          <p style={{ margin: 0 }}>本站內容僅供資訊整理，不構成任何投資建議。PropFirm 規則以各官網最新版本為準。TA 整理華語區最划算的折扣碼與資源，合作對象會清楚標示，也歡迎洽談合作，詳見 <Link href="/affiliate">折扣碼與合作說明</Link></p>
         </div>
         <div className="foot-cols">
           <nav aria-label="法律與政策">
@@ -32,7 +32,7 @@ export default function Footer() {
           <p style={{ margin: 0 }}>© 2026 TA Trading Assistant. All Rights Reserved.</p>
           <p style={{ margin: 0 }}>營運者：TA Trading Assistant（個人經營） · 版本 {VERSION}</p>
         </div>
-        <p className="foot-risk">交易有風險，外匯、差價合約、期貨與加密貨幣可能損失全部資金。本站內容僅供資訊整理，不構成投資建議，詳見 <Link href="/disclaimer">風險揭露與免責聲明</Link>。</p>
+        <p className="foot-risk">交易有風險，外匯、差價合約、期貨與加密貨幣可能損失全部資金。本站內容僅供資訊整理，不構成投資建議，詳見 <Link href="/disclaimer">風險揭露與免責聲明</Link></p>
       </div>
     </footer>
   );

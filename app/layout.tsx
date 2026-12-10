@@ -6,7 +6,7 @@ import SiteTide from "@/components/SiteTide";
 import MindsetQuote from "@/components/MindsetQuote";
 
 const SITE_TITLE = "TA - PropFirm 資助考試整理網";
-const SITE_DESC = "每一次考試的潮起潮落，都將會記錄在這裡。";
+const SITE_DESC = "每一次考試的潮起潮落，都將會記錄在這裡";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.tapropfirm.com"),

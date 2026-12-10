@@ -14,7 +14,7 @@ export default function Refs({ items, updated, extra }: { items: Ref[]; updated:
         ))}
       </ol>
       {extra ? <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>{extra}</p> : null}
-      <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>以上資料每週一更新（最後查證：{updated}）。規則、價格與評分以各家官方網站最新公告為準；TA 的 OP～T4 分級為綜合評價加上華語圈口碑的主觀判斷。</p>
+      <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>以上資料每週一更新（最後查證：{updated}）。規則、價格與評分以各家官方網站最新公告為準；TA 的 OP～T4 分級為綜合評價加上華語圈口碑的主觀判斷</p>
     </section>
   );
 }

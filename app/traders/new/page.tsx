@@ -36,14 +36,14 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
         <div className="wrap" style={{ maxWidth: 860 }}>
           <Link href="/traders" className="back-link">← 返回出金論壇</Link>
           <h1 style={{ marginTop: 14 }}>{title}</h1>
-          <p>{introMode ? "名字、聯絡方式、主要交易、考試資助與介紹分開填寫，讓大家一眼認識你。" : "每一筆 TA 認證出金，可以在論壇區寫一篇：怎麼過關、遇到什麼規則、多久到帳。"}</p>
+          <p>{introMode ? "名字、聯絡方式、主要交易、考試資助與介紹分開填寫，讓大家一眼認識你" : "每一筆 TA 認證出金，可以在論壇區寫一篇：怎麼過關、遇到什麼規則、多久到帳"}</p>
         </div>
       </div>
       <div className="wrap band" style={{ maxWidth: 860 }}>
         {!me.trader ? (
           <div className="card">
             <h2 style={{ fontSize: 20 }}>只有 TA 認證交易員可以發文</h2>
-            <p className="mut">送出出金證明，資料齊全最慢 12 小時內完成認證。認證前你仍然可以在每篇文章下面留言。</p>
+            <p className="mut">送出出金證明，資料齊全最慢 12 小時內完成認證。認證前你仍然可以在每篇文章下面留言</p>
             <div style={{ display: "flex", gap: 8 }}><a className="btn pri" href="/help?type=trader">申請認證</a><Link className="btn light" href="/traders">回出金論壇</Link></div>
           </div>
         ) : introMode ? (
@@ -61,7 +61,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
             payouts={payouts}
             name={me.trader.display_name}
             hasIntro={true}
-            initial={edit ? { id: edit.post.id, kind: edit.post.kind, title: edit.post.title, body: edit.post.body } : { kind: "post", title: "", body: "" }}
+            initial={edit ? { id: edit.post.id, kind: edit.post.kind, title: edit.post.title, body: edit.post.body, media: (edit.post.media ?? []).map((m) => ({ ...m, path: m.url })) } : { kind: "post", title: "", body: "" }}
           />
         )}
       </div>

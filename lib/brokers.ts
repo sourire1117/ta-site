@@ -49,6 +49,10 @@ export const BROKERS: Broker[] = [
     region: "海外交易所，台灣可註冊；未完成金管會洗錢防制登記", platforms: "App、網頁、API",
     intro: "以跟單交易聞名的海外交易所。",
     checks: [[true, "台灣可以註冊使用"], [true, "跟單交易"], [true, "合約幣種多"], [false, "未在金管會登記，糾紛較難在台處理"]] },
+  { name: "MEXC 抹茶", tags: ["加密貨幣"], url: "https://www.mexc.com", logo: "mexc", tier: "T1", rating: { source: "Google Play", score: 3.4, count: 39500, url: "https://play.google.com/store/apps/details?id=com.mexcpro.client", note: "Trustpilot 因違反評論準則停用了 MEXC 的評分，改用 Google Play App 評分" },
+    region: "海外交易所，台灣可註冊；未完成金管會洗錢防制登記", platforms: "App、網頁、API",
+    intro: "以幣種多、上新幣快、手續費低聞名的海外交易所。",
+    checks: [[true, "台灣可以註冊使用"], [true, "幣種多、新幣上架快"], [true, "現貨與合約手續費低"], [false, "未在金管會登記，糾紛較難在台處理"]] },
 
   // ── 期貨 ──
   { name: "Tradovate", tags: ["期貨"], url: "https://www.tradovate.com", logo: "tradovate", tier: "T2", rating: { source: "Trustpilot", score: 1.6, count: 1901, url: "https://www.trustpilot.com/review/tradovate.com", note: "" },

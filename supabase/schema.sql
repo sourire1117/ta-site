@@ -353,3 +353,25 @@ drop policy if exists "avatar update own" on storage.objects;
 create policy "avatar update own" on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "avatar delete own" on storage.objects;
 create policy "avatar delete own" on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 2026-12-10：交易員聯絡連結、論壇／回報附件（照片、1 分鐘內影片）
+alter table public.verified_traders add column if not exists links jsonb not null default '{}'::jsonb check (pg_column_size(links) <= 2000);
+grant update (links) on public.verified_traders to authenticated;
+alter table public.forum_posts add column if not exists media jsonb not null default '[]'::jsonb check (jsonb_typeof(media) = 'array' and jsonb_array_length(media) <= 6);
+grant insert (media), update (media) on public.forum_posts to authenticated;
+alter table public.contact_messages add column if not exists attachments text[] not null default '{}' check (cardinality(attachments) <= 6);
+grant insert (attachments) on public.contact_messages to anon, authenticated;
+-- 論壇媒體：公開讀取，只能上傳到自己的資料夾；每檔最多 50MB
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 52428800, array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+on conflict (id) do nothing;
+-- 回報附件：不公開，只有站長在後台看得到
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('reports', 'reports', false, 52428800, array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists "media upload own" on storage.objects;
+create policy "media upload own" on storage.objects for insert to authenticated with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "media delete own" on storage.objects;
+create policy "media delete own" on storage.objects for delete to authenticated using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "reports upload own" on storage.objects;
+create policy "reports upload own" on storage.objects for insert to authenticated with check (bucket_id = 'reports' and (storage.foldername(name))[1] = auth.uid()::text);

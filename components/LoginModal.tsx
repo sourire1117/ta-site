@@ -22,7 +22,7 @@ export default function LoginModal() {
         <div className="lm-lock"><Icon name="lock" size={30} /></div>
         <h2 id="lm-t">登入後即可解鎖這個功能</h2>
         <div className="free-tag">全部免費</div>
-        <p className="mut">帳本記錄、PropFirm 考試整理、交易所與輔助工具、出金論壇，登入後全部都能用，<b>完全免費</b>。只用 Google 帳號，不需要密碼。</p>
+        <p className="mut">帳本記錄、PropFirm 考試整理、交易所與輔助工具、出金論壇，登入後全部都能用，<b>完全免費</b>。只用 Google 帳號，不需要密碼</p>
         <GoogleButton next={next} />
       </div>
     </div>

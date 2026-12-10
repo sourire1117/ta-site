@@ -72,7 +72,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
         <nav aria-label="方案" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
           {f.programs.map((p, k) => <a key={p.name} href={`#p${k}`} className="btn sm">{p.name}</a>)}
         </nav>
-        {!f.programs.length ? <div className="card mut" style={{ marginTop: 12 }}>目前查不到這家的考試方案與價格，報名前請直接看官網。</div> : null}
+        {!f.programs.length ? <div className="card mut" style={{ marginTop: 12 }}>目前查不到這家的考試方案與價格，報名前請直接看官網</div> : null}
         {f.programs.map((p, k) => (
           <section key={p.name} id={`p${k}`} className="card" style={{ marginTop: 12, scrollMarginTop: 90 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
@@ -107,7 +107,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
           ...(f.rating.source === "Trustpilot" ? [{ label: "Trustpilot", href: f.rating.url, note: "使用者評價" }] : []),
           ...(f.rating.source === "PropFirmMatch" && f.pfm?.url !== f.rating.url.replace(/\/reviews$/, "") ? [{ label: "PropFirmMatch 評論", href: f.rating.url }] : []),
         ]} />
-        <div className="note">價格為官網定價、不含折扣，「—」代表尚未查到。PropFirm 常調整規則與價格，購買前請以官網最新公告為準。TA 不收取折扣碼佣金，詳見 <Link href="/affiliate">折扣碼說明</Link>。</div>
+        <div className="note">價格為官網定價、不含折扣，「—」代表尚未查到。PropFirm 常調整規則與價格，購買前請以官網最新公告為準。折扣碼與合作說明請見 <Link href="/affiliate">折扣碼說明</Link></div>
       </div>
     </main>
   );

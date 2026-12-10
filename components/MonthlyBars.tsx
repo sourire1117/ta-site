@@ -2,7 +2,7 @@
 import { TWD_RATE } from "@/lib/constants";
 // 每月對比長條圖：可像 TradingView 一樣縮放、拖曳（純 SVG）
 import Zoomable from "./Zoomable";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // items：這個月的每一筆（滑鼠移上去時列出來）
 export type Month = { m: string; cost: number; soft: number; payout: number; items?: { d: string; c: string; t: string; v: number; k: "cost" | "soft" | "payout" }[] };
@@ -14,7 +14,9 @@ const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 
 export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText }: { months: Month[]; costLabel: string; payoutLabel: string; rangeText?: string }) {
   const shown = months;
   const [hov, setHov] = useState<{ i: number; x: number; k: "cost" | "soft" | "payout" | null } | null>(null);
-  if (!months.length) return <p className="mut">這段期間沒有資料。</p>;
+  const [pin, setPin] = useState<string | null>(null);
+  const downX = useRef(0); // 點柱子：在圖下方展開這個月的全部紀錄
+  if (!months.length) return <p className="mut">這段期間沒有資料</p>;
   const AX = 56, T = 30, B = 40, H = 320;
   const max = Math.max(1, ...shown.flatMap((m) => [m.cost, m.soft, m.payout]));
   const y = (v: number) => T + (H - T - B) * (1 - v / max);
@@ -43,7 +45,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
             <g key={m.m}>
               <rect x={cx - step / 2} y={T} width={step} height={H - T - B} fill={hov?.i === i ? "rgba(120,140,170,.08)" : "transparent"}
                 onMouseMove={(e) => { const r = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect(); const lx = e.clientX - r.left; const k = lx < cx - bw - 1 ? "cost" : lx < cx + 1 ? "soft" : "payout"; setHov({ i, x: cx, k: Math.abs(lx - cx) > bw * 2.5 ? null : k }); }}
-                onMouseLeave={() => setHov(null)} />
+                onMouseLeave={() => setHov(null)} style={{ cursor: "pointer" }} />
               {newYear && i ? <line x1={cx - step / 2} x2={cx - step / 2} y1={T} y2={H - B} stroke="#e4e9f0" /> : null}
               {([[m.cost, COST, "#b8606b", -1.5], [m.soft, SOFT, "#3f6fc4", -0.5], [m.payout, PAY, "#3d8f73", 0.5]] as const).map(([v, c, tc, k], j) => {
                 const x0 = cx + k * (bw + 2);
@@ -92,7 +94,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
                     <text x={bx + bw2 - 12} y={y0} textAnchor="end" fontSize="12" fontWeight="700" fill={col[r.k]}>{r.k === "payout" ? "+" : "−"}${Math.round(tot[r.k]).toLocaleString("en-US")}</text>
                   </g>
                 );
-                if (r.kind === "more") return <text key={j} x={bx + 26} y={y0} fontSize="11" fill="#8a94a3" opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>…還有 {r.n} 筆</text>;
+                if (r.kind === "more") return <text key={j} x={bx + 26} y={y0} fontSize="11" fill="#4f7cf7" fontWeight="600" opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>…還有 {r.n} 筆，點一下柱子看全部</text>;
                 const it = r.it!;
                 return (
                   <text key={j} x={bx + 26} y={y0} fontSize="11.5" fill="#4a5566" opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>
@@ -110,7 +112,34 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
 
   return (
     <div>
-      <Zoomable height={H} axisWidth={AX} axis={axis} plot={plot} />
+      {/* 圖表會攔截拖曳，所以在外層判斷「點一下」（沒拖動）就展開滑鼠所在的月份 */}
+      <div onPointerDown={(e) => { downX.current = e.clientX; }} onClick={(e) => { if (Math.abs(e.clientX - downX.current) < 5 && hov) { const mm = shown[hov.i]?.m; if (mm) setPin((p) => (p === mm ? null : mm)); } }}>
+        <Zoomable height={H} axisWidth={AX} axis={axis} plot={plot} />
+      </div>
+      {pin ? (() => {
+        const m = shown.find((x) => x.m === pin);
+        if (!m) return null;
+        const lab = { cost: costLabel, soft: "交易輔助軟體", payout: payoutLabel } as const;
+        const groups = (["payout", "cost", "soft"] as const).map((k) => ({ k, list: (m.items ?? []).filter((it) => it.k === k).sort((a, b) => a.d.localeCompare(b.d)) })).filter((g) => g.list.length);
+        const net = m.payout - m.cost - m.soft;
+        return (
+          <div className="mb-pin" role="region" aria-label={`${m.m} 全部紀錄`}>
+            <div className="mb-pin-h">
+              <b>{m.m.replace("-", " 年 ")} 月 · 全部 {(m.items ?? []).length} 筆</b>
+              <span className={net >= 0 ? "pos" : "neg"} style={{ fontWeight: 600 }}>當月淨額 {net >= 0 ? "+" : "−"}${Math.round(Math.abs(net)).toLocaleString("en-US")} USD</span>
+              <button type="button" className="btn sm" onClick={() => setPin(null)}>收起</button>
+            </div>
+            <div className="mb-pin-g">
+              {groups.map((g) => (
+                <div key={g.k} className={"mb-col k-" + g.k}>
+                  <div className="mb-col-h"><i />{lab[g.k]}<span>{g.k === "payout" ? "+" : "−"}${Math.round(g.k === "payout" ? m.payout : g.k === "cost" ? m.cost : m.soft).toLocaleString("en-US")}</span></div>
+                  <ul>{g.list.map((it, i) => <li key={i}><span className="mut">{it.d.slice(5).replace("-", "/")}</span><span className="mb-c">{it.c}<small className="mut"> {it.t}</small></span><b>{it.v < 0 ? "−" : "+"}${Math.round(Math.abs(it.v)).toLocaleString("en-US")}</b></li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })() : null}
       <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 13 }}>
         <li className="mut">{rangeText ?? `${shown[0]?.m} ～ ${shown[shown.length - 1]?.m}`}</li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: COST, borderRadius: 3 }} />{costLabel}<span className="num neg">{usd(totC)}</span><span className="num mut">（{twd(totC)}）</span></li>

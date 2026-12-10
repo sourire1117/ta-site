@@ -9,19 +9,25 @@ const KIND_LABEL: Record<string, string> = { member: "一般會員", kol: "KOL �
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export async function createTicket(t: { kind: string; email: string; body: string }) {
+export async function createTicket(t: { kind: string; email: string; body: string; files?: string[] }) {
   const supabase = await supabaseServer();
   const token = crypto.randomUUID();
-  const { error } = await supabase.from("contact_messages").insert({ kind: t.kind, email: t.email, body: t.body, resolve_token: token });
+  const { error } = await supabase.from("contact_messages").insert({ kind: t.kind, email: t.email, body: t.body, resolve_token: token, attachments: t.files ?? [] });
   if (error) {
     if (error.code === "23505") return { error: "你已經有一封問題正在處理中，我們回覆並結案後才能再寄下一封，請耐心等候 🙏" };
     return { error: "送出失敗，請稍後再試" };
   }
-  await mailOwner(t, token).catch(() => {}); // 寄信失敗也不影響（信件仍存在資料庫）
+  // 附件：產生 7 天有效的私密連結放進信裡（檔案本身不公開）
+  const links: string[] = [];
+  for (const p of t.files ?? []) {
+    const { data } = await supabase.storage.from("reports").createSignedUrl(p, 7 * 24 * 3600);
+    if (data?.signedUrl) links.push(data.signedUrl);
+  }
+  await mailOwner({ ...t, links }, token).catch(() => {}); // 寄信失敗也不影響（信件仍存在資料庫）
   return { ok: true };
 }
 
-async function mailOwner(t: { kind: string; email: string; body: string }, token: string) {
+async function mailOwner(t: { kind: string; email: string; body: string; files?: string[]; links?: string[] }, token: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return;
   const h = await headers();
@@ -30,7 +36,7 @@ async function mailOwner(t: { kind: string; email: string; body: string }, token
   const kind = KIND_LABEL[t.kind] ?? t.kind;
   const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2733">
 <p><b>類型：</b>${esc(kind)}<br><b>會員 Email：</b>${esc(t.email)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
-<div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>
+<div style="white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:14px">${esc(t.body)}</div>${t.files?.length ? `<p><b>附件（${t.files.length} 個）：</b><br>${(t.links?.length ? t.links : []).map((l, i) => `<a href="${esc(l)}">附件 ${i + 1}</a>`).join("<br>") || "請到 Supabase › Storage › reports 查看"}<br><span style="color:#8a94a3;font-size:12px">連結 7 天內有效；也可以到 Supabase › Storage › reports 查看：${t.files.map(esc).join("、")}</span></p>` : ""}
 <p style="margin-top:18px">直接按「回覆」就會寄給這位會員。處理完後請按下面按鈕結案，對方才能再寄下一封：</p>
 <p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">標記為已解決</a></p></div>`;
   await fetch("https://api.resend.com/emails", {

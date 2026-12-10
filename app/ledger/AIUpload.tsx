@@ -62,7 +62,7 @@ export default function AIUpload() {
         </div>
       </div>
       <p role="status" className="mut" style={{ fontSize: 14, margin: "10px 0 0" }}>{msg}</p>
-      <p className="mut" style={{ fontSize: 13, margin: "6px 0 0" }}>檔案只拿來辨識，不會存在網站上；姓名、地址、卡號都不會被記錄。</p>
+      <p className="mut" style={{ fontSize: 13, margin: "6px 0 0" }}>檔案只拿來辨識，不會存在網站上；姓名、地址、卡號都不會被記錄</p>
       {rows.length ? (
         <div className="scroll" style={{ marginTop: 12 }}>
           <table>
@@ -80,7 +80,7 @@ export default function AIUpload() {
               ))}
             </tbody>
           </table>
-          <p className="mut" style={{ fontSize: 13 }}>黃底的是 AI 比較沒把握的，請特別檢查。</p>
+          <p className="mut" style={{ fontSize: 13 }}>黃底的是 AI 比較沒把握的，請特別檢查</p>
           <button className="btn pri" disabled={saving} onClick={() => start(async () => {
             const keep = rows.filter((r) => r.keep).map(({ keep, confidence, ...r }) => r);
             const res = await addRecords(keep);
@@ -91,11 +91,11 @@ export default function AIUpload() {
         <div className="howto">
           <div className="howto-h">怎麼記帳？三步就好</div>
           <ol>
-            <li><b>丟檔案</b><span>考試收據、出金通知、券商報表的截圖或 PDF，拖進上面的框，或按「選擇檔案」。</span></li>
-            <li><b>AI 辨識</b><span>按「用 AI 辨識」，TA 會讀出日期、公司、金額和類型，列成表格。</span></li>
-            <li><b>檢查後存檔</b><span>黃底的欄位請再看一次，沒問題按「確認存檔」，圖表會馬上更新。</span></li>
+            <li><b>丟檔案</b><span>考試收據、出金通知、券商報表的截圖或 PDF，拖進上面的框，或按「選擇檔案」</span></li>
+            <li><b>AI 辨識</b><span>按「用 AI 辨識」，TA 會讀出日期、公司、金額和類型，列成表格</span></li>
+            <li><b>檢查後存檔</b><span>黃底的欄位請再看一次，沒問題按「確認存檔」，圖表會馬上更新</span></li>
           </ol>
-          <p className="howto-tip">沒有檔案也可以用右邊「手動新增一筆」。券商的「餘額」以最新一筆為準，舊的會自動不計入。</p>
+          <p className="howto-tip">沒有檔案也可以用右邊「手動新增一筆」。券商的「餘額」以最新一筆為準，舊的會自動不計入</p>
         </div>
       )}
     </div>

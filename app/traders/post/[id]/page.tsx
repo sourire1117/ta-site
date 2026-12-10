@@ -43,7 +43,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
       <div className="wrap band" style={{ maxWidth: 860 }}>
-        {post.hidden ? <div className="note" style={{ marginTop: 0 }}>這篇文章被檢舉，目前只有你看得到，等站長確認後會恢復或下架。</div> : null}
+        {post.hidden ? <div className="note" style={{ marginTop: 0 }}>這篇文章被檢舉，目前只有你看得到，等站長確認後會恢復或下架</div> : null}
         {isIntro ? (
           <div className="profile">
             <section className="card profile-head">
@@ -69,13 +69,15 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             </div>
             <section className="card profile-sec">
               <h2><Icon name="pen" size={18} className="ic-in" />關於我</h2>
-              {post.body.trim() && !post.body.startsWith("（這位交易員還沒有寫介紹內文）") ? <div className="post-body" style={{ padding: 0, border: 0, background: "none", boxShadow: "none" }}>{post.body.trim()}</div> : <p className="mut">這位交易員還沒有寫介紹內文。</p>}
+              {post.body.trim() && !post.body.startsWith("（這位交易員還沒有寫介紹內文）") ? <div className="post-body" style={{ padding: 0, border: 0, background: "none", boxShadow: "none" }}>{post.body.trim()}</div> : <p className="mut">這位交易員還沒有寫介紹內文</p>}
               <p className="mut" style={{ fontSize: 12, margin: "12px 0 0" }}>{ago(post.created_at)}發布{post.updated_at > post.created_at ? ` · ${ago(post.updated_at)}更新` : ""}</p>
             </section>
           </div>
         ) : (
           <>
-            <article className="card post-body">{post.body}</article>
+            <article className="card post-body">{post.body}
+              {post.media?.length ? <div className="post-media">{post.media.map((m) => m.type === "video" ? <video key={m.url} src={m.url} controls playsInline preload="metadata" /> : <a key={m.url} href={m.url} target="_blank" rel="noopener noreferrer"><img src={m.url} alt="" loading="lazy" /></a>)}</div> : null}
+            </article>
             {t?.contact ? <div className="mut" style={{ fontSize: 14, display: "grid", gap: 8 }}>聯絡方式（本人提供）<ContactLinks contact={t.contact} /></div> : null}
           </>
         )}
@@ -93,12 +95,12 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 </div>
               </div>
             ))}
-            {!comments.length ? <p className="mut">還沒有留言，來當第一個吧。</p> : null}
+            {!comments.length ? <p className="mut">還沒有留言，來當第一個吧</p> : null}
           </div>
           {!me.user ? (
             <div className="card" style={{ marginTop: 12 }}><Link className="btn pri" href="/login">登入後留言</Link></div>
           ) : !mine && comments.some((c) => c.user_id === me.user!.id) ? (
-            <p className="mut" style={{ marginTop: 12, fontSize: 14 }}>每篇文章每人限留言一則，你已經留過了，可以點自己留言下的「修改」。</p>
+            <p className="mut" style={{ marginTop: 12, fontSize: 14 }}>每篇文章每人限留言一則，你已經留過了，可以點自己留言下的「修改」</p>
           ) : (
             <CommentForm postId={post.id} name={me.name} />
           )}

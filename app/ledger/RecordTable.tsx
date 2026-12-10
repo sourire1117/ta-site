@@ -26,7 +26,7 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
       if (res.error) setErr(res.error); else setEdit(null);
     });
   };
-  if (!rows.length) return <p className="mut">還沒有紀錄。上傳一張發票，或手動新增一筆。</p>;
+  if (!rows.length) return <p className="mut">還沒有紀錄。上傳一張發票，或手動新增一筆</p>;
   if (!open) return <button type="button" className="btn" onClick={() => setOpen(true)}>展開資金紀錄（共 {rows.length} 筆）</button>;
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const p = Math.min(page, pages - 1);
@@ -37,7 +37,7 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
   const togglePage = () => setSel((s) => { const n = new Set(s); view.forEach((r) => (allOnPage ? n.delete(r.id) : n.add(r.id))); return n; });
   const bulkDelete = () => {
     if (demo) return askLogin("/ledger");
-    if (!sel.size || !confirm(`一次刪除選取的 ${sel.size} 筆紀錄？刪除後無法復原。`)) return;
+    if (!sel.size || !confirm(`一次刪除選取的 ${sel.size} 筆紀錄？刪除後無法復原`)) return;
     start(async () => { const r = await deleteRecords([...sel]); if (!r.error) setSel(new Set()); else alert(r.error); });
   };
   return (
@@ -89,7 +89,7 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
                   <button type="button" className="btn pri sm" disabled={pending} onClick={save}>{pending ? "儲存中…" : "儲存"}</button>
                   <button type="button" className="btn sm" onClick={() => setEdit(null)}>取消</button>
-                  {err ? <span role="alert" className="neg" style={{ fontSize: 13 }}>{err}</span> : <span className="mut" style={{ fontSize: 12.5 }}>金額填正數就好，系統會依類型自動判斷是花費還是收入。</span>}
+                  {err ? <span role="alert" className="neg" style={{ fontSize: 13 }}>{err}</span> : <span className="mut" style={{ fontSize: 12.5 }}>金額填正數就好，系統會依類型自動判斷是花費還是收入</span>}
                 </div>
               </td></tr>
             ) : null}

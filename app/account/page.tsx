@@ -15,7 +15,7 @@ export default async function Account() {
   const u = data.user;
   return (
     <main>
-      <div className="hero"><div className="wrap"><h1>帳戶與資料</h1><p>你的資料屬於你，可以隨時刪除。</p></div></div>
+      <div className="hero"><div className="wrap"><h1>帳戶與資料</h1><p>你的資料屬於你，可以隨時刪除</p></div></div>
       <div className="wrap band" style={{ maxWidth: 820 }}>
         <div className="card">
           <h3 style={{ fontSize: 18 }}>登入資訊</h3>
@@ -25,7 +25,7 @@ export default async function Account() {
         <div className="card">
           <h3 style={{ fontSize: 18, marginBottom: 10 }}>頭像</h3>
           <AvatarUpload current={avatarOf(u)} name={String(u?.user_metadata?.display_name || u?.user_metadata?.full_name || "")} custom={!!u?.user_metadata?.custom_avatar} />
-          <p className="mut" style={{ fontSize: 13, margin: "10px 0 0" }}>會顯示在頁首與出金論壇。支援 JPG、PNG、WebP，會自動裁成正方形。</p>
+          <p className="mut" style={{ fontSize: 13, margin: "10px 0 0" }}>會顯示在頁首與出金論壇。支援 JPG、PNG、WebP，會自動裁成正方形</p>
         </div>
         <NameForm current={String(u?.user_metadata?.display_name ?? "")} google={String(u?.user_metadata?.full_name ?? "")} />
         <AccountActions count={count ?? 0} />

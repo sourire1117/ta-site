@@ -71,7 +71,7 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
           </div>
           {legacy && !encoded ? <p className="mut" style={{ fontSize: 12, margin: "6px 0 0" }}>舊的聯絡方式：{legacy}（填了上面任何一欄就會換成新格式）</p> : null}
         </fieldset>
-        <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>點頭像可以更換照片（自動裁成正方形）。聯絡方式會公開在自我介紹頁，帳號前面的 @ 可打可不打。</p>
+        <p className="mut" style={{ margin: "8px 0 0", fontSize: 12 }}>點頭像可以更換照片（自動裁成正方形）。聯絡方式會公開在自我介紹頁，帳號前面的 @ 可打可不打</p>
       </section>
 
       <section className="card pf-block">

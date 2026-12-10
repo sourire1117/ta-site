@@ -10,7 +10,7 @@ export default function GoogleButton({ next: nextProp }: { next?: string } = {})
     <>
       <label className="consent">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>我已閱讀並同意 <Link href="/terms" target="_blank">服務條款</Link>（含交易免責）、<Link href="/affiliate" target="_blank">折扣碼說明</Link> 與 <Link href="/privacy" target="_blank">隱私權政策</Link>。</span>
+        <span>我已閱讀並同意 <Link href="/terms" target="_blank">服務條款</Link>（含交易免責）、<Link href="/affiliate" target="_blank">折扣碼說明</Link> 與 <Link href="/privacy" target="_blank">隱私權政策</Link></span>
       </label>
       <div style={{ marginTop: 18 }}>
         <button
@@ -29,7 +29,7 @@ export default function GoogleButton({ next: nextProp }: { next?: string } = {})
           {busy ? "前往 Google…" : "使用 Google 繼續"}
         </button>
       </div>
-      {!agree ? <p className="mut" style={{ fontSize: 13, marginTop: 8 }}>請先勾選同意，才能繼續。</p> : null}
+      {!agree ? <p className="mut" style={{ fontSize: 13, marginTop: 8 }}>請先勾選同意，才能繼續</p> : null}
     </>
   );
 }
