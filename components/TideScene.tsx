@@ -104,7 +104,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       fish: { lean: 2, hx: 14, hy: 10, tx: 84, ty: -36, ox: 12, oy: 13, headDy: 0 },
       sad: { lean: 11, hx: 14, hy: 12, tx: 76, ty: 22, ox: -4, oy: -16, headDy: 4 },
       catch: { lean: -5, hx: 5, hy: -22, tx: 54, ty: -88, ox: -13, oy: -25, headDy: -2 },
-      wet: { lean: 4, hx: 13, hy: 8, tx: 80, ty: -30, ox: -8, oy: -22, headDy: 1 },
+      wet: { lean: -3, hx: 13, hy: 8, tx: 70, ty: -20, ox: 6, oy: -26, headDy: -1 },
       cast: { lean: -6, hx: 6, hy: -12, tx: -26, ty: -82, ox: 8, oy: -6, headDy: -1 },
     };
     const DUR: Record<string, number> = { sad: 2.6, catch: 4.6, wet: 3.2, cast: 1.4 };
@@ -136,7 +136,8 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       const w = k === "fish" ? 0 : k === "cast" ? Math.sin(Math.min(1, since / DUR.cast) * Math.PI) : ease(since / 0.35) * ease((DUR[k] - since) / 0.45);
       const A = POSES.fish, B = POSES[k];
       const Q = (key: keyof Pose) => lerp(A[key], B[key], w);
-      const hipX = gx + 22, hipY = gy - 6;
+      const stand = k === "wet" ? w : 0; // 被浪打到：氣得站起來
+      const hipX = gx + 22 - 6 * s * stand, hipY = gy - 6 - 22 * s * stand;
       const breathe = Math.sin(t * 1.3) * 1.1 * s;
       const shake = k === "wet" ? Math.sin(since * 38) * 2 * s * Math.max(0, 1 - since / 1.4) : k === "sad" ? Math.sin(since * 8) * 1.2 * s * w : 0;
       const jump = k === "catch" ? Math.max(0, Math.sin(Math.min(since, 1.3) * Math.PI / 1.3)) * 9 * s : 0;
@@ -148,15 +149,15 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       const hand = { x: sh.x + Q("hx") * s, y: sh.y + Q("hy") * s };
       const nib = k === "fish" ? Math.sin(t * 2.3) * 2.2 * s + Math.max(0, Math.sin(t * 0.9) - 0.92) * 40 * s : 0; // 偶爾有魚輕咬
       const tip = { x: hand.x + Q("tx") * s, y: hand.y + Q("ty") * s + nib };
-      const other = { x: sh.x + Q("ox") * s + (k === "wet" ? Math.sin(since * 20) * 3 * s : 0), y: sh.y + Q("oy") * s };
-      const knee = { x: hipX + 16 * s, y: hipY - 2 * s - jump };
+      const other = { x: sh.x + Q("ox") * s + (k === "wet" ? Math.sin(since * 22) * 5 * s : 0), y: sh.y + Q("oy") * s + (k === "wet" ? -8 * s * w + Math.cos(since * 22) * 3 * s : 0) }; // 揮拳
+      const knee = { x: hipX + lerp(16, 3, stand) * s, y: hipY - 2 * s - jump + lerp(0, 12, stand) * s };
       const swing = Math.sin(t * 1.7) * 3.5 * s;
       const drawBody = () => {
         ctx.beginPath(); ctx.arc(head.x, head.y, 8.5 * s, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(neck.x, neck.y); ctx.quadraticCurveTo(hipX + lean * 0.4, (neck.y + hipY) / 2, hipX, hipY - jump);
-        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + 2 * s + swing, knee.y + 18 * s);
-        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x - 3 * s, knee.y + 1 * s); ctx.lineTo(knee.x - 1 * s - swing * 0.8, knee.y + 19 * s);
+        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + lerp(2, 4, stand) * s + swing * (1 - stand), knee.y + lerp(18, 16, stand) * s);
+        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x - lerp(3, 8, stand) * s, knee.y + 1 * s); ctx.lineTo(knee.x - lerp(1, 9, stand) * s - swing * 0.8 * (1 - stand), knee.y + lerp(19, 16, stand) * s);
         ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + hand.x) / 2 - 2 * s, (sh.y + hand.y) / 2 + 3 * s, hand.x, hand.y);
         ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + other.x) / 2 + 2 * s, (sh.y + other.y) / 2 + 3 * s, other.x, other.y);
         ctx.stroke();
@@ -231,9 +232,9 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           ctx.beginPath(); ctx.ellipse(dx, dy, 1.4 * s, 2.6 * s, 0, 0, 6.28); ctx.fill();
         }
         ctx.restore();
-        bubble("全濕了…", 2.6);
+        bubble(since < 1.6 ? "#%@&*!$#!" : "全濕了…", 3);
       }
-      if (k === "sad") bubble("唉…又一筆", 2.3);
+      if (k === "sad") bubble("唉…又沒上魚", 2.3);
       if (k === "catch") bubble(since < 2.4 ? "上魚啦！" : "收進箱子～", 4.2);
     };
     const draw = (now: number) => {

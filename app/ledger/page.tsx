@@ -9,6 +9,7 @@ import RecordTable from "./RecordTable";
 import CsvImport from "./CsvImport";
 import SkyIcon from "@/components/SkyIcon";
 import RangeBar from "./RangeBar";
+import ChartCard from "./ChartCard";
 import { DEMO } from "@/lib/demo";
 import { greeting } from "@/lib/greetings";
 import LoginGate from "@/components/LoginGate";
@@ -86,10 +87,12 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
     const map = new Map<string, Month>();
     let [yy, mm] = barRows[0].date.slice(0, 7).split("-").map(Number);
     const end = barRows[barRows.length - 1].date.slice(0, 7);
-    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; map.set(k, { m: k, cost: 0, soft: 0, payout: 0 }); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
+    for (;;) { const k = `${yy}-${String(mm).padStart(2, "0")}`; map.set(k, { m: k, cost: 0, soft: 0, payout: 0, items: [] }); if (k >= end) break; mm++; if (mm > 12) { mm = 1; yy++; } }
     for (const r of barRows) {
       const e = map.get(r.date.slice(0, 7))!;
-      if (!isExam(r)) e.soft += -r.usd; else if (r.usd < 0) e.cost += -r.usd; else e.payout += r.usd;
+      const kind = !isExam(r) ? "soft" : r.usd < 0 ? "cost" : "payout";
+      if (kind === "soft") e.soft += -r.usd; else if (kind === "cost") e.cost += -r.usd; else e.payout += r.usd;
+      e.items!.push({ d: r.date, c: r.company, t: r.type, v: r.usd, k: kind });
     }
     months.push(...map.values());
   }
@@ -166,16 +169,6 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
 function today() {
   const p = Object.fromEntries(new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
   return `${p.year}年${p.month}月${p.day}日（${String(p.weekday).replace("週", "週")}）`;
-}
-
-function ChartCard({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
-  return (
-    <div className="card" style={{ marginTop: 18 }}>
-      <h3 style={{ fontSize: 18 }}>{title}</h3>
-      <p className="mut" style={{ fontSize: 14, margin: "4px 0 10px" }}>{sub}</p>
-      {children}
-    </div>
-  );
 }
 
 function Tile({ label, v, hint }: { label: string; v: number; hint: string }) {
