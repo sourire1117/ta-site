@@ -107,8 +107,10 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       wet: { lean: 4, hx: 13, hy: 8, tx: 80, ty: -30, ox: -8, oy: -22, headDy: 1 },
       cast: { lean: -6, hx: 6, hy: -12, tx: -26, ty: -82, ox: 8, oy: -6, headDy: -1 },
     };
-    const DUR: Record<string, number> = { sad: 2.6, catch: 3.4, wet: 3.2, cast: 1.4 };
-    let nextIdle = 9 + Math.random() * 6; // 偶爾自己甩竿、轉頭看看
+    const DUR: Record<string, number> = { sad: 2.6, catch: 4.6, wet: 3.2, cast: 1.4 };
+    let nextIdle = 9 + Math.random() * 6;
+    let catchAmt = 0, caught = false; // 這次釣到的出金金額（放進釣魚箱時顯示 +多少）
+    let boxCount = 0;  // 箱子裡累積的魚 // 偶爾自己甩竿、轉頭看看
     const stick = (t: number) => {
       const gx = W * (bg ? 0.08 : 0.14), gy = H * (top - 0.035);
       // 石頭（比海面高一點，火柴人坐在石頭上、背景是天空，比較清楚）
@@ -116,6 +118,17 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       ctx.beginPath(); ctx.moveTo(0, gy + 6); ctx.quadraticCurveTo(gx - 30, gy - 16, gx + 30, gy - 2); ctx.quadraticCurveTo(gx + 62, gy + 6, gx + 74, gy + 40); ctx.quadraticCurveTo(gx + 96, gy + 90, gx + 110, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
       const s = bg ? Math.max(0.85, Math.min(1.25, H / 760)) : Math.max(1, Math.min(1.6, H / 600));
       let since = t - act.at;
+      // 釣魚箱（火柴人後面）：釣到的魚會被放進去
+      const bxX = gx - 22 * s, bxY = gy - 18 * s, bw = 26 * s, bh = 16 * s;
+      const lidOpen = act.k === "catch" && since > 2.3 && since < 3.6 ? Math.min(1, (since - 2.3) / 0.3) * Math.min(1, (3.6 - since) / 0.3) : 0;
+      ctx.save();
+      ctx.fillStyle = isDark() ? "#2a3a55" : "#e9eef4"; ctx.strokeStyle = P.ink; ctx.lineWidth = 2 * s; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.roundRect(bxX, bxY, bw, bh, 3 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e5484d"; ctx.fillRect(bxX + 2 * s, bxY + bh * 0.45, bw - 4 * s, 3 * s); // 箱子上的紅色條紋
+      ctx.save(); ctx.translate(bxX, bxY); ctx.rotate(-lidOpen * 1.1);
+      ctx.fillStyle = isDark() ? "#34476a" : "#f5f7fa"; ctx.beginPath(); ctx.roundRect(-1 * s, -5 * s, bw + 2 * s, 5 * s, 2 * s); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (boxCount) { ctx.fillStyle = P.ink; ctx.font = `600 ${9 * s}px "IBM Plex Mono", monospace`; ctx.fillText(`×${boxCount}`, bxX + bw + 3 * s, bxY + bh); }
+      ctx.restore();
       if (act.k !== "fish" && since > DUR[act.k]) { act = { k: "fish", at: t }; since = 0; nextIdle = t + 9 + Math.random() * 6; }
       if (act.k === "fish" && t > nextIdle) { act = { k: "cast", at: t }; since = 0; }
       const k = act.k;
@@ -164,7 +177,27 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       drawBody();
       // 釣線、浮標或釣到的魚
       ctx.lineWidth = 1; ctx.globalAlpha = 0.8; ctx.shadowBlur = 0;
-      if (k === "catch" && w > 0.3) {
+      if (k === "catch" && since > 2.0) {
+        // 把魚放進釣魚箱，箱子上浮出 +多少
+        const m = Math.min(1, (since - 2.0) / 0.5);
+        const fx2 = lerp(tip.x, bxX + bw / 2, m), fy2 = lerp(tip.y + 40 * s, bxY - 6 * s, m) - Math.sin(m * Math.PI) * 30 * s;
+        if (since < 2.6) {
+          ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
+          ctx.save(); ctx.translate(fx2, fy2); ctx.rotate(Math.PI / 2 + m * 2);
+          ctx.beginPath(); ctx.ellipse(0, 0, 12 * s, 4.6 * s, 0, 0, 6.28); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(-18 * s, -6 * s); ctx.lineTo(-18 * s, 6 * s); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        if (since > 2.6) {
+          if (!caught) { caught = true; boxCount++; }
+          const r = Math.min(1, (since - 2.6) / 1.8);
+          ctx.globalAlpha = Math.min(1, r * 5) * (1 - r); ctx.shadowBlur = 0;
+          ctx.fillStyle = "#1f9e6e"; ctx.font = `700 ${19 * s}px "IBM Plex Mono", monospace`;
+          const txt = `+$${Math.round(catchAmt).toLocaleString("en-US")}`;
+          ctx.strokeStyle = isDark() ? "rgba(0,0,0,.6)" : "rgba(255,255,255,.9)"; ctx.lineWidth = 4;
+          ctx.strokeText(txt, bxX - 4 * s, bxY - 12 * s - r * 34 * s); ctx.fillStyle = isDark() ? "#6fe0b4" : "#1f9e6e"; ctx.fillText(txt, bxX - 4 * s, bxY - 12 * s - r * 34 * s);
+        }
+      } else if (k === "catch" && w > 0.3) {
         const sw = Math.sin(since * 6) * 10 * s;
         const fy = tip.y + 34 * s, fxp = tip.x + sw;
         ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(fxp, fy); ctx.stroke();
@@ -201,7 +234,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         bubble("全濕了…", 2.6);
       }
       if (k === "sad") bubble("唉…又一筆", 2.3);
-      if (k === "catch") bubble("上魚啦！", 2.8);
+      if (k === "catch") bubble(since < 2.4 ? "上魚啦！" : "收進箱子～", 4.2);
     };
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
@@ -247,6 +280,11 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
             gr.addColorStop(0, `rgba(${mc},.95)`); gr.addColorStop(1, `rgba(${mc},0)`);
             ctx.strokeStyle = gr; ctx.lineWidth = 2.4; ctx.lineCap = "round";
             ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 170, hy - 50); ctx.stroke();
+            if (meteor.gold) { // 金色流星：尾巴有閃爍的小星星
+              ctx.save(); ctx.fillStyle = "#ffe39a";
+              for (let i = 0; i < 9; i++) { const d = 20 + i * 18, sx2 = hx + d, sy2 = hy - d * 0.3 + Math.sin(t * 7 + i) * 5; ctx.globalAlpha = (1 - i / 9) * (0.5 + 0.5 * Math.sin(t * 10 + i * 2)); ctx.beginPath(); for (let k3 = 0; k3 < 8; k3++) { const r = k3 % 2 ? 1 : 3.2; const a = (k3 / 8) * Math.PI * 2; ctx.lineTo(sx2 + Math.cos(a) * r, sy2 + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+              ctx.restore();
+            }
             ctx.fillStyle = meteor.gold ? "#ffe39a" : "#fff"; ctx.shadowColor = meteor.gold ? "#ffcf5a" : "#fff"; ctx.shadowBlur = 16;
             ctx.beginPath(); ctx.arc(hx, hy, 3, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
             ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 14); ctx.stroke();
@@ -301,9 +339,13 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         ctx.beginPath(); for (let x = 0; x <= W + 8; x += 8) { const y = yAt(k, x, t); if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
       }
       if (surge > 0.05) {
+        // 大浪的浪頭：一條白色泡沫線，不用滿滿的泡泡
         const cx = W * (1.05 - (1 - surge) * 0.9);
-        ctx.fillStyle = `rgba(${P.foam},${surge * 0.8})`;
-        for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI; const r = 30 + (i % 5) * 9; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r - 10, yAt(3, cx, t) - Math.sin(a) * r * 0.6 * surge, 1.8 + (i % 3), 0, 6.28); ctx.fill(); }
+        ctx.save(); ctx.strokeStyle = `rgba(${P.foam},${surge * 0.9})`; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        ctx.beginPath(); for (let x = cx - W * 0.16; x <= cx + W * 0.16; x += 6) { const y = yAt(3, x, t) - 2; if (x === cx - W * 0.16) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+        ctx.fillStyle = `rgba(${P.foam},${surge * 0.7})`;
+        for (let i = 0; i < 7; i++) { const x = cx - 40 + i * 14, y = yAt(3, x, t) - 6 - Math.abs(Math.sin(t * 3 + i)) * 10 * surge; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 6.28); ctx.fill(); }
+        ctx.restore();
       }
       if (starfall) {
         const e = t - starfall.at, fallT = 1.7;
@@ -338,18 +380,30 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         ctx.quadraticCurveTo(crestX + 10, crestY, crestX - 10, crestY + 40);
         ctx.lineTo(crestX + 160, crestY + 40); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(crestX + 120, crestY + 18); ctx.quadraticCurveTo(crestX + 60, crestY, crestX + 30, crestY - rise * 0.75); ctx.quadraticCurveTo(crestX + 10, crestY - rise * 1.05, crestX - 20, crestY - rise * 0.9); ctx.stroke();
+        // 浪頭內側的漸層與細白線（讓浪看起來有層次）
+        const lg = ctx.createLinearGradient(crestX, crestY - rise, crestX, crestY + 20);
+        lg.addColorStop(0, `rgba(${P.foam},.35)`); lg.addColorStop(1, `rgba(${P.foam},0)`);
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(crestX + 30, crestY - rise * 0.75); ctx.quadraticCurveTo(crestX + 10, crestY - rise * 1.05, crestX - 20, crestY - rise * 0.9); ctx.quadraticCurveTo(crestX - 4, crestY - rise * 0.62, crestX + 8, crestY - rise * 0.5); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 1.2; ctx.globalAlpha = 0.6;
+        for (let k2 = 1; k2 <= 2; k2++) { ctx.beginPath(); ctx.moveTo(crestX + 130, crestY + 20 + k2 * 6); ctx.quadraticCurveTo(crestX + 70, crestY + k2 * 8, crestX + 34 + k2 * 6, crestY - rise * (0.7 - k2 * 0.15)); ctx.stroke(); }
+        ctx.globalAlpha = 1;
         ctx.restore();
       }
       stick(t);
       if (splash > 0.02 && sp > 0.3) {
-        // 浪花噴上來，落在火柴人身上
-        const ph = (sp - 0.3) / 0.7;
-        ctx.save(); ctx.fillStyle = `rgba(${P.foam},${Math.min(1, (1 - ph) * 1.6)})`;
-        if (!isDark()) { ctx.strokeStyle = "rgba(70,110,160,.55)"; ctx.lineWidth = 1; }
-        for (let i = 0; i < 60; i++) {
-          const a = Math.PI * (0.5 + (i / 60) * 0.45), v = 60 + (i % 7) * 20;
-          const px = crestX - 20 + Math.cos(a) * v * ph * 1.3, py = crestY - (bg ? 80 : 110) - Math.sin(a) * v * ph * 0.9 + 150 * ph * ph;
-          ctx.beginPath(); ctx.arc(px, py, 2 + (i % 4) * 1.1, 0, 6.28); ctx.fill(); if (!isDark()) ctx.stroke();
+        // 浪花：一層柔和的水霧，加上少量水滴（不要太多泡泡）
+        const ph = (sp - 0.3) / 0.7, a0 = Math.min(1, (1 - ph) * 1.5);
+        const mx0 = crestX - 30 - ph * 40, my0 = crestY - (bg ? 70 : 100) + ph * 40;
+        const mist = ctx.createRadialGradient(mx0, my0, 0, mx0, my0, 80 + ph * 40);
+        mist.addColorStop(0, `rgba(${P.foam},${0.55 * a0})`); mist.addColorStop(1, `rgba(${P.foam},0)`);
+        ctx.fillStyle = mist; ctx.beginPath(); ctx.ellipse(mx0, my0, 90 + ph * 40, 50 + ph * 20, -0.3, 0, 6.28); ctx.fill();
+        ctx.save(); ctx.fillStyle = isDark() ? `rgba(225,236,255,${a0})` : `rgba(90,140,195,${a0 * 0.85})`;
+        for (let i = 0; i < 14; i++) {
+          const a = Math.PI * (0.55 + (i / 14) * 0.4), v = 70 + (i % 4) * 26;
+          const px = crestX - 20 + Math.cos(a) * v * ph * 1.2, py = crestY - (bg ? 80 : 110) - Math.sin(a) * v * ph * 0.8 + 160 * ph * ph;
+          const vy = -Math.sin(a) * v * 0.8 + 320 * ph, ang = Math.atan2(vy, Math.cos(a) * v);
+          ctx.save(); ctx.translate(px, py); ctx.rotate(ang - Math.PI / 2);
+          ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.quadraticCurveTo(2.6, 0, 0, 2.6); ctx.quadraticCurveTo(-2.6, 0, 0, -4.5); ctx.fill(); ctx.restore();
         }
         ctx.restore();
       }
@@ -391,8 +445,9 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           // 大魚跳起來說名言（在左右兩側，不會被內容擋住）
           fish.push({ x: side(true) * W + rnd(-40, 40), start: t, dur: rnd(2.2, 2.8), h: rnd(H * (bg ? 0.1 : 0.18), H * (bg ? 0.14 : 0.26)), dir: Math.random() < 0.5 ? -1 : 1, q: say(), big: true, shown: false });
         } else if (roll < 0.64 && wins.length) {
-          surge = 1; act = { k: "catch", at: t }; // 出金：大浪拍上來，火柴人釣到魚
-          pop({ x: side(true), y: top - 0.06, r: wins[Math.floor(Math.random() * wins.length)], big: true }, 4600, 700);
+          surge = 1; act = { k: "catch", at: t }; caught = false; // 出金：大浪拍上來，火柴人釣到魚、放進釣魚箱
+          const wr = wins[Math.floor(Math.random() * wins.length)]; catchAmt = wr.usd;
+          pop({ x: side(true), y: top - 0.06, r: wr, big: true }, 4600, 700);
         } else if (roll < 0.76 && (resets.length || exams.length)) {
           // 浪打上岸淋濕火柴人：帶出一筆重置費（沒有就用其他花費）
           splash = 1;
