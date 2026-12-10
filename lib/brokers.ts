@@ -1,5 +1,5 @@
 // 知名券商與交易輔助程式整理（2026-12 整理；監管、價格、功能會變動，以官網為準）
-export type Tag = "加密貨幣" | "期貨" | "外匯 CFD" | "下單軟體" | "輔助程式";
+export type Tag = "加密貨幣" | "期貨" | "外匯 CFD" | "下單軟體／輔助程式";
 export type Broker = {
   name: string; tags: Tag[]; url: string; logo: string; // logo＝/public/brokers 裡的 png 檔名
   region?: string;            // 監管／登記
@@ -25,7 +25,7 @@ export const BTIERS: { t: BTier; desc: string }[] = [
   { t: "T4", desc: "新品牌・評論太少" },
 ];
 
-export const TAGS: Tag[] = ["加密貨幣", "期貨", "外匯 CFD", "下單軟體", "輔助程式"];
+export const TAGS: Tag[] = ["加密貨幣", "期貨", "外匯 CFD", "下單軟體／輔助程式"];
 
 export const BROKERS: Broker[] = [
   // ── 加密貨幣 ──
@@ -110,22 +110,21 @@ export const BROKERS: Broker[] = [
     intro: "澳洲起家的外匯 CFD 券商，商品數量多。",
     checks: [[true, "商品種類多"], [true, "MT4、MT5 都有"], [false, "亞洲客戶多開在離岸實體"]] },
 
-  // ── 下單軟體 ──
-  { name: "MetaTrader 5", tags: ["下單軟體"], url: "https://www.metatrader5.com", logo: "metatrader5", tier: "OP", rating: { source: "Google Play", score: 4.7, count: 1210000, url: "https://play.google.com/store/apps/details?id=net.metaquotes.metatrader5", note: "Trustpilot 只有 184 則評價，改用 Google Play App 評分" },
+  // ── 下單軟體／輔助程式（下單平台、看盤、跟單、紀錄工具） ──
+  { name: "MetaTrader 5", tags: ["下單軟體／輔助程式"], url: "https://www.metatrader5.com", logo: "metatrader5", tier: "OP", rating: { source: "Google Play", score: 4.7, count: 1210000, url: "https://play.google.com/store/apps/details?id=net.metaquotes.metatrader5", note: "Trustpilot 只有 184 則評價，改用 Google Play App 評分" },
     platforms: "桌機、App、網頁", intro: "外匯 CFD 券商最普遍的下單平台，可跑 EA 自動交易。",
     checks: [[true, "免費、券商都支援"], [true, "可跑 EA"], [false, "介面較舊"]] },
-  { name: "cTrader", tags: ["下單軟體"], url: "https://ctrader.com", logo: "ctrader", tier: "T1", rating: { source: "Trustpilot", score: 4.8, count: 3746, url: "https://www.trustpilot.com/review/ctrader.com", note: "" },
+  { name: "cTrader", tags: ["下單軟體／輔助程式"], url: "https://ctrader.com", logo: "ctrader", tier: "T1", rating: { source: "Trustpilot", score: 4.8, count: 3746, url: "https://www.trustpilot.com/review/ctrader.com", note: "" },
     platforms: "桌機、網頁、App", intro: "介面現代的外匯 CFD 下單平台，部分 PropFirm 使用。",
     checks: [[true, "介面清楚、深度報價"], [true, "免費"], [false, "支援的券商比 MT5 少"]] },
-  { name: "NinjaTrader", tags: ["下單軟體"], url: "https://ninjatrader.com", logo: "ninjatrader", tier: "T2", rating: { source: "Trustpilot", score: 3.8, count: 1242, url: "https://www.trustpilot.com/review/ninjatrader.com", note: "" },
+  { name: "NinjaTrader", tags: ["下單軟體／輔助程式"], url: "https://ninjatrader.com", logo: "ninjatrader", tier: "T2", rating: { source: "Trustpilot", score: 3.8, count: 1242, url: "https://www.trustpilot.com/review/ninjatrader.com", note: "" },
     platforms: "桌機、網頁、App", intro: "期貨下單與看盤平台，很多期貨 PropFirm 指定使用。",
     checks: [[true, "期貨 PropFirm 常用"], [true, "圖表、指標完整"], [false, "進階功能要買授權"]] },
 
-  // ── 輔助程式 ──
-  { name: "TradingView", tags: ["輔助程式"], url: "https://www.tradingview.com", logo: "tradingview", tier: "OP", rating: { source: "Google Play", score: 4.6, count: 956000, url: "https://play.google.com/store/apps/details?id=com.tradingview.tradingviewapp", note: "Trustpilot 隱藏了 TradingView 的評分，改用 Google Play App 評分" },
+  { name: "TradingView", tags: ["下單軟體／輔助程式"], url: "https://www.tradingview.com", logo: "tradingview", tier: "OP", rating: { source: "Google Play", score: 4.6, count: 956000, url: "https://play.google.com/store/apps/details?id=com.tradingview.tradingviewapp", note: "Trustpilot 隱藏了 TradingView 的評分，改用 Google Play App 評分" },
     platforms: "網頁、桌機、App", intro: "最多人用的看盤與畫圖平台，可寫 Pine 指標、設警報。",
     checks: [[true, "圖表與社群最強"], [true, "可連多家券商下單"], [false, "多圖、多警報要付費"]] },
-  { name: "TradeZella", tags: ["輔助程式"], url: "https://refer.tradezella.com/a-n-chen", site: "tradezella.com", logo: "tradezella", tier: "T1", partner: true,
+  { name: "TradeZella", tags: ["下單軟體／輔助程式"], url: "https://refer.tradezella.com/a-n-chen", site: "tradezella.com", logo: "tradezella", tier: "T1", partner: true,
     perk: { big: "20%", unit: "OFF", sub: "新用戶首次購買打 8 折" },
     perks: [
       { title: "新用戶首購優惠", en: "First Purchase Discount", items: ["透過 TA 專屬連結註冊，新用戶首次購買享 8 折（20% off）"] },
@@ -133,10 +132,10 @@ export const BROKERS: Broker[] = [
     perksNote: "優惠內容與適用方案，皆依 TradeZella 官方活動規範為準", rating: { source: "Trustpilot", score: 4.8, count: 1073, url: "https://www.trustpilot.com/review/tradezella.com", note: "" },
     platforms: "網頁", intro: "交易日誌軟體，匯入成交紀錄後自動統計勝率、盈虧比。",
     checks: [[true, "自動統計績效"], [true, "支援多家券商匯入"], [false, "月費制"]] },
-  { name: "Tradesyncer", tags: ["輔助程式"], url: "https://app.tradesyncer.com/?ref=TS817A7A84", site: "tradesyncer.com", logo: "tradesyncer", tier: "T3", partner: true, rating: { source: "Trustpilot", score: null, count: 0, url: "https://www.trustpilot.com/review/tradesyncer.com", note: "Trustpilot 以違反評論準則為由暫停顯示評分，公司表示正在申訴" },
+  { name: "Tradesyncer", tags: ["下單軟體／輔助程式"], url: "https://app.tradesyncer.com/?ref=TS817A7A84", site: "tradesyncer.com", logo: "tradesyncer", tier: "T1", partner: true, rating: { source: "Trustpilot", score: null, count: 0, url: "https://www.trustpilot.com/review/tradesyncer.com", note: "Trustpilot 以違反評論準則為由暫停顯示評分，公司表示正在申訴" },
     region: "荷蘭阿姆斯特丹", platforms: "網頁、App", intro: "期貨考試常用的雲端跨帳戶複製下單工具，一個主帳號同步多家 PropFirm 帳戶，另附交易日誌。",
     checks: [[true, "一次同步多家 PropFirm 帳戶"], [true, "雲端執行，不用自己開 VPS"], [true, "內建交易日誌"], [false, "有用戶回報斷線或跟單異常"], [false, "Trustpilot 評分目前被暫停顯示"]] },
-  { name: "Traders Connect", tags: ["輔助程式"], url: "https://tradersconnect.com", logo: "tradersconnect", tier: "T2", rating: { source: "Trustpilot", score: 4.6, count: 483, url: "https://www.trustpilot.com/review/tradersconnect.com", note: "" },
+  { name: "Traders Connect", tags: ["下單軟體／輔助程式"], url: "https://tradersconnect.com", logo: "tradersconnect", tier: "T2", rating: { source: "Trustpilot", score: 4.6, count: 483, url: "https://www.trustpilot.com/review/tradersconnect.com", note: "" },
     platforms: "網頁", intro: "跨帳戶複製下單與風控工具，常用來同時管理多個考試帳戶。",
     checks: [[true, "多帳戶同步下單"], [true, "可設風控規則"], [false, "月費制"]] },
 ];

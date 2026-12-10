@@ -10,7 +10,7 @@ export default async function Brokers({ searchParams }: { searchParams: Promise<
       <div className="hero">
         <div className="wrap">
           <h1>交易所與輔助工具</h1>
-          <p>加密貨幣、期貨、外匯 CFD 的常見交易所與券商，加上下單軟體和輔助程式，用 <span className="ok-mark">✔</span> <span className="no-mark">✘</span> 一眼看懂</p>
+          <p>加密貨幣、期貨、外匯 CFD 的常見交易所與券商，加上下單軟體／輔助程式（下單平台、看盤、跟單、紀錄工具），用 <span className="ok-mark">✔</span> <span className="no-mark">✘</span> 一眼看懂</p>
         </div>
       </div>
       <div className="wrap band">

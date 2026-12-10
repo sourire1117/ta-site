@@ -66,7 +66,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
           const m = shown[hov.i];
           const items = m.items ?? [];
           const order: ("payout" | "cost" | "soft")[] = hov.k ? [hov.k, ...(["payout", "cost", "soft"] as const).filter((x) => x !== hov.k)] : ["payout", "cost", "soft"];
-          const lab = { cost: costLabel, soft: "交易輔助軟體", payout: payoutLabel };
+          const lab = { cost: costLabel, soft: "下單軟體／輔助程式", payout: payoutLabel };
           const col = { cost: "#d0525f", soft: "#3f6fc4", payout: "#2f9e7a" };
           const dot = { cost: COST, soft: SOFT, payout: PAY };
           const tot = { cost: m.cost, soft: m.soft, payout: m.payout };
@@ -119,7 +119,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
       {pin ? (() => {
         const m = shown.find((x) => x.m === pin);
         if (!m) return null;
-        const lab = { cost: costLabel, soft: "交易輔助軟體", payout: payoutLabel } as const;
+        const lab = { cost: costLabel, soft: "下單軟體／輔助程式", payout: payoutLabel } as const;
         const groups = (["payout", "cost", "soft"] as const).map((k) => ({ k, list: (m.items ?? []).filter((it) => it.k === k).sort((a, b) => a.d.localeCompare(b.d)) })).filter((g) => g.list.length);
         const net = m.payout - m.cost - m.soft;
         return (
@@ -143,7 +143,7 @@ export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText 
       <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 13 }}>
         <li className="mut">{rangeText ?? `${shown[0]?.m} ～ ${shown[shown.length - 1]?.m}`}</li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: COST, borderRadius: 3 }} />{costLabel}<span className="num neg">{usd(totC)}</span><span className="num mut">（{twd(totC)}）</span></li>
-        <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: SOFT, borderRadius: 3 }} />交易輔助軟體<span className="num neg">{usd(totS)}</span><span className="num mut">（{twd(totS)}）</span></li>
+        <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: SOFT, borderRadius: 3 }} />下單軟體／輔助程式<span className="num neg">{usd(totS)}</span><span className="num mut">（{twd(totS)}）</span></li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: PAY, borderRadius: 3 }} />{payoutLabel}<span className="num pos">{usd(totP)}</span><span className="num mut">（{twd(totP)}）</span></li>
         <li className="mut">回本率（出金 ÷ 花費）= <span className="num" style={{ color: "var(--ink)" }}>{totC + totS ? Math.round((totP / (totC + totS)) * 100) : 0}%</span><span style={{ marginLeft: 6 }}>：每花 $100，拿回 ${totC + totS ? Math.round((totP / (totC + totS)) * 100) : 0}；超過 100% 才算回本</span></li>
       </ul>

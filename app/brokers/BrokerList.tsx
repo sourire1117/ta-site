@@ -8,7 +8,8 @@ import Stars from "@/components/Stars";
 export default function BrokerList({ list, initial }: { list: Broker[]; initial?: string }) {
   // 「券商」＝外匯 CFD＋期貨一起看
   type F = Tag | "全部" | "券商";
-  const [tag, setTag] = useState<F>(initial === "券商" ? "券商" : TAGS.includes(initial as Tag) ? (initial as Tag) : "全部");
+  const init = initial === "下單軟體" || initial === "輔助程式" ? "下單軟體／輔助程式" : initial; // 舊網址相容
+  const [tag, setTag] = useState<F>(init === "券商" ? "券商" : TAGS.includes(init as Tag) ? (init as Tag) : "全部");
   const shown = tag === "全部" ? list : tag === "券商" ? list.filter((b) => b.tags.includes("期貨") || b.tags.includes("外匯 CFD")) : list.filter((b) => b.tags.includes(tag));
   const count = (t: Tag) => list.filter((b) => b.tags.includes(t)).length;
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
@@ -17,7 +18,7 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
       <div role="group" aria-label="分類" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <button type="button" className="btn sm" aria-pressed={tag === "全部"} onClick={() => setTag("全部")} style={tag === "全部" ? active : undefined}>全部（{list.length}）</button>
         <button type="button" className="btn sm" aria-pressed={tag === "券商"} onClick={() => setTag("券商")} style={tag === "券商" ? active : undefined}>外匯／期貨券商（{list.filter((b) => b.tags.includes("期貨") || b.tags.includes("外匯 CFD")).length}）</button>
-        {TAGS.map((t) => (
+        {(["加密貨幣", "下單軟體／輔助程式"] as Tag[]).map((t) => (
           <button key={t} type="button" className="btn sm" aria-pressed={tag === t} onClick={() => setTag(t)} style={tag === t ? active : undefined}>{t}（{count(t)}）</button>
         ))}
       </div>
@@ -50,7 +51,7 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
                 <span aria-hidden="true" className="perk-go">看全部 →</span>
               </Link>
             ) : null}
-            <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="btn sm pri" href={`/brokers/${b.logo}`}>看詳細</Link><a className={"btn sm " + (b.partner ? "perk-btn" : "light")} href={b.url} target="_blank" rel={b.partner ? "noopener sponsored" : "noopener noreferrer nofollow"}>{b.partner ? (b.tags.includes("輔助程式") || b.tags.includes("下單軟體") ? "用 TA 專屬連結註冊 ↗" : "用 TA 專屬連結開戶 ↗") : "前往官網 ↗"}</a></div>
+            <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="btn sm pri" href={`/brokers/${b.logo}`}>看詳細</Link><a className={"btn sm " + (b.partner ? "perk-btn" : "light")} href={b.url} target="_blank" rel={b.partner ? "noopener sponsored" : "noopener noreferrer nofollow"}>{b.partner ? (b.tags.includes("下單軟體／輔助程式") ? "用 TA 專屬連結註冊 ↗" : "用 TA 專屬連結開戶 ↗") : "前往官網 ↗"}</a></div>
           </article>
         ))}
       </div>

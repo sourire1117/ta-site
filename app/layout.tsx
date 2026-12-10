@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const viewport = { themeColor: "#4f7fd9" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   return (
     <html lang="zh-Hant" suppressHydrationWarning>
       <head>
@@ -36,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Footer />
         <SupportWidget />
+        {modal}
       </body>
     </html>
   );

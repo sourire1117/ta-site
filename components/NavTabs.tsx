@@ -18,8 +18,7 @@ const MENU: { group: string; items: [string, string, string][] }[] = [
   { group: "交易所與輔助工具", items: [
     ["/brokers?tag=加密貨幣", "加密貨幣交易所", "幣安、OKX、Bybit…"],
     ["/brokers?tag=券商", "外匯／期貨券商", "外匯、黃金、指數與期貨"],
-    ["/brokers?tag=下單軟體", "下單軟體", "看盤與下單平台"],
-    ["/brokers?tag=輔助程式", "輔助程式", "跟單、分析、紀錄工具"],
+    ["/brokers?tag=下單軟體／輔助程式", "下單軟體／輔助程式", "下單平台、看盤、跟單、紀錄工具"],
   ] },
 ];
 const isOpen = (href: string) => OPEN.some((o) => href === o || href.startsWith(o + "?"));

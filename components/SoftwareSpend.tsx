@@ -1,6 +1,6 @@
 "use client";
 import { TWD_RATE } from "@/lib/constants";
-// 交易輔助軟體開銷：只會一直花錢，所以用「每月花了多少（依軟體堆疊）」＋「各軟體佔比」呈現，不畫盈虧曲線
+// 下單軟體／輔助程式開銷：只會一直花錢，所以用「每月花了多少（依軟體堆疊）」＋「各軟體佔比」呈現，不畫盈虧曲線
 import Zoomable from "./Zoomable";
 import { useState } from "react";
 
@@ -12,7 +12,7 @@ const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-U
 export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: string[] }) {
   const [hov, setHov] = useState<{ i: number; x: number } | null>(null); // 滑鼠指著哪個月
   const [hl, setHl] = useState<string | null>(null); // 滑鼠指著哪個軟體（下面的佔比列表）
-  if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄</p>;
+  if (!rows.length) return <p className="mut">這段期間沒有下單軟體／輔助程式的紀錄</p>;
   // 每個軟體總花費（正數＝花掉的錢；退款會抵掉）
   const by = new Map<string, { name: string; total: number; n: number; first: string; last: string }>();
   rows.forEach((r) => {
@@ -45,7 +45,7 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
     const step = W / months.length, bw = Math.max(4, Math.min(30, step * 0.6));
     const every = step >= 30 ? 1 : Math.ceil(30 / step);
     return (
-      <svg width={W} height={H} style={{ display: "block" }} role="img" aria-label={`每月交易輔助軟體開銷，共 ${usd(total)} USD`}>
+      <svg width={W} height={H} style={{ display: "block" }} role="img" aria-label={`每月下單軟體／輔助程式開銷，共 ${usd(total)} USD`}>
         {ticks.map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#c9d3e0" : "#eef1f5"} />)}
         {months.map((m, i) => {
           const cx = step * i + step / 2;

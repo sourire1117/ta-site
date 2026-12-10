@@ -81,7 +81,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
     { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live"), days: dailyOf((r) => r.category === "券商Live") },
   ].filter((s) => s.values.some((v) => v != null));
 
-  // 每月：考試花費、交易輔助軟體、PropFirm 出金（中間沒資料的月份補 0）
+  // 每月：考試花費、下單軟體／輔助程式、PropFirm 出金（中間沒資料的月份補 0）
   const barRows = R.filter((r) => isExam(r) || r.category === "交易輔助程式");
   const months: Month[] = [];
   if (barRows.length) {
@@ -98,7 +98,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
     months.push(...map.values());
   }
 
-  // 交易輔助軟體：每個軟體花了多少、幾筆、最近一次
+  // 下單軟體／輔助程式：每個軟體花了多少、幾筆、最近一次
   const softRows = R.filter((r) => r.category === "交易輔助程式");
 
   // 帳本裡出現過的公司（依使用次數排序），以及每家最常用的分類
@@ -134,11 +134,11 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
             <p className="sec-sub">只算考試費、重置費、其他費用和 PropFirm 出金，不含券商入出金</p>
               <ChartCard title="考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
-            <ChartCard title="每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" rangeText={rangeText} /></ChartCard>
+            <ChartCard title="每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是下單軟體／輔助程式訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" rangeText={rangeText} /></ChartCard>
             <CompanyCompare rows={R.filter(isExam).map((r) => ({ id: r.id, date: r.date, company: r.company, type: r.type, usd: r.usd, note: r.note ?? null }))} />
             {softRows.length ? (
               <>
-                <h2 className="sec-h">交易輔助軟體開銷</h2>
+                <h2 className="sec-h">下單軟體／輔助程式開銷</h2>
                 <p className="sec-sub">訂閱的看盤、跟單、分析工具。這些只算進「整體總盈虧」，不算進考試或券商</p>
                 <div className="card" style={{ marginTop: 14 }}>
                   <SoftwareSpend rows={softRows.map((r) => ({ date: r.date, company: r.company, usd: r.usd }))} months={allMonths} />
