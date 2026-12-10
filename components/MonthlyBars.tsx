@@ -1,11 +1,12 @@
 "use client";
+import { TWD_RATE } from "@/lib/constants";
 // 每月對比長條圖：可像 TradingView 一樣縮放、拖曳（純 SVG）
 import Zoomable from "./Zoomable";
 
 export type Month = { m: string; cost: number; soft: number; payout: number };
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US") + " USD";
-const twd = (v: number) => "NT$" + Math.round(v * 32).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
 const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : "$" + Math.round(v));
 
 export default function MonthlyBars({ months, costLabel, payoutLabel }: { months: Month[]; costLabel: string; payoutLabel: string }) {

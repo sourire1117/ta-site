@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { CATEGORIES, TYPES, signed, type Category, type RecType } from "@/lib/constants";
+import { CATEGORIES, TYPES, signed, typeOk, type Category, type RecType } from "@/lib/constants";
 
 export type NewRec = { date: string; company: string; category: Category; type: RecType; amount: number; account_size?: string; note?: string };
 
@@ -9,6 +9,7 @@ function clean(r: NewRec) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error("日期格式錯誤");
   if (!CATEGORIES.includes(r.category)) throw new Error("總分類錯誤");
   if (!TYPES.includes(r.type)) throw new Error("類型錯誤");
+  if (!typeOk(r.category, r.type)) throw new Error(`「${r.category}」不能選「${r.type}」（PropFirm 考試沒有餘額，餘額只用在券商 Live）`);
   const company = String(r.company || "").trim().slice(0, 80);
   if (!company) throw new Error("請填公司");
   const n = Number(r.amount);
@@ -45,4 +46,15 @@ export async function deleteRecord(id: string) {
   const { error } = await supabase.from("records").delete().eq("id", id);
   revalidatePath("/ledger");
   return error ? { error: error.message } : { ok: true };
+}
+
+export async function deleteRecords(ids: string[]) {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "請先登入" };
+  const list = ids.filter((x) => typeof x === "string").slice(0, 500);
+  if (!list.length) return { ok: true };
+  const { error } = await supabase.from("records").delete().in("id", list);
+  revalidatePath("/ledger");
+  return error ? { error: error.message } : { ok: true, n: list.length };
 }

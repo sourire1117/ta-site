@@ -1,5 +1,5 @@
 import { supabaseServer } from "@/lib/supabase/server";
-import { fmtTWD, fmtUSD, INCOME, type Rec } from "@/lib/constants";
+import { fmtTWD, fmtUSD, INCOME, staleIds, TWD_RATE, FX_UPDATED, type Rec } from "@/lib/constants";
 import MonthlyLine, { type MSeries } from "@/components/MonthlyLine";
 import MonthlyBars, { type Month } from "@/components/MonthlyBars";
 import SoftwareSpend from "@/components/SoftwareSpend";
@@ -28,7 +28,9 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
   const { data } = demo ? { data: DEMO } : await supabase.from("records").select("id,date,company,category,type,usd,account_size,note").order("date", { ascending: true }).limit(5000);
   const ALL = ((data ?? []) as Rec[]).map((r) => ({ ...r, usd: Number(r.usd) }));
   // 只看選定的時間範圍（月份含頭含尾）；曲線從範圍開頭的 0 開始算
-  const R = ALL.filter((r) => (!from || r.date.slice(0, 7) >= from) && (!to || r.date.slice(0, 7) <= to));
+  const stale = staleIds(ALL); // 被新餘額取代的舊餘額、考試裡誤填的餘額：不計入
+  const inRange = ALL.filter((r) => (!from || r.date.slice(0, 7) >= from) && (!to || r.date.slice(0, 7) <= to));
+  const R = inRange.filter((r) => !stale.has(r.id));
   const minYM = ALL[0]?.date.slice(0, 7) ?? "", maxYM = ALL[ALL.length - 1]?.date.slice(0, 7) ?? "";
   const rangeText = from || to ? `${from || minYM} ～ ${to || maxYM}` : "全部時間";
   const sum = (f: (r: Rec) => boolean) => R.filter(f).reduce((a, r) => a + r.usd, 0);
@@ -56,17 +58,24 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
     let acc = 0;
     return [0, ...allMonths.map((m) => (acc += byM.get(m) ?? 0))]; // 每條線都從第一個月的 0 開始
   };
+  // 每日累積（放大圖表時用）
+  const dailyOf = (f: (r: Rec) => boolean) => {
+    const byD = new Map<string, number>();
+    R.filter(f).forEach((r) => byD.set(r.date, (byD.get(r.date) ?? 0) + r.usd));
+    let acc = 0;
+    return [...byD.keys()].sort().map((d) => ({ d, v: (acc += byD.get(d)!) }));
+  };
   const axisMonths = startMonth ? ["起點", ...allMonths] : allMonths;
   const BLUE = "#4f7fd9", ORANGE = "#e0a24a", SLATE = "#7b8aa3";
-  const totalLine: MSeries[] = [{ name: "整體總盈虧", color: BLUE, values: monthly(() => true) }];
-  const examLine: MSeries[] = [{ name: "考試總盈虧", color: BLUE, values: monthly(isExam) }];
+  const totalLine: MSeries[] = [{ name: "整體總盈虧", color: BLUE, values: monthly(() => true), days: dailyOf(() => true) }];
+  const examLine: MSeries[] = [{ name: "考試總盈虧", color: BLUE, values: monthly(isExam), days: dailyOf(isExam) }];
   const cfdFut: MSeries[] = [
-    { name: "CFD考試", color: BLUE, values: monthly((r) => r.category === "CFD考試") },
-    { name: "期貨考試", color: ORANGE, values: monthly((r) => r.category === "期貨考試") },
+    { name: "CFD考試", color: BLUE, values: monthly((r) => r.category === "CFD考試"), days: dailyOf((r) => r.category === "CFD考試") },
+    { name: "期貨考試", color: ORANGE, values: monthly((r) => r.category === "期貨考試"), days: dailyOf((r) => r.category === "期貨考試") },
   ].filter((s) => s.values.some((v) => v != null));
   const splitLine: MSeries[] = [
-    { name: "考試", color: BLUE, values: monthly(isExam) },
-    { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live") },
+    { name: "考試", color: BLUE, values: monthly(isExam), days: dailyOf(isExam) },
+    { name: "券商", color: SLATE, values: monthly((r) => r.category === "券商Live"), days: dailyOf((r) => r.category === "券商Live") },
   ].filter((s) => s.values.some((v) => v != null));
 
   // 每月：考試花費、交易輔助軟體、PropFirm 出金（中間沒資料的月份補 0）
@@ -100,6 +109,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         <div className="wrap">
           {demo ? <div className="demo-badge"><span>DEMO</span>示範帳本</div> : null}
           <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-date">{today()}</span><span className="hero-name"><SkyIcon size={40} />又見面啦 ~ {who}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))}</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)}</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)}</span></>}</h1>
+          {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b> 台幣</div> : null}
           <p>考試費、重置費、訂閱費、入金、出金，全部記在同一條線上。</p>
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
         </div>
@@ -110,7 +120,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         <div className="grid3">
           <Tile label="考試總和" v={exam} hint="出金 − 考試費／重置費" />
           <Tile label="券商總和" v={broker} hint="出金＋目前餘額 − 入金" />
-          <Tile label="整體總盈虧" v={all} hint={`含訂閱費 ${fmtUSD(subs)} USD（${fmtTWD(subs)}）· 1 USD = 32 TWD`} />
+          <Tile label="整體總盈虧" v={all} hint={`含訂閱費 ${fmtUSD(subs)} USD（${fmtTWD(subs)}）· 1 USD = ${TWD_RATE} TWD（${FX_UPDATED.slice(5).replace("-", "/")} 更新）`} />
         </div>
         {R.length > 1 ? (
           <>
@@ -145,7 +155,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         )}
         <div className="card" style={{ marginTop: 18 }}>
           <h3 style={{ fontSize: 18, marginBottom: 8 }}>資金紀錄 <span className="mut" style={{ fontSize: 14, fontWeight: 400 }}>{rangeText}</span></h3>
-          <RecordTable rows={[...R].reverse()} incomeTypes={INCOME} demo={demo} />
+          <RecordTable rows={[...inRange].reverse()} stale={[...stale]} incomeTypes={INCOME} demo={demo} />
         </div>
       </div>
     </main>

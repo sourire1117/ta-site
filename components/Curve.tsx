@@ -1,10 +1,11 @@
+import { TWD_RATE } from "@/lib/constants";
 // 伺服器端畫的累積折線圖（純 SVG，不需要套件）。支援多條線，X 軸依日期。
 export type Series = { name: string; color: string; points: { d: string; v: number }[]; bold?: boolean };
 
 export const PALETTE = ["#8fb0d4", "#6fb3a1", "#cbb07a", "#d58a92", "#a99bd1", "#7fc4c9", "#d9a477", "#9fbf7a", "#c98bb9", "#b7c2cc", "#e0c36a", "#7d9fd8", "#c7a08e"];
 
 const fmt = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
-const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * 32).toLocaleString("en-US");
+const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US");
 
 export default function Curve({ series, height = 260 }: { series: Series[]; height?: number }) {
   const all = series.flatMap((s) => s.points);

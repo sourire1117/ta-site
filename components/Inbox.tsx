@@ -1,4 +1,5 @@
 "use client";
+import { TWD_RATE } from "@/lib/constants";
 import Icon from "@/components/Icon";
 // 通知：網站更新、論壇發布（TA 認證出金）、活動抽獎都在這裡。紅點＝上次打開之後的新訊息。
 import Link from "next/link";
@@ -61,7 +62,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                 const inner = i.p ? (
                   <>
                     <div style={{ fontSize: 14 }}><b>{i.p.trader}</b> 在 <b>{i.p.firm}</b> 出金</div>
-                    <div className="num" style={{ marginTop: 2 }}><span className="pos" style={{ fontWeight: 600 }}>{usd(i.p.amount_usd)} USD</span> <span className="mut" style={{ fontSize: 13 }}>NT${Math.round(i.p.amount_usd * 32).toLocaleString("en-US")}</span></div>
+                    <div className="num" style={{ marginTop: 2 }}><span className="pos" style={{ fontWeight: 600 }}>{usd(i.p.amount_usd)} USD</span> <span className="mut" style={{ fontSize: 13 }}>NT${Math.round(i.p.amount_usd * TWD_RATE).toLocaleString("en-US")}</span></div>
                     <div className="mut" style={{ fontSize: 12, marginTop: 2 }}>論壇發布 · ✔ TA 已認證 · {i.p.payout_date.slice(5).replace("-", "/")} · 在出金論壇查看 →</div>
                   </>
                 ) : (

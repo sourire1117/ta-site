@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CATEGORIES, TYPES, type Category, type RecType } from "@/lib/constants";
+import { CATEGORIES, TYPES, typeOk, type Category, type RecType } from "@/lib/constants";
 import { addRecords, type NewRec } from "./actions";
 
 // 匯入舊資料：欄位 日期, 公司, 總分類, 類型, 金額USD, 帳戶規模, 備註
@@ -30,7 +30,7 @@ export default function CsvImport() {
         const recs: NewRec[] = []; let bad = 0;
         for (const [date, company, category, type, usd, size, note] of rows) {
           const d = (date || "").trim().replace(/\//g, "-");
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !CATEGORIES.includes(category as Category) || !TYPES.includes(type as RecType) || !Number.isFinite(Number(usd))) { bad++; continue; }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !CATEGORIES.includes(category as Category) || !TYPES.includes(type as RecType) || !typeOk(category as Category, type as RecType) || !Number.isFinite(Number(usd))) { bad++; continue; }
           recs.push({ date: d, company, category: category as Category, type: type as RecType, amount: Number(usd), account_size: size, note });
         }
         let done = 0;

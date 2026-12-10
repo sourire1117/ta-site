@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
-import { CATEGORIES, TYPES } from "@/lib/constants";
+import { CATEGORIES, TYPES_BY_CAT, type Category } from "@/lib/constants";
 import { addRecords, type NewRec } from "./actions";
 
 type Row = NewRec & { confidence?: string; keep: boolean };
@@ -36,7 +36,14 @@ export default function AIUpload() {
     } finally { setBusy(false); }
   };
 
-  const set = (i: number, k: keyof Row, v: unknown) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const set = (i: number, k: keyof Row, v: unknown) => setRows((rs) => rs.map((r, j) => {
+    if (j !== i) return r;
+    const n = { ...r, [k]: v } as Row;
+    // 換分類時，類型若不適用（例如考試選了餘額）就換成該分類的第一個
+    const ok = TYPES_BY_CAT[n.category as Category] ?? [];
+    if (k === "category" && !ok.includes(n.type as never)) (n as Record<string, unknown>).type = ok[0];
+    return n;
+  }));
 
   return (
     <div className="card">
@@ -67,7 +74,7 @@ export default function AIUpload() {
                   <td><input type="date" value={r.date} onChange={(e) => set(i, "date", e.target.value)} /></td>
                   <td><input value={r.company} onChange={(e) => set(i, "company", e.target.value)} /></td>
                   <td><select value={r.category} onChange={(e) => set(i, "category", e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></td>
-                  <td><select value={r.type} onChange={(e) => set(i, "type", e.target.value)}>{TYPES.map((c) => <option key={c}>{c}</option>)}</select></td>
+                  <td><select value={r.type} onChange={(e) => set(i, "type", e.target.value)}>{(TYPES_BY_CAT[r.category as Category] ?? []).map((c) => <option key={c}>{c}</option>)}</select></td>
                   <td><input type="number" step="0.01" value={r.amount} onChange={(e) => set(i, "amount", Number(e.target.value))} style={{ textAlign: "right" }} /></td>
                 </tr>
               ))}

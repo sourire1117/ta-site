@@ -1,4 +1,5 @@
 "use client";
+import { TWD_RATE } from "@/lib/constants";
 import Icon from "@/components/Icon";
 // 倉位換算：帳戶資金 × 風險 ÷（停損距離 × 每口每單位價值）＝ 口數。另算止盈、盈虧比與 PropFirm 每日虧損還能錯幾次。
 import { useMemo, useState } from "react";
@@ -24,7 +25,7 @@ const PRESETS: Preset[] = [
 ];
 const GROUPS = ["外匯", "外匯 CFD", "期貨", "自訂"];
 const usd = (v: number) => "$" + (Number.isFinite(v) ? v : 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-const twd = (v: number) => "NT$" + Math.round((Number.isFinite(v) ? v : 0) * 32).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round((Number.isFinite(v) ? v : 0) * TWD_RATE).toLocaleString("en-US");
 const num = (s: string) => { const n = parseFloat(String(s).replace(/,/g, "")); return Number.isFinite(n) ? n : 0; };
 const unitWord = (u: string) => (u === "pips" ? "pips" : u === "點" ? "點" : u === "美元價差" ? "美元" : "單位");
 

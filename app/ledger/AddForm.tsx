@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { CATEGORIES, TYPES, type Category, type RecType } from "@/lib/constants";
+import { CATEGORIES, TYPES_BY_CAT, type Category, type RecType } from "@/lib/constants";
 import { addRecords } from "./actions";
 
 type Co = { name: string; category: string };
@@ -53,7 +53,7 @@ export default function AddForm({ companies }: { companies: Co[] }) {
           <div style={{ gridColumn: "1 / -1" }}><label htmlFor="newCompany">新公司名稱</label><input id="newCompany" name="newCompany" placeholder="例如 Apex Trader Funding" required /></div>
         ) : null}
         <div><label htmlFor="category">總分類</label><select id="category" value={cat} onChange={(e) => setCat(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-        <div><label htmlFor="type">類型</label><select id="type" name="type">{TYPES.map((c) => <option key={c}>{c}</option>)}</select></div>
+        <div><label htmlFor="type">類型</label><select id="type" name="type" key={cat}>{TYPES_BY_CAT[cat as Category].map((c) => <option key={c}>{c}</option>)}</select></div>
         <div><label htmlFor="amount">金額（美金，填正數就好）</label><input id="amount" name="amount" type="number" step="0.01" min="0" required /></div>
         <div><label htmlFor="size">帳戶規模</label><input id="size" name="size" placeholder="例如 100K" /></div>
       </div>

@@ -5,7 +5,7 @@
 export type Vis = { from: number; to: number }; // 目前看得到的範圍（0～1）
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-const MAX = 8;
+const MAX = 24;
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Zoomable({ height, axisWidth, axis, plot, start = "left" }: {

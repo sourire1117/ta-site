@@ -1,3 +1,4 @@
+import { TWD_RATE } from "@/lib/constants";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import Carousel from "@/components/Carousel";
@@ -83,7 +84,7 @@ export default async function Traders() {
                       <span className="ok-pill">✔ TA 已認證</span>
                     </div>
                     <div className="num pos" style={{ fontSize: 26, fontWeight: 700, margin: "8px 0 2px" }}>{usd(p.amount_usd)} <small style={{ fontSize: 13 }}>USD</small></div>
-                    <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * 32).toLocaleString("en-US")}</div>
+                    <div className="mut" style={{ fontSize: 13 }}>≈ NT${Math.round(p.amount_usd * TWD_RATE).toLocaleString("en-US")}</div>
                     <div className="mut meta-ic" style={{ fontSize: 13, marginTop: 8 }}><Icon name="building" size={14} />{p.firm}<Icon name="calendar" size={14} />{p.payout_date}</div>
                     {intro ? <Link href={`/traders/post/${intro}`} style={{ display: "inline-block", marginTop: 8, fontSize: 13 }}>看 {p.trader} 的自我介紹 →</Link> : null}
                   </article>

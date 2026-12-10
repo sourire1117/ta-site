@@ -1,11 +1,12 @@
 "use client";
+import { TWD_RATE } from "@/lib/constants";
 // 交易輔助軟體開銷：只會一直花錢，所以用「每月花了多少（依軟體堆疊）」＋「各軟體佔比」呈現，不畫盈虧曲線
 import Zoomable from "./Zoomable";
 
 type Row = { date: string; company: string; usd: number };
 const COLORS = ["#4f7fd9", "#e0a24a", "#5fb89a", "#a078d8", "#e58a95", "#5bb5c9", "#8a94a3", "#c9a227"];
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
-const twd = (v: number) => "NT$" + Math.round(v * 32).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
 
 export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: string[] }) {
   if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄。</p>;
