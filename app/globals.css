@@ -914,3 +914,42 @@ html[data-theme=dark] main svg rect[fill="rgba(120,140,170,.08)"]{fill:rgba(150,
 html:not([data-theme=dark]) .logo-txt small,html:not([data-theme=dark]) .logo-txt em{background:linear-gradient(100deg,#4d5a70 0%,#4d5a70 38%,#a98bff 47%,#ffffff 50%,#7fb0ff 53%,#4d5a70 62%,#4d5a70 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4.5s linear infinite}
 html:not([data-theme=dark]) .logo-txt em{animation-delay:.25s}
 @media (prefers-reduced-motion:reduce){html:not([data-theme=dark]) .logo-txt small,html:not([data-theme=dark]) .logo-txt em{animation:none}}
+/* 倉位換算「小提醒」卡 */
+.calc-tips{position:relative;overflow:hidden;border-left:3px solid #f5b82e}
+.calc-tips::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,84,.28),rgba(255,206,84,0) 70%);pointer-events:none}
+.calc-tips h3{display:flex;align-items:center;gap:12px;font-size:18px;margin-bottom:12px}
+.tips-bulb{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#ffd75e,#f5a524);color:#5a3a00;box-shadow:0 6px 18px rgba(245,165,36,.4),inset 0 1px 0 rgba(255,255,255,.6);animation:bulbGlow 2.8s ease-in-out infinite}
+@keyframes bulbGlow{0%,100%{box-shadow:0 6px 18px rgba(245,165,36,.35),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 6px 28px rgba(255,196,60,.7),inset 0 1px 0 rgba(255,255,255,.6)}}
+.calc-tips ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:tip}
+.calc-tips li{position:relative;padding:10px 12px 10px 44px;border-radius:12px;background:var(--soft);line-height:1.6;font-size:14px;counter-increment:tip}
+.calc-tips li::before{content:counter(tip);position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 "IBM Plex Mono",monospace;background:#fff3cf;color:#a46a00}
+.calc-tips li b{color:#c77700}
+html[data-theme=dark] .calc-tips li::before{background:rgba(255,206,84,.16);color:#ffd36b}
+html[data-theme=dark] .calc-tips li b{color:#ffcf5c}
+@media (prefers-reduced-motion:reduce){.tips-bulb{animation:none}}
+.calc-extra{grid-template-columns:1fr}
+/* 頁尾排版 */
+footer .foot-top{padding-bottom:20px}
+.foot-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding:24px 0}
+.foot-cols nav{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));column-gap:28px;row-gap:9px}
+.foot-cols nav h2{grid-column:1/-1}
+.foot-cols nav a{font-size:13.5px}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:12.5px;color:var(--mut)}
+.foot-risk{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--mut);opacity:.85}
+@media(max-width:700px){.foot-cols{grid-template-columns:1fr}.foot-bottom{flex-direction:column}}
+/* 倉位換算 1-2-3 步驟：放大、排版 */
+.calc-how{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;list-style:none;padding:0;margin:26px auto 0;max-width:900px}
+.calc-how li.how-step{display:flex;align-items:center;gap:14px;flex:1 1 240px;max-width:290px;padding:18px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(31,39,51,.06);text-align:left}
+.how-n{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--bg,#fff);font:600 22px/1 "IBM Plex Sans",sans-serif;font-style:normal}
+.calc-how li.how-step b{display:block;font-size:17px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.calc-how li.how-step span{display:block;font-size:13.5px;color:var(--mut);line-height:1.5}
+html[data-theme=dark] .how-n{background:#e8edf6;color:#0d1320}
+@media(max-width:700px){.calc-how li.how-step{max-width:none}}
+/* VERIFIED PAYOUT 標籤重新設計：金色實心徽章＋勾勾 */
+.tide-pop .pay-meta{gap:10px;margin-bottom:6px}
+.tide-pop .pay-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 6px!important;border:0!important;border-radius:999px;font:700 9.5px/1 "IBM Plex Sans",sans-serif;letter-spacing:.18em;color:#3b2a05!important;background:linear-gradient(110deg,#f7e08a 0%,#e2b24a 45%,#fff3c4 55%,#d9a23c 100%)!important;background-size:220% 100%!important;box-shadow:0 2px 10px rgba(214,160,50,.35),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:none!important;animation:tagShine 3.2s linear infinite}
+.tide-pop .pay-tag::before{content:"";width:13px;height:13px;border-radius:50%;background:#3b2a05 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f7e08a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/9px no-repeat}
+@keyframes tagShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.tide-pop .pay-date{font:500 11px/1 "IBM Plex Mono",monospace!important;letter-spacing:.12em;opacity:.7}
+html[data-theme=dark] .tide-pop .pay-tag{box-shadow:0 0 14px rgba(242,200,100,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){.tide-pop .pay-tag{animation:none}}

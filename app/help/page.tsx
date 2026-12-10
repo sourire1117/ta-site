@@ -104,7 +104,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
           </aside>
         </div>
 
-        <section className="lux-sec">
+        <section className="lux-sec" id="rules" style={{ scrollMarginTop: 90 }}>
           <div className="eyebrow">GUIDELINES</div>
           <h2 className="lux-h">使用規範</h2>
           <ol className="lux-rows">

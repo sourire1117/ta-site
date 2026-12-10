@@ -13,11 +13,11 @@ export default function Footer() {
         <div className="foot-cols">
           <nav aria-label="法律與政策">
             <h2>法律與政策</h2>
-            <Link href="/terms">服務條款</Link><Link href="/privacy">隱私權政策</Link><Link href="/refund">退款與訂閱政策</Link><Link href="/cookies">Cookie 政策</Link><Link href="/affiliate">折扣碼說明</Link>
+            <Link href="/terms">服務條款</Link><Link href="/privacy">隱私權政策</Link><Link href="/disclaimer">風險揭露與免責聲明</Link><Link href="/refund">退款與訂閱政策</Link><Link href="/cookies">Cookie 政策</Link><Link href="/affiliate">折扣碼說明</Link><Link href="/help#rules">論壇使用規範</Link>
           </nav>
           <nav aria-label="會員服務">
-            <h2>會員服務</h2>
-            <Link href="/account">帳戶與資料</Link><Link href="/help">聯絡我們</Link><Link href="/traders">出金論壇</Link><Link href="/calculator">倉位換算</Link>
+            <h2>網站功能</h2>
+            <Link href="/ledger">我的帳本</Link><Link href="/firms">交易大統整</Link><Link href="/traders">出金論壇</Link><Link href="/calculator">倉位換算</Link><Link href="/account">帳戶與資料</Link><Link href="/help">聯絡我們</Link>
           </nav>
           <div aria-label="聯絡方式">
             <h2>聯絡方式</h2>
@@ -29,9 +29,10 @@ export default function Footer() {
           </div>
         </div>
         <div className="foot-bottom">
-          <p style={{ margin: 0 }}>© 2026 TA Trading Assistant. All Rights Reserved. · 版本 {VERSION}</p>
-          <p style={{ margin: "4px 0 0" }}>營運者：TA Trading Assistant（正式營運後填入登記公司名稱及統編）</p>
+          <p style={{ margin: 0 }}>© 2026 TA Trading Assistant. All Rights Reserved.</p>
+          <p style={{ margin: 0 }}>營運者：TA Trading Assistant（個人經營） · 版本 {VERSION}</p>
         </div>
+        <p className="foot-risk">交易有風險，外匯、差價合約、期貨與加密貨幣可能損失全部資金。本站內容僅供資訊整理，不構成投資建議，詳見 <Link href="/disclaimer">風險揭露與免責聲明</Link>。</p>
       </div>
     </footer>
   );

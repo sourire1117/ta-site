@@ -11,6 +11,9 @@ export default function Cookies() {
       <ul>
         <li><b>必要 Cookie（登入）：</b>由 Supabase 設定，用來維持你的 Google 登入狀態。沒有它就無法使用帳本，因此無法關閉。登出後即失效。</li>
       </ul>
+      <ul>
+        <li><b>瀏覽器本機儲存（localStorage）：</b>記住你選的深色／淺色模式（ta-theme）、圖表收起或展開（ta-fold）等介面偏好，只存在你自己的瀏覽器，不會傳給本站伺服器。</li>
+      </ul>
       <p>目前本站<b>沒有使用</b>廣告追蹤、再行銷或第三方分析 Cookie。</p>
       <h2>三、第三方資源</h2>
       <ul>
