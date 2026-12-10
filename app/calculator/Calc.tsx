@@ -60,6 +60,10 @@ export default function Calc() {
   const [sl, setSl] = useState("2645");
   const [tp, setTp] = useState("10");
   const [dll, setDll] = useState("");
+  // 口數對照表：可以切換「金額」或「百分比」，五個數字都能自己改
+  const [qMode, setQMode] = useState<"usd" | "pct">("usd");
+  const [qUsd, setQUsd] = useState<string[] | null>(null); // null＝跟著目前風險自動帶
+  const [qPct, setQPct] = useState<string[]>(["1", "2", "3", "4", "5"]);
 
   const pick = (k: string) => { const n = PRESETS.find((x) => x.key === k)!; setPk(k); setPer(String(n.per)); };
   const lotWord = p.group === "期貨" ? "口" : "手";
@@ -77,9 +81,12 @@ export default function Calc() {
     const rr = dist > 0 && tpDist > 0 ? tpDist / dist : 0;
     const dllUsd = num(dll);
     const hits = dllUsd > 0 && actual > 0 ? Math.floor(dllUsd / actual) : 0;
-    const quick = [0.25, 0.5, 1, 2].map((pc) => { const ru = (bal * pc) / 100; const l = perLot > 0 ? Math.floor(ru / perLot / p.step + 1e-9) * p.step : 0; return { pc, ru, l }; });
+    const base = Math.max(50, Math.round(riskUsd / 50) * 50);
+    const autoUsd = [base - 100, base - 50, base, base + 50, base + 100].map((v) => String(Math.max(50, v)));
+    const vals = qMode === "usd" ? (qUsd ?? autoUsd) : qPct;
+    const quick = vals.map((v, i) => { const ru = qMode === "usd" ? num(v) : (bal * num(v)) / 100; const l = perLot > 0 ? Math.floor(ru / perLot / p.step + 1e-9) * p.step : 0; return { i, v, ru, l }; });
     return { riskUsd, dist, perLot, raw, lots, actual, profit, rr, hits, quick, pct: bal > 0 ? (actual / bal) * 100 : 0 };
-  }, [balance, mode, risk, stopMode, stop, entry, sl, per, p.step, tp, dll]);
+  }, [balance, mode, risk, stopMode, stop, entry, sl, per, p.step, tp, dll, qMode, qUsd, qPct]);
 
   const fmtLots = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: p.step < 1 ? 2 : 0 });
   const riskOver = r.raw > 0 && r.lots === 0;
@@ -99,7 +106,7 @@ export default function Calc() {
             {PRESETS.filter((x) => x.group === group).map((x) => <Chip key={x.key} on={pk === x.key} onClick={() => pick(x.key)}>{x.short}</Chip>)}
           </div>
           <p className="mut" style={{ fontSize: 13, margin: "10px 0 0", padding: "8px 10px", background: "var(--soft)", borderRadius: 10 }}><Icon name="info" size={14} className="ic-in" />️ {p.name}：{p.hint}</p>
-          <Field id="per" label={`每${lotWord}，價格動 1 ${unitWord(p.unit)}＝多少 USD`} suffix="USD" value={per} onChange={setPer} />
+          <Field id="per" label={`每${lotWord}價值：價格每動 1 ${unitWord(p.unit)}，1 ${lotWord}賺／賠多少 USD`} suffix={`USD／${lotWord}`} value={per} onChange={setPer} hint={<>選好商品會自動帶入，一般不用改。例如 {p.short} 填 {p.per}，代表持有 1 {lotWord}、價格動 1 {unitWord(p.unit)}，盈虧就是 ${Number(p.per).toLocaleString("en-US")} USD。不確定的話，到交易軟體的「商品規格」查合約大小。</>} />
         </section>
 
         <section className="card">
@@ -167,11 +174,26 @@ export default function Calc() {
         </section>
 
         <section className="card">
-          <h3 style={{ fontSize: 15, marginBottom: 6 }}>不同風險的口數對照</h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+            <h3 style={{ fontSize: 15, margin: 0 }}>不同風險的{lotWord}數對照</h3>
+            <div role="group" aria-label="風險單位" style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
+              <Chip on={qMode === "usd"} onClick={() => setQMode("usd")}>金額</Chip>
+              <Chip on={qMode === "pct"} onClick={() => setQMode("pct")}>百分比</Chip>
+            </div>
+          </div>
+          <p className="mut" style={{ fontSize: 12.5, margin: "0 0 6px" }}>{qMode === "usd" ? "這單願意虧多少 USD？五個數字都可以直接改。" : "佔帳戶資金的百分比，五個數字都可以直接改。"}停損距離用上面填的 {r.dist ? r.dist.toLocaleString("en-US") : "—"} {unitWord(p.unit)}。</p>
           <table>
-            <thead><tr><th>風險</th><th className="r">金額</th><th className="r">口數</th></tr></thead>
-            <tbody>{r.quick.map((q) => <tr key={q.pc}><td>{q.pc}%</td><td className="r num">{usd(q.ru)}</td><td className="r num" style={{ fontWeight: 600 }}>{fmtLots(q.l)} {lotWord}</td></tr>)}</tbody>
+            <thead><tr><th>{qMode === "usd" ? "願意虧（USD）" : "風險（%）"}</th><th className="r">{qMode === "usd" ? "佔帳戶" : "金額"}</th><th className="r">{lotWord}數</th></tr></thead>
+            <tbody>{r.quick.map((q) => (
+              <tr key={q.i}>
+                <td><input aria-label={`第 ${q.i + 1} 個${qMode === "usd" ? "金額" : "百分比"}`} inputMode="decimal" value={q.v} style={{ width: 110, margin: 0, padding: "6px 10px" }}
+                  onChange={(e) => { const v = e.target.value; if (qMode === "usd") { const base = r.quick.map((x) => x.v); base[q.i] = v; setQUsd(base); } else { const n = [...qPct]; n[q.i] = v; setQPct(n); } }} /></td>
+                <td className="r num">{qMode === "usd" ? (num(balance) > 0 ? ((q.ru / num(balance)) * 100).toFixed(2) + "%" : "—") : usd(q.ru)}</td>
+                <td className="r num" style={{ fontWeight: 600 }}>{fmtLots(q.l)} {lotWord}</td>
+              </tr>
+            ))}</tbody>
           </table>
+          {qMode === "usd" && qUsd ? <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => setQUsd(null)}>依目前風險重新帶入</button> : null}
           <div className="note">點差、手續費、滑價沒有算進去。考 PropFirm 時也要留意每日虧損與最大回撤。</div>
         </section>
       </div>

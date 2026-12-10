@@ -72,6 +72,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
         <nav aria-label="方案" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
           {f.programs.map((p, k) => <a key={p.name} href={`#p${k}`} className="btn sm">{p.name}</a>)}
         </nav>
+        {!f.programs.length ? <div className="card mut" style={{ marginTop: 12 }}>目前查不到這家的考試方案與價格，報名前請直接看官網。</div> : null}
         {f.programs.map((p, k) => (
           <section key={p.name} id={`p${k}`} className="card" style={{ marginTop: 12, scrollMarginTop: 90 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
