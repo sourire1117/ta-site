@@ -664,3 +664,17 @@ begin
 end $$;
 revoke all on function public.admin_comments() from public;
 grant execute on function public.admin_comments() to authenticated;
+-- 2026-12-10：官方回覆後 48 小時沒收到會員回信，自動視為已解決（會員就能再寄新的問題）
+create or replace function public.close_stale_tickets() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update public.contact_messages m set status = 'resolved', resolved_at = now()
+  where m.status = 'open'
+    and exists (select 1 from public.ticket_replies r where r.ticket_id = m.id)
+    and (select max(r.created_at) from public.ticket_replies r where r.ticket_id = m.id) < now() - interval '48 hours';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.close_stale_tickets() from public;
+grant execute on function public.close_stale_tickets() to anon, authenticated;

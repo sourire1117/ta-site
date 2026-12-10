@@ -12,6 +12,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export async function createTicket(t: { kind: string; email: string; body: string; files?: string[] }) {
   const supabase = await supabaseServer();
   const token = crypto.randomUUID();
+  await supabase.rpc("close_stale_tickets"); // 官方回覆後 48 小時沒回信的，先自動結案
   const { error } = await supabase.from("contact_messages").insert({ kind: t.kind, email: t.email, body: t.body, resolve_token: token, attachments: t.files ?? [] });
   if (error) {
     if (error.code === "23505") return { error: "你已經有一封問題正在處理中，我們回覆並結案後才能再寄下一封，請耐心等候 🙏" };
@@ -88,7 +89,7 @@ export async function mailReply(to: string, kind: string, original: string, repl
   const label = KIND_LABEL[kind] ?? kind;
   const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#1f2733">
 <div style="white-space:pre-wrap">${esc(reply)}</div>
-<p style="margin-top:22px;color:#6b7486;font-size:13px">${resolved ? "這個問題已經結案，之後有新問題歡迎再到網站右下角的客服寄訊息給我們" : "直接回覆這封信就可以繼續跟我們聯絡"}</p>
+<p style="margin-top:22px;color:#6b7486;font-size:13px">${resolved ? "這個問題已經結案，之後有新問題歡迎再到網站右下角的客服寄訊息給我們" : "直接回覆這封信就可以繼續跟我們聯絡。<b>48 小時內沒有收到你的回覆，會視為問題已解決</b>"}</p>
 <hr style="border:0;border-top:1px solid #e6e9f0;margin:18px 0">
 <p style="color:#8a94a3;font-size:12px;margin:0 0 6px">你原本的問題（${esc(label)}）：</p>
 <div style="white-space:pre-wrap;color:#8a94a3;font-size:13px;border-left:3px solid #e6e9f0;padding-left:12px">${esc(original)}</div>

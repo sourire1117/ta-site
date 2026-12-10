@@ -40,6 +40,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const supabase = await supabaseServer();
   const { data: isAdmin } = await supabase.rpc("is_site_admin");
   if (!isAdmin) notFound();
+  await supabase.rpc("close_stale_tickets");
 
   const match = (...xs: (string | null | undefined)[]) => !q || xs.some((x) => (x ?? "").toLowerCase().includes(q));
   let body: React.ReactNode = null;

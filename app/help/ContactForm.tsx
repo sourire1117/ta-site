@@ -16,6 +16,16 @@ export default function ContactForm({ initialType }: { initialType: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const [files, setFiles] = useState<MediaItem[]>([]);
+  const [sent, setSent] = useState(false);
+  if (sent) return (
+    <div className="card sent-ok">
+      <div className="sent-ic" aria-hidden="true">✓</div>
+      <b>已經送出，我們收到了！</b>
+      <p>請再麻煩留意 <b>Gmail 的最新訊息</b>，我們會用 Email 回覆你（最慢 12 小時內）</p>
+      <p className="sent-warn">官方回覆後 <b>48 小時內</b>沒有收到你的回信，會視為問題已解決</p>
+      <button type="button" className="btn light sm" onClick={() => { setSent(false); setMsg(""); }}>好的</button>
+    </div>
+  );
   return (
     <form
       className="card"
@@ -25,12 +35,12 @@ export default function ContactForm({ initialType }: { initialType: string }) {
         const f = new FormData(form);
         start(async () => {
           const r = await sendMessage({ kind: String(f.get("kind")), email: String(f.get("email")), body: String(f.get("body")), website: String(f.get("website") || ""), files: files.map((x) => x.path) });
-          setMsg(r.error ? "⚠ " + r.error : "已送出 ✓ 我們最慢 12 小時內會用 Email 回覆你，請耐心等候");
-          if (!r.error) { form.reset(); setFiles([]); }
+          setMsg(r.error ? "⚠ " + r.error : "");
+          if (!r.error) { form.reset(); setFiles([]); setSent(true); }
         });
       }}
     >
-      <div className="note" style={{ marginTop: 0, marginBottom: 6 }}><Icon name="info" size={15} className="ic-in" />我們會在<b>最慢 12 小時內</b>用 Email 回覆，請耐心稍候。每個人同時只能有一封信在處理中，回覆結案後才能再寄下一封</div>
+      <div className="note" style={{ marginTop: 0, marginBottom: 6 }}><Icon name="info" size={15} className="ic-in" />我們會在<b>最慢 12 小時內</b>用 Email 回覆，請耐心稍候。每個人同時只能有一封信在處理中；官方回覆後 48 小時沒收到你的回信，會視為問題已解決</div>
       <label htmlFor="kind">我是／我想詢問</label>
       <select id="kind" name="kind" defaultValue={initialType}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       <label htmlFor="email">聯絡 Email</label>

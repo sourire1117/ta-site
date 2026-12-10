@@ -1517,3 +1517,11 @@ html[data-theme=dark] .add2-no{background:#3b6fd8}
 html[data-theme=dark] .adm-kind.k-post{background:rgba(47,95,196,.25);color:#9dbcff}
 html[data-theme=dark] .adm-kind.k-intro{background:rgba(107,69,201,.25);color:#c9b5ff}
 html[data-theme=dark] .adm-kind.k-comment{background:rgba(31,122,87,.25);color:#7fe3b9}
+.sent-ok{display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 20px;animation:swIn .3s cubic-bezier(.2,1.2,.4,1)}
+.sent-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#1f8a62;color:#fff;font-size:28px;font-weight:700;box-shadow:0 8px 20px rgba(31,138,98,.3);animation:sentPop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes sentPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.sent-ok>b{font-size:17px}
+.sent-ok p{margin:0;font-size:14px;line-height:1.7;color:var(--ink)}
+.sent-warn{padding:8px 12px;border-radius:10px;background:#fff6e6;color:#8a5a00!important;font-size:13px!important}
+html[data-theme=dark] .sent-warn{background:rgba(255,180,0,.12);color:#ffd27a!important}
+.sw-pad .sent-ok{border:0;box-shadow:none;background:transparent}
