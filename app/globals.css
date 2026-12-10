@@ -708,3 +708,34 @@ html[data-theme=dark] .calc-res{background:linear-gradient(160deg,#1a2230 0%,#15
 html:not([data-theme=dark]) .logo img.logo-sign{filter:brightness(.62) contrast(1.35) saturate(1.2) drop-shadow(0 0 4px rgba(140,110,220,.25))}
 html:not([data-theme=dark]) .login-logo,html:not([data-theme=dark]) .hero-logo{filter:brightness(.62) contrast(1.35) saturate(1.2) drop-shadow(0 0 12px rgba(140,110,220,.25))!important}
 html:not([data-theme=dark]) .site-tide-ph{background:linear-gradient(180deg,#cfe3f4,#e4eff7 55%,#f5f8f7)}
+/* 信差帶著的字：跟著小鳥／流星移動（位置由動畫每格更新） */
+.tide-pop.carry{animation:none;transform:translate(-50%,0);transition:opacity .3s}
+.tide-pop.news{text-align:center}
+.tide-pop .ann{display:block;font-size:13.5px;margin:2px 0}
+.tide-pop .ann b{font-weight:600}
+.tide-pop.news > b.pos{font:500 16px/1.3 "IBM Plex Mono",ui-monospace,monospace}
+.tide-pop.adpop{border-color:#c9a55a;box-shadow:0 0 0 1px rgba(201,165,90,.25),0 6px 20px rgba(201,165,90,.25);text-align:center}
+.tide-pop.adpop .ad-tag{display:inline-block;margin-bottom:4px}
+.tide-pop.adpop .ad-badge{display:inline-block;margin-top:4px}
+/* 浮出來的字放在內容上面一層（不會被卡片擋住），但不擋滑鼠 */
+.tide-ov{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.tide-ov.is-bg{position:fixed;z-index:30}
+.tide-pop{max-width:280px}
+.tide-pop.carry{transition:opacity .5s}
+/* 聯絡方式：品牌色卡片 */
+.contact-cards{display:grid;gap:10px}
+.cc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
+.cc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.cc:hover{transform:translateY(-2px);box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 22%,transparent);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.cc-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--brand)}
+.cc-tx small{display:block;font-size:12px;letter-spacing:.12em;color:var(--mut)}
+.cc-tx b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.cc-tag{font-size:12px;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.cc-discord{--brand:#5865f2}
+.cc-mail{--brand:#ea4335}
+.cc-ig{--brand:#d62976}
+.cc-ig .cc-ic{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.lux-lock .cc-ic.lock{background:linear-gradient(135deg,#2c3a55,#15181d)}
+html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8db0f2,#5b7fd0)}
+.lux-lock{border-left:4px solid #2c3a55}
+.brand-slogan{font-weight:300;letter-spacing:.18em!important;color:var(--ink)!important;opacity:.78}

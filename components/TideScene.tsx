@@ -7,9 +7,15 @@
 // mode="hero"：登入頁滿版；mode="bg"：全站背景（海在畫面下方、比較安靜）。
 // 淺色模式是清晨的海，深色模式是夜晚的海，會跟著設定即時切換。
 import { useEffect, useRef, useState } from "react";
+import ADS from "@/data/ads.json";
+
+type Ad = { active: boolean; brand: string; text: string; code: string; badge: string; href: string };
+const AD_LIST = (ADS.ads as Ad[]).filter((a) => a.active);
 
 export type TideRec = { date: string; company: string; type: string; usd: number };
-type Pop = { id: number; x: number; y: number; r?: TideRec; q?: [string, string]; big: boolean };
+// 出金公告：TA 認證過的出金（誰在哪家出金多少）
+export type TideNews = { trader: string; firm: string; usd: number; date: string };
+type Pop = { id: number; x: number; y: number; r?: TideRec; q?: [string, string]; a?: TideNews; big: boolean };
 // 流星帶來的交易名言
 const SAYINGS: [string, string][] = [
   ["好交易的三個要素：停損、停損、還是停損。", "艾德・斯科塔"],
@@ -35,9 +41,11 @@ const LIGHT: Pal[] = [
 ];
 const usd = (v: number) => (v < 0 ? "−" : "+") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 
-export default function TideScene({ records, mode = "hero" }: { records: TideRec[]; mode?: "hero" | "bg" }) {
+export default function TideScene({ records, news = [], mode = "hero" }: { records: TideRec[]; news?: TideNews[]; mode?: "hero" | "bg" }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [pops, setPops] = useState<Pop[]>([]);
+  const carryRef = useRef<HTMLDivElement>(null);
+  const [carry, setCarry] = useState<{ a?: TideNews; q?: [string, string]; ad?: Ad } | null>(null);
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
@@ -62,11 +70,13 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
     const t0 = performance.now();
     let surge = 0;
     // 火柴人的動作：fish＝靜靜釣魚、sad＝懊惱抱頭、catch＝把魚釣上來歡呼
-    let act: { k: "fish" | "sad" | "catch" | "wet"; at: number } = { k: "fish", at: 0 };
+    let act: { k: "fish" | "sad" | "catch" | "wet" | "cast"; at: number } = { k: "fish", at: 0 };
     let splash = 0; // 打上岸的浪花（淋濕火柴人）
-    let meteor: { at: number; x: number; y: number } | null = null; // 流星
+    let meteor: { at: number; x: number; y: number; dur: number } | null = null; // 信差：白天小鳥、晚上流星
+    const shooting: { at: number; x: number; y: number }[] = [];
+    let lastShoot = 0;
     const resets = records.filter((r) => r.type === "重置費");
-    type Fish = { x: number; start: number; dur: number; h: number; dir: number; rec: TideRec; shown: boolean };
+    type Fish = { x: number; start: number; dur: number; h: number; dir: number; rec?: TideRec; q?: [string, string]; big?: boolean; shown: boolean };
     const fish: Fish[] = [];
     const resize = () => {
       const d = Math.min(bg ? 1.5 : 2, devicePixelRatio || 1);
@@ -75,6 +85,8 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
     };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(c);
+    // 字盡量出現在左右兩側（避開中間的內容欄 1180px）；畫面太窄時靠邊
+    const side = (right: boolean) => { const g = Math.max(0, (W - 1180) / 2); const x = g > 210 ? (right ? W - g / 2 : g / 2) : right ? W - 120 : 120; return x / W; };
     const yAt = (k: number, x: number, t: number) => {
       const L = layers[k];
       let y = H * L.base;
@@ -82,97 +94,112 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
       if (surge > 0 && k >= 2) { const cx = W * (1.05 - (1 - surge) * 0.9); y -= surge * (bg ? 60 : 90) * Math.exp(-(((x - cx) / (W * 0.12)) ** 2)); }
       return y;
     };
+    // 火柴人的姿勢在幾個動作之間平滑過渡（不會一格跳到下一格）
+    const lerp = (a: number, b: number, w: number) => a + (b - a) * w;
+    const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+    type Pose = { lean: number; hx: number; hy: number; tx: number; ty: number; ox: number; oy: number; headDy: number };
+    const POSES: Record<string, Pose> = {
+      fish: { lean: 2, hx: 14, hy: 10, tx: 84, ty: -36, ox: 12, oy: 13, headDy: 0 },
+      sad: { lean: 11, hx: 14, hy: 12, tx: 76, ty: 22, ox: -4, oy: -16, headDy: 4 },
+      catch: { lean: -5, hx: 5, hy: -22, tx: 54, ty: -88, ox: -13, oy: -25, headDy: -2 },
+      wet: { lean: 4, hx: 13, hy: 8, tx: 80, ty: -30, ox: -8, oy: -22, headDy: 1 },
+      cast: { lean: -6, hx: 6, hy: -12, tx: -26, ty: -82, ox: 8, oy: -6, headDy: -1 },
+    };
+    const DUR: Record<string, number> = { sad: 2.6, catch: 3.4, wet: 3.2, cast: 1.4 };
+    let nextIdle = 9 + Math.random() * 6; // 偶爾自己甩竿、轉頭看看
     const stick = (t: number) => {
-      const gx = W * (bg ? 0.07 : 0.14), gy = H * (top + 0.02);
-      // 石頭
-      ctx.fillStyle = isDark() ? P.rock : P.rock;
-      ctx.beginPath(); ctx.moveTo(0, gy + 18); ctx.quadraticCurveTo(gx - 40, gy - 6, gx + 34, gy + 4); ctx.quadraticCurveTo(gx + 70, gy + 12, gx + 90, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-      const s = bg ? Math.max(0.8, Math.min(1.2, H / 800)) : Math.max(1, Math.min(1.6, H / 600));
-      const since = t - act.at;
-      if (act.k !== "fish" && since > (act.k === "catch" ? 3.4 : act.k === "wet" ? 3.2 : 2.6)) act = { k: "fish", at: t };
+      const gx = W * (bg ? 0.08 : 0.14), gy = H * (top - 0.035);
+      // 石頭（比海面高一點，火柴人坐在石頭上、背景是天空，比較清楚）
+      ctx.fillStyle = P.rock;
+      ctx.beginPath(); ctx.moveTo(0, gy + 6); ctx.quadraticCurveTo(gx - 30, gy - 16, gx + 30, gy - 2); ctx.quadraticCurveTo(gx + 62, gy + 6, gx + 74, gy + 40); ctx.quadraticCurveTo(gx + 96, gy + 90, gx + 110, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      const s = bg ? Math.max(0.85, Math.min(1.25, H / 760)) : Math.max(1, Math.min(1.6, H / 600));
+      let since = t - act.at;
+      if (act.k !== "fish" && since > DUR[act.k]) { act = { k: "fish", at: t }; since = 0; nextIdle = t + 9 + Math.random() * 6; }
+      if (act.k === "fish" && t > nextIdle) { act = { k: "cast", at: t }; since = 0; }
       const k = act.k;
-      // 坐在石頭邊緣，腳垂下來
-      const hipX = gx + 24, hipY = gy - 2;
-      const breathe = Math.sin(t * 1.2) * 0.8;
-      const sadBob = k === "sad" ? Math.sin(since * 9) * 1.5 * Math.max(0, 1 - since / 2.6) : k === "wet" ? Math.sin(since * 40) * 1.6 * Math.max(0, 1 - since / 1.6) : 0; // 淋濕時甩頭
-      const jump = k === "catch" ? Math.max(0, Math.sin(Math.min(since, 1.2) * Math.PI / 1.2)) * 8 * s : 0;
-      const lean = k === "sad" ? 10 * s : k === "catch" ? -4 * s : 2 * s;
+      // 進入動作 0.35 秒、離開前 0.45 秒做平滑過渡
+      const w = k === "fish" ? 0 : k === "cast" ? Math.sin(Math.min(1, since / DUR.cast) * Math.PI) : ease(since / 0.35) * ease((DUR[k] - since) / 0.45);
+      const A = POSES.fish, B = POSES[k];
+      const Q = (key: keyof Pose) => lerp(A[key], B[key], w);
+      const hipX = gx + 22, hipY = gy - 6;
+      const breathe = Math.sin(t * 1.3) * 1.1 * s;
+      const shake = k === "wet" ? Math.sin(since * 38) * 2 * s * Math.max(0, 1 - since / 1.4) : k === "sad" ? Math.sin(since * 8) * 1.2 * s * w : 0;
+      const jump = k === "catch" ? Math.max(0, Math.sin(Math.min(since, 1.3) * Math.PI / 1.3)) * 9 * s : 0;
+      const look = k === "fish" ? Math.sin(t * 0.35) * 2.2 * s : 0; // 閒著時慢慢轉頭看海
+      const lean = Q("lean") * s;
       const neck = { x: hipX + lean * 0.6, y: hipY - 34 * s + breathe - jump };
-      const head = { x: neck.x + lean * 0.5 + sadBob, y: neck.y - 11 * s + (k === "sad" ? 4 * s : 0) };
-      ctx.save();
-      ctx.strokeStyle = P.ink; ctx.lineWidth = 3 * s; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
-      // 頭與身體
-      ctx.beginPath(); ctx.arc(head.x, head.y, 8.5 * s, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(neck.x, neck.y); ctx.lineTo(hipX, hipY - jump);
-      // 腳：坐姿，膝蓋向前、小腿垂下石頭邊
-      const knee = { x: hipX + 16 * s, y: hipY - 2 * s - jump };
-      const swing = Math.sin(t * 1.6) * 3 * s;
-      ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + 2 * s + swing, knee.y + 18 * s);
-      ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x - 3 * s, knee.y + 1 * s); ctx.lineTo(knee.x - 1 * s - swing, knee.y + 19 * s);
+      const head = { x: neck.x + lean * 0.5 + shake + look, y: neck.y - 11 * s + Q("headDy") * s };
       const sh = { x: neck.x + 1 * s, y: neck.y + 6 * s };
-      // 釣竿根部（手的位置）與竿尖
-      let hand = { x: sh.x + 14 * s, y: sh.y + 10 * s };
-      let tip = { x: hand.x + 70 * s, y: hand.y - 46 * s };
-      if (k === "fish") {
-        const nib = Math.sin(t * 2.3) * 2 * s; tip = { x: tip.x, y: tip.y + nib };
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(hand.x, hand.y);
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(hand.x - 2 * s, hand.y + 3 * s);
-      } else if (k === "sad") {
-        // 一手抱頭、一手還握著竿子（竿子垂下）
-        tip = { x: hand.x + 62 * s, y: hand.y + 8 * s };
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - 6 * s, sh.y - 6 * s); ctx.lineTo(head.x - 4 * s, head.y - 6 * s);
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(hand.x, hand.y);
-      } else {
-        // 釣到了：雙手高舉竿子
-        hand = { x: sh.x + 4 * s, y: sh.y - 22 * s };
-        tip = { x: hand.x + 50 * s, y: hand.y - 64 * s };
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(hand.x, hand.y);
-        ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - 12 * s, sh.y - 24 * s);
-      }
-      ctx.stroke();
-      // 釣竿
-      ctx.lineWidth = 2 * s; ctx.shadowBlur = P.glow * 0.6;
-      ctx.beginPath(); ctx.moveTo(hand.x - 6 * s, hand.y + 4 * s);
-      if (k === "catch") ctx.quadraticCurveTo(hand.x + 36 * s, hand.y - 60 * s, tip.x, tip.y); // 竿子被魚拉彎
-      else ctx.lineTo(tip.x, tip.y);
-      ctx.stroke();
-      // 釣線
-      ctx.lineWidth = 1; ctx.globalAlpha = 0.75; ctx.shadowBlur = 0;
-      if (k === "catch") {
+      const hand = { x: sh.x + Q("hx") * s, y: sh.y + Q("hy") * s };
+      const nib = k === "fish" ? Math.sin(t * 2.3) * 2.2 * s + Math.max(0, Math.sin(t * 0.9) - 0.92) * 40 * s : 0; // 偶爾有魚輕咬
+      const tip = { x: hand.x + Q("tx") * s, y: hand.y + Q("ty") * s + nib };
+      const other = { x: sh.x + Q("ox") * s + (k === "wet" ? Math.sin(since * 20) * 3 * s : 0), y: sh.y + Q("oy") * s };
+      const knee = { x: hipX + 16 * s, y: hipY - 2 * s - jump };
+      const swing = Math.sin(t * 1.7) * 3.5 * s;
+      const drawBody = () => {
+        ctx.beginPath(); ctx.arc(head.x, head.y, 8.5 * s, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(neck.x, neck.y); ctx.quadraticCurveTo(hipX + lean * 0.4, (neck.y + hipY) / 2, hipX, hipY - jump);
+        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + 2 * s + swing, knee.y + 18 * s);
+        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x - 3 * s, knee.y + 1 * s); ctx.lineTo(knee.x - 1 * s - swing * 0.8, knee.y + 19 * s);
+        ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + hand.x) / 2 - 2 * s, (sh.y + hand.y) / 2 + 3 * s, hand.x, hand.y);
+        ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + other.x) / 2 + 2 * s, (sh.y + other.y) / 2 + 3 * s, other.x, other.y);
+        ctx.stroke();
+        // 漁夫帽
+        ctx.beginPath(); ctx.moveTo(head.x - 13 * s, head.y - 5 * s); ctx.quadraticCurveTo(head.x, head.y - 9 * s, head.x + 13 * s, head.y - 5 * s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(head.x - 7 * s, head.y - 7 * s); ctx.quadraticCurveTo(head.x - 6 * s, head.y - 15 * s, head.x, head.y - 15 * s); ctx.quadraticCurveTo(head.x + 6 * s, head.y - 15 * s, head.x + 7 * s, head.y - 7 * s); ctx.stroke();
+        // 釣竿
+        ctx.save(); ctx.lineWidth = 2 * s;
+        ctx.beginPath(); ctx.moveTo(hand.x - 6 * s, hand.y + 4 * s);
+        const bend = k === "catch" ? 22 * s * w : 0;
+        ctx.quadraticCurveTo((hand.x + tip.x) / 2 - bend, (hand.y + tip.y) / 2 - bend * 0.4, tip.x, tip.y);
+        ctx.stroke(); ctx.restore();
+      };
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // 白天先畫一圈淡白的外框，讓火柴人跟海面分開
+      if (!isDark()) { ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 7 * s; drawBody(); }
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 3 * s; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
+      drawBody();
+      // 釣線、浮標或釣到的魚
+      ctx.lineWidth = 1; ctx.globalAlpha = 0.8; ctx.shadowBlur = 0;
+      if (k === "catch" && w > 0.3) {
         const sw = Math.sin(since * 6) * 10 * s;
         const fy = tip.y + 34 * s, fxp = tip.x + sw;
         ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(fxp, fy); ctx.stroke();
         ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
-        ctx.save(); ctx.translate(fxp, fy + 10 * s); ctx.rotate(Math.PI / 2 + Math.sin(since * 8) * 0.4);
+        ctx.save(); ctx.translate(fxp, fy + 10 * s); ctx.rotate(Math.PI / 2 + Math.sin(since * 8) * 0.45);
         ctx.beginPath(); ctx.ellipse(0, 0, 12 * s, 4.6 * s, 0, 0, 6.28); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(-18 * s, -6 * s); ctx.lineTo(-18 * s, 6 * s); ctx.closePath(); ctx.fill();
         ctx.restore();
       } else {
-        const wx = tip.x + 26 * s, wy = yAt(0, tip.x + 26 * s, t);
-        ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo(tip.x + 18 * s, (tip.y + wy) / 2 + 14 * s, wx, wy); ctx.stroke();
-        ctx.globalAlpha = 0.9; ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(wx, wy - 1, 1.8 * s, 0, 6.28); ctx.fill(); // 浮標
+        const wx = tip.x + 30 * s, wy = yAt(0, tip.x + 30 * s, t);
+        ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo(tip.x + 20 * s, (tip.y + wy) / 2 + 14 * s, wx, wy); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = "#e5484d"; ctx.beginPath(); ctx.arc(wx, wy - 2, 2.4 * s, 0, 6.28); ctx.fill(); // 紅色浮標
       }
       ctx.restore();
-      // 淋濕：頭上和竿子滴水、身上的水珠
+      const bubble = (txt: string, life: number) => {
+        if (since > life) return;
+        ctx.save(); ctx.globalAlpha = Math.min(1, since * 4) * Math.max(0, 1 - since / life);
+        ctx.font = `600 ${12.5 * s}px "Noto Sans TC", sans-serif`;
+        const tw = ctx.measureText(txt).width, bx = head.x + 14 * s, by = head.y - 30 * s - since * 4;
+        ctx.fillStyle = isDark() ? "rgba(10,14,22,.8)" : "rgba(255,255,255,.95)"; ctx.strokeStyle = isDark() ? "rgba(220,232,255,.4)" : "rgba(30,36,46,.25)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(bx, by - 13 * s, tw + 14 * s, 20 * s, 8 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.ink; ctx.fillText(txt, bx + 7 * s, by + 2 * s);
+        ctx.restore();
+      };
       if (k === "wet") {
-        ctx.save(); ctx.fillStyle = isDark() ? "rgba(190,215,255,.9)" : "rgba(60,110,170,.75)";
-        for (let i = 0; i < 9; i++) {
-          const ph = (since * 1.4 + i * 0.37) % 1;
-          const dx = head.x + (i - 4) * 3.2 * s, dy = head.y + 6 * s + ph * 46 * s;
+        ctx.save(); ctx.fillStyle = isDark() ? "rgba(190,215,255,.95)" : "rgba(40,100,170,.85)";
+        for (let i = 0; i < 12; i++) {
+          const ph = (since * 1.5 + i * 0.29) % 1;
+          const dx = head.x + (i - 6) * 3 * s, dy = head.y + 4 * s + ph * 50 * s;
           ctx.globalAlpha = Math.max(0, 1 - since / 3.2) * (1 - ph);
-          ctx.beginPath(); ctx.ellipse(dx, dy, 1.3 * s, 2.4 * s, 0, 0, 6.28); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(dx, dy, 1.4 * s, 2.6 * s, 0, 0, 6.28); ctx.fill();
         }
-        ctx.globalAlpha = Math.max(0, 1 - since / 2.4); ctx.fillStyle = P.ink;
-        ctx.font = `${12 * s}px "Noto Sans TC", sans-serif`; ctx.fillText("全濕了…", head.x + 12 * s, head.y - 14 * s - since * 5);
         ctx.restore();
+        bubble("全濕了…", 2.6);
       }
-      // 懊惱時頭上冒出的小字
-      if (k === "sad" && since < 2.2) {
-        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - since / 2.2); ctx.fillStyle = P.ink;
-        ctx.font = `${12 * s}px "Noto Sans TC", sans-serif`; ctx.fillText("唉…", head.x + 10 * s, head.y - 14 * s - since * 6);
-        ctx.restore();
-      }
+      if (k === "sad") bubble("唉…又一筆", 2.3);
+      if (k === "catch") bubble("上魚啦！", 2.8);
     };
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
@@ -184,26 +211,37 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       if (P.stars) for (const st of stars) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 0.8 + st.t); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, 6.28); ctx.fill(); }
       ctx.globalAlpha = 1;
+      // 背景的小流星（晚上，不帶字）
+      if (isDark()) for (const sm of shooting) {
+        const p = (t - sm.at) / 0.9; if (p < 0 || p > 1) continue;
+        const hx = sm.x - p * W * 0.22, hy = sm.y + p * H * 0.12;
+        const gr = ctx.createLinearGradient(hx, hy, hx + 80, hy - 44); gr.addColorStop(0, `rgba(255,255,255,${0.8 * (1 - p)})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = gr; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 80, hy - 44); ctx.stroke();
+      }
       if (meteor) {
-        const p = (t - meteor.at) / 1.1;
-        if (p > 1) meteor = null;
-        else if (!isDark()) {
-          // 白天：一隻小鳥飛過來，叼著紙條帶來名言
-          const hx = meteor.x - p * W * 0.28, hy = meteor.y + p * H * 0.16 + Math.sin(p * 12) * 3;
-          const w = 13 + Math.sin(t * 14) * 5;
-          ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(hx - w, hy - 2); ctx.quadraticCurveTo(hx - w / 2, hy - 9, hx, hy); ctx.quadraticCurveTo(hx + w / 2, hy - 9, hx + w, hy - 2); ctx.stroke();
-          ctx.fillStyle = "#fffaf0"; ctx.strokeStyle = "rgba(30,36,46,.5)"; ctx.lineWidth = 1;
-          ctx.fillRect(hx - 5, hy + 4, 10, 7); ctx.strokeRect(hx - 5, hy + 4, 10, 7);
-        } else {
-          const hx = meteor.x - p * W * 0.28, hy = meteor.y + p * H * 0.16;
-          const gr = ctx.createLinearGradient(hx, hy, hx + 120, hy - 68);
-          const col = isDark() ? "255,255,255" : "255,214,140";
-          gr.addColorStop(0, `rgba(${col},${0.95 * (1 - p * 0.6)})`); gr.addColorStop(1, `rgba(${col},0)`);
-          ctx.strokeStyle = gr; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 120, hy - 68); ctx.stroke();
-          ctx.fillStyle = `rgba(${col},1)`; ctx.shadowColor = `rgba(${col},1)`; ctx.shadowBlur = 12;
-          ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
+        // 信差慢慢飛過（約 6 秒），字跟著一起移動
+        const p = (t - meteor.at) / meteor.dur;
+        const el = carryRef.current;
+        if (p > 1) { meteor = null; if (el) el.style.opacity = "0"; setCarry(null); }
+        else {
+          const hx = meteor.x - p * (W + 120), hy = meteor.y + p * H * 0.05 + (isDark() ? 0 : Math.sin(t * 2.4) * 6); // 等速慢慢飛過整個畫面上方
+          if (el) { el.style.left = `${hx}px`; el.style.top = `${hy + 20}px`; el.style.opacity = String(Math.min(1, p * 6, (1 - p) * 6)); }
+          if (!isDark()) {
+            // 白天：一隻小鳥叼著紙條飛過
+            const w = 15 + Math.sin(t * 9) * 6;
+            ctx.strokeStyle = P.ink; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(hx - w, hy - 2); ctx.quadraticCurveTo(hx - w / 2, hy - 10, hx, hy); ctx.quadraticCurveTo(hx + w / 2, hy - 10, hx + w, hy - 2); ctx.stroke();
+            ctx.strokeStyle = "rgba(30,36,46,.45)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 12); ctx.stroke();
+          } else {
+            // 晚上：一顆流星拖著長長的尾巴
+            const gr = ctx.createLinearGradient(hx, hy, hx + 170, hy - 50);
+            gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.strokeStyle = gr; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 170, hy - 50); ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 16;
+            ctx.beginPath(); ctx.arc(hx, hy, 3, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 14); ctx.stroke();
+          }
         }
       }
       const mx = W * 0.8, my = H * (bg ? 0.16 : 0.2);
@@ -227,14 +265,20 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
         if (p < 0 || p > 1) continue;
         const x = f.x + f.dir * p * 70, y = yAt(1, f.x, t) - Math.sin(p * Math.PI) * f.h;
         const ang = Math.atan2(-Math.cos(p * Math.PI) * f.h * Math.PI, f.dir * 70);
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
         ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow ? 10 : 0;
         ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.2, 0, 0, 6.28); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-17, -6); ctx.lineTo(-17, 6); ctx.closePath(); ctx.fill();
         ctx.restore();
         if (!f.shown && p > 0.45) {
-          f.shown = true; act = { k: "sad", at: t }; // 魚跑了＝又花了一筆考試費，火柴人懊惱
-          const pid = ++id; setPops((ps) => [...ps.slice(-2), { id: pid, x: x / W, y: (y - 18) / H, r: f.rec, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 3600);
+          f.shown = true;
+          const pid = ++id;
+          if (f.big) { // 大魚跳起來說一句名言
+            setPops((ps) => [...ps.slice(-2), { id: pid, x: side(true), y: Math.min(top - 0.1, (y - 30) / H), q: f.q, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 6000);
+          } else { // 小魚跑了＝又花了一筆考試費，火柴人懊惱
+            act = { k: "sad", at: t };
+            setPops((ps) => [...ps.slice(-2), { id: pid, x: side(true), y: Math.min(top - 0.06, (y - 18) / H), r: f.rec, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4000);
+          }
         }
       }
       for (let k = 0; k < layers.length; k++) {
@@ -250,21 +294,38 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
         ctx.fillStyle = `rgba(${P.foam},${surge * 0.8})`;
         for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI; const r = 30 + (i % 5) * 9; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r - 10, yAt(3, cx, t) - Math.sin(a) * r * 0.6 * surge, 1.8 + (i % 3), 0, 6.28); ctx.fill(); }
       }
+      // 浪打上石頭：先有一道明顯的浪捲起來拍向石頭，再噴出浪花淋在火柴人身上
+      const crestX = W * (bg ? 0.08 : 0.14) + 96, crestY = H * top;
+      const sp = 1 - splash; // 0→1
       if (splash > 0.02) {
-        // 浪打上石頭：一道白色浪花往左上噴，落在火柴人身上
-        const sx = W * (bg ? 0.07 : 0.14) + 60, sy = H * (top + 0.02);
-        const ph = 1 - splash;
-        ctx.save(); ctx.fillStyle = `rgba(${P.foam},${Math.min(1, splash * 1.4) * (isDark() ? 0.85 : 0.95)})`;
-        if (!isDark()) { ctx.strokeStyle = "rgba(120,150,185,.45)"; ctx.lineWidth = 0.8; }
-        for (let i = 0; i < 46; i++) {
-          const a = Math.PI * (0.55 + (i / 46) * 0.4), v = 70 + (i % 7) * 18;
-          const px = sx + Math.cos(a) * v * ph * 1.4, py = sy - Math.sin(a) * v * ph * 1.6 + 120 * ph * ph;
-          ctx.beginPath(); ctx.arc(px, py, 1.6 + (i % 4), 0, 6.28); ctx.fill(); if (!isDark()) ctx.stroke();
-        }
+        const rise = Math.sin(Math.min(1, sp / 0.55) * Math.PI) * (bg ? 95 : 130); // 浪的高度
+        ctx.save();
+        ctx.fillStyle = P.sea[3]; ctx.strokeStyle = isDark() ? "rgba(225,235,255,.8)" : "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(crestX + 160, crestY + 30);
+        ctx.quadraticCurveTo(crestX + 70, crestY + 10, crestX + 30, crestY - rise * 0.75);
+        ctx.quadraticCurveTo(crestX + 10, crestY - rise * 1.05, crestX - 20, crestY - rise * 0.9); // 浪頭往石頭捲
+        ctx.quadraticCurveTo(crestX - 4, crestY - rise * 0.62, crestX + 8, crestY - rise * 0.5);
+        ctx.quadraticCurveTo(crestX + 10, crestY, crestX - 10, crestY + 40);
+        ctx.lineTo(crestX + 160, crestY + 40); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(crestX + 120, crestY + 18); ctx.quadraticCurveTo(crestX + 60, crestY, crestX + 30, crestY - rise * 0.75); ctx.quadraticCurveTo(crestX + 10, crestY - rise * 1.05, crestX - 20, crestY - rise * 0.9); ctx.stroke();
         ctx.restore();
       }
       stick(t);
-      splash = Math.max(0, splash - 0.012);
+      if (splash > 0.02 && sp > 0.3) {
+        // 浪花噴上來，落在火柴人身上
+        const ph = (sp - 0.3) / 0.7;
+        ctx.save(); ctx.fillStyle = `rgba(${P.foam},${Math.min(1, (1 - ph) * 1.6)})`;
+        if (!isDark()) { ctx.strokeStyle = "rgba(70,110,160,.55)"; ctx.lineWidth = 1; }
+        for (let i = 0; i < 60; i++) {
+          const a = Math.PI * (0.5 + (i / 60) * 0.45), v = 60 + (i % 7) * 20;
+          const px = crestX - 20 + Math.cos(a) * v * ph * 1.3, py = crestY - (bg ? 80 : 110) - Math.sin(a) * v * ph * 0.9 + 150 * ph * ph;
+          ctx.beginPath(); ctx.arc(px, py, 2 + (i % 4) * 1.1, 0, 6.28); ctx.fill(); if (!isDark()) ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (isDark() && t - lastShoot > rnd(3, 7)) { lastShoot = t; shooting.push({ at: t, x: rnd(W * 0.3, W), y: rnd(H * 0.03, H * 0.3) }); if (shooting.length > 4) shooting.shift(); }
+      splash = Math.max(0, splash - (bg ? 0.016 : 0.009));
       surge = Math.max(0, surge - (bg ? 0.008 : 0.004));
     };
     let n = 0;
@@ -273,49 +334,67 @@ export default function TideScene({ records, mode = "hero" }: { records: TideRec
       n++;
       const t = (performance.now() - t0) / 1000;
       if (!document.hidden) {
-        if (n % 4 === 0) {
-          // 流星劃過：帶來一句交易名言（偶爾是一筆出金）
-          const mxs = rnd(W * 0.55, W * 0.95), mys = rnd(H * 0.06, H * 0.2);
-          meteor = { at: t, x: mxs, y: mys };
-          const lx = Math.min(0.82, Math.max(0.3, (mxs - W * 0.28) / W)), ly = (mys + H * 0.16) / H + 0.02;
-          const pid = ++id;
-          const r = wins.length && Math.random() < 0.3 ? wins[Math.floor(Math.random() * wins.length)] : undefined;
-          const q = r ? undefined : SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
-          setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, x: lx, y: ly + 0.08, r, q, big: false }]); setTimeout(() => setPops((ps) => ps.filter((x) => x.id !== pid)), 5200); }, 1000);
-        } else if (n % 5 === 0 && (resets.length || exams.length)) {
+        const say = () => SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
+        const pop = (p: Omit<Pop, "id">, ms: number, delay = 0) => { const pid = ++id; setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, ...p }]); setTimeout(() => setPops((ps) => ps.filter((x) => x.id !== pid)), ms); }, delay); };
+        // 依序輪流，但每次順序有點隨機：信差（白天小鳥／晚上流星）、大魚、小魚、出金大浪、淋濕
+        const roll = Math.random();
+        if (roll < 0.28) {
+          // 信差：報誰誰誰出金了（沒有出金公告時改說名言）
+          const mxs = W + 60, mys = H * (bg ? rnd(0.1, 0.13) : rnd(0.08, 0.12));
+          if (!meteor) {
+            meteor = { at: t, x: mxs, y: mys, dur: isDark() ? 10 : 12 };
+            // 信差帶來：論壇的認證出金（多數）、廣告、或一句名言
+            const r2 = Math.random();
+            if (news.length && r2 < 0.55) setCarry({ a: news[Math.floor(Math.random() * news.length)] });
+            else if (AD_LIST.length && r2 < 0.8) setCarry({ ad: AD_LIST[Math.floor(Math.random() * AD_LIST.length)] });
+            else setCarry({ q: say() });
+          }
+        } else if (roll < 0.46) {
+          // 大魚跳起來說名言
+          fish.push({ x: side(true) * W + rnd(-40, 40), start: t, dur: rnd(2.2, 2.8), h: rnd(H * (bg ? 0.1 : 0.18), H * (bg ? 0.14 : 0.26)), dir: Math.random() < 0.5 ? -1 : 1, q: say(), big: true, shown: false });
+        } else if (roll < 0.64 && wins.length) {
+          surge = 1; act = { k: "catch", at: t }; // 出金：大浪拍上來，火柴人釣到魚
+          pop({ x: side(true), y: top - 0.06, r: wins[Math.floor(Math.random() * wins.length)], big: true }, 4600, 700);
+        } else if (roll < 0.76 && (resets.length || exams.length)) {
           // 浪打上岸淋濕火柴人：帶出一筆重置費（沒有就用其他花費）
           splash = 1;
           const pool = resets.length ? resets : exams;
           const r = pool[Math.floor(Math.random() * pool.length)];
-          const pid = ++id;
-          setTimeout(() => { act = { k: "wet", at: (performance.now() - t0) / 1000 }; setPops((ps) => [...ps.slice(-2), { id: pid, x: bg ? 0.14 : 0.24, y: top - 0.22, r, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 3600); }, 450);
-        } else if (n % 3 === 0 && wins.length) {
-          surge = 1; act = { k: "catch", at: t }; // 出金：大浪拍上來，火柴人釣到魚
-          const r = wins[Math.floor(Math.random() * wins.length)];
-          const pid = ++id;
-          setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, x: 0.82, y: top - 0.04, r, big: true }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4200); }, 700);
+          setTimeout(() => { act = { k: "wet", at: (performance.now() - t0) / 1000 }; }, bg ? 900 : 1300);
+          pop({ x: side(false), y: top - 0.3, r, big: false }, 3800, bg ? 900 : 1300);
         } else if (exams.length) {
-          fish.push({ x: rnd(W * 0.62, W * 0.93), start: t, dur: rnd(1.6, 2.2), h: rnd(H * (bg ? 0.06 : 0.12), H * (bg ? 0.1 : 0.2)), dir: Math.random() < 0.5 ? -1 : 1, rec: exams[Math.floor(Math.random() * exams.length)], shown: false });
-          if (fish.length > 6) fish.shift();
+          fish.push({ x: side(true) * W + rnd(-60, 60), start: t, dur: rnd(1.6, 2.2), h: rnd(H * (bg ? 0.06 : 0.12), H * (bg ? 0.1 : 0.2)), dir: Math.random() < 0.5 ? -1 : 1, rec: exams[Math.floor(Math.random() * exams.length)], shown: false });
         }
+        if (fish.length > 8) fish.shift();
       }
-      timer = setTimeout(spawn, rnd(bg ? 6000 : 3500, bg ? 10000 : 6000));
+      timer = setTimeout(spawn, rnd(bg ? 2600 : 2000, bg ? 4200 : 3400)); // 動畫頻率：約每 2～4 秒一個
     };
-    timer = setTimeout(spawn, bg ? 3500 : 1800);
+    timer = setTimeout(spawn, bg ? 1500 : 1200);
     if (reduce) { requestAnimationFrame((n0) => { draw(n0); cancelAnimationFrame(raf); }); } else raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); clearTimeout(timer); ro.disconnect(); mo.disconnect(); };
-  }, [records, mode]);
-  return (
-    <div className={"tidescene" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true">
-      <canvas ref={cv} />
+  }, [records, news, mode]);
+  const ov = (
+    <div className={"tide-ov" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true">
+      <div ref={carryRef} className={"tide-pop carry" + (carry?.q ? " quote" : "") + (carry?.a ? " news" : "") + (carry?.ad ? " adpop" : "")} style={{ opacity: 0, visibility: carry ? "visible" : "hidden" }}>
+        {carry?.a ? <><small>{carry.a.date.slice(5).replace("-", "/")} · TA 認證出金</small><span className="ann"><b>{carry.a.trader}</b> 在 <b>{carry.a.firm}</b> 出金了</span><b className="pos">{usd(carry.a.usd)} USD</b></>
+          : carry?.ad ? <><span className="ad-tag">AD</span><span className="ann"><b>{carry.ad.brand}</b> {carry.ad.text}{carry.ad.code ? <> <b className="ad-code">{carry.ad.code}</b></> : null}</span>{carry.ad.badge ? <span className="ad-badge">{carry.ad.badge}</span> : null}</>
+          : carry?.q ? <><span>{carry.q[0]}</span><small>— {carry.q[1]}</small></> : null}
+      </div>
       {pops.map((p) => (
-        <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
-          {p.q ? <><span>{p.q[0]}</span><small>— {p.q[1]}</small></> : p.r ? <>
+        <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "") + (p.a ? " news" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
+          {p.a ? <><small>{p.a.date.slice(5).replace("-", "/")} · TA 認證出金</small><span className="ann"><b>{p.a.trader}</b> 在 <b>{p.a.firm}</b> 出金了</span><b className="pos">{usd(p.a.usd)} USD</b></>
+          : p.q ? <><span>{p.q[0]}</span><small>— {p.q[1]}</small></> : p.r ? <>
             <small>{p.r.date.slice(5).replace("-", "/")} · {p.r.company}</small>
             <b className={p.r.usd < 0 ? "neg" : "pos"}>{p.big || p.r.usd > 0 ? "出金 " : p.r.type + " "}{usd(p.r.usd)}</b>
           </> : null}
         </div>
       ))}
     </div>
+  );
+  return (
+    <>
+      <div className={"tidescene" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true"><canvas ref={cv} /></div>
+      {ov}
+    </>
   );
 }

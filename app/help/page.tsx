@@ -5,8 +5,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 export const metadata = { title: "聯絡我們 · TA PropFirm 交易助教" };
 
 const FAQ: [string, [string, string][]][] = [
-  ["客服與聯絡", [
-    ["多久會回覆我？", "Email 最慢 12 小時內回覆，請耐心稍候；想更快可以私訊 Discord，在線時秒回。每個人同時只能有一封信在處理中，結案後才能再寄下一封。"],
+  ["關於 TA", [
+    ["關於我們：潮起潮落的故事", "TA 是交易員做給交易員的工具。我們自己也一路考 PropFirm，有爆倉、重置，也有終於出金的那一天。考試的花費像潮水，一波一波地來，不記下來，根本不知道自己現在是漲潮還是退潮。\n\n一開始，我們只是用表格記自己的考試成本和出金；後來發現身邊的交易員都有一樣的困擾：不知道總共花了多少、哪一家的規則適合自己、哪裡有最划算的折扣碼。所以我們把它做成這個網站，把帳本、考試規則、折扣碼和出金高手的經驗整理在同一個地方。\n\n為什麼免費？因為考試本身已經夠花錢了，記帳不該再是另一筆開銷。網站的營運靠部分合作券商與廣告支持，我們不收取折扣碼佣金，也不會販賣你的資料。\n\n每一次考試的潮起潮落，都記錄在這裡。希望你回頭看的時候，能清楚看見自己走了多遠。"],
     ["要怎麼提供出金證明？", "在右邊表單選「交易員：出金證明聯繫／申請認證」，寫下 PropFirm 名稱、出金日期和你的 Discord，我們會回信請你提供出金頁面／儀表板截圖與 Gmail 出金通知信（個人資料可打馬賽克），人工比對後回覆結果。"],
   ]],
   ["帳號與資料安全", [
@@ -62,7 +62,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
                   return (
                     <details className="faq-row" key={q} style={{ ["--i" as string]: n }}>
                       <summary><span className="faq-no">{String(n).padStart(2, "0")}</span><span className="faq-q">{q}</span><span className="faq-ar" aria-hidden="true">→</span></summary>
-                      <p>{a}</p>
+                      <p style={{ whiteSpace: "pre-line" }}>{a}</p>
                     </details>
                   );
                 })}
@@ -71,17 +71,29 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ t
           </div>
           <aside>
             <h2 id="contact" className="lux-h" style={{ scrollMarginTop: 90 }}>聯絡方式</h2>
-            <ul className="lux-list">
-              <li><Icon name="discord" size={17} /><span>Discord</span><b>zhegean1</b><small>在線時秒回</small></li>
-              <li><Icon name="mail" size={17} /><span>Gmail</span><a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a><small>12 小時內</small></li>
-              <li><Icon name="insta" size={17} /><span>Instagram</span><a href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">@tradingassistant1</a><small></small></li>
-            </ul>
+            <div className="contact-cards">
+              <a className="cc cc-discord" href="https://discord.com/users/zhegean1" target="_blank" rel="noopener noreferrer">
+                <span className="cc-ic"><Icon name="discord" size={20} /></span>
+                <span className="cc-tx"><small>Discord</small><b>zhegean1</b></span>
+                <span className="cc-tag">在線秒回</span>
+              </a>
+              <a className="cc cc-mail" href="mailto:taansupport@gmail.com">
+                <span className="cc-ic"><Icon name="mail" size={20} /></span>
+                <span className="cc-tx"><small>Gmail</small><b>taansupport@gmail.com</b></span>
+                <span className="cc-tag">12 小時內</span>
+              </a>
+              <a className="cc cc-ig" href="https://www.instagram.com/tradingassistant1/" target="_blank" rel="noopener noreferrer">
+                <span className="cc-ic"><Icon name="insta" size={20} /></span>
+                <span className="cc-tx"><small>Instagram</small><b>@tradingassistant1</b></span>
+                <span className="cc-tag">最新消息</span>
+              </a>
+            </div>
             <h2 className="lux-h" style={{ marginTop: 34 }}>回報問題</h2>
             {auth.user ? (
               <ContactForm initialType={["trader", "kol", "firm", "bug"].includes(type ?? "") ? type! : "member"} />
             ) : (
               <div className="lux-lock">
-                <Icon name="lock" size={22} />
+                <span className="cc-ic lock"><Icon name="lock" size={20} /></span>
                 <div><b>登入後才能回報問題</b><span>為了避免垃圾訊息，回報表單只開放給會員。常見問題與聯絡方式不用登入也能看。</span></div>
                 <button type="button" className="btn pri sm" data-login="/help#contact">使用 Google 登入</button>
               </div>
