@@ -1321,3 +1321,6 @@ html[data-theme=dark] .mega-i::before{background:#6f9bff}
 .mega-i:hover b{color:#14264d}
 html[data-theme=dark] .mega-i:hover b{color:#9dbcff}
 .sw-logo{filter:brightness(0) invert(1);opacity:.95}
+.deal-tag{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#0f7a52;background:linear-gradient(135deg,#e3f7ee,#d2f1e3);border:1px solid #b9e6d1;white-space:nowrap}
+.deal-tag.lg{font-size:13.5px;padding:6px 14px;align-self:center}
+html[data-theme=dark] .deal-tag{color:#7fe3b9;background:rgba(46,180,120,.14);border-color:rgba(46,180,120,.35)}

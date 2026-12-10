@@ -36,6 +36,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
             <div style={{ marginTop: 6 }}><Stars r={f.rating} />{f.rating.note ? <span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>（{f.rating.note}）</span> : null}</div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {f.code && f.deal ? <span className="deal-tag lg">用 {f.code} 享 {f.deal}</span> : null}
             <CopyCode code={f.code} />
             <a className="btn light" href={f.url} target="_blank" rel="noopener noreferrer">{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
           </div>
@@ -48,6 +49,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
               <tr><th style={{ width: "32%", fontSize: 14 }}>公司所在地</th><td>{f.pfm.country}</td></tr>
               <tr><th style={{ fontSize: 14 }}>營運年數</th><td>{f.pfm.years ? `${f.pfm.years} 年` : "未滿 1 年（新公司）"}</td></tr>
               <tr><th style={{ fontSize: 14 }}>最高資金上限</th><td className="num">{f.pfm.alloc}</td></tr>
+              {f.code ? <tr><th style={{ fontSize: 14 }}>TA 折扣碼</th><td><b className="num">{f.code}</b>{f.deal ? <span className="deal-tag" style={{ marginLeft: 8 }}>{f.deal}</span> : <span className="mut" style={{ marginLeft: 8, fontSize: 13 }}>減免力度確認中，以結帳頁為準</span>}</td></tr> : null}
               <tr><th style={{ fontSize: 14 }}>台灣交易員</th><td>✔ 可以報名（官方未將台灣列入限制國家）</td></tr>
             </tbody></table>
           </div>

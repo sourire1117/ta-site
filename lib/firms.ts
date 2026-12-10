@@ -8,7 +8,7 @@ export type Rating = { source: string; score: number | null; count: number; url:
 export type Pfm = { country: string; years: number; alloc: string; url: string };
 export type Firm = {
   tier: Tier; rating: Rating;
-  slug: string; name: string; logo: string; cat: "期貨" | "CFD" | "加密貨幣"; url: string; code: string; uses: number;
+  slug: string; name: string; logo: string; cat: "期貨" | "CFD" | "加密貨幣"; url: string; code: string; deal?: string; uses: number; // deal：折扣碼的減免力度（例如 40% off＋免啟用費）
   pfm?: Pfm; lite?: boolean; official?: boolean; // official＝url 是官網；false 時 url 指向參考資料頁
   checks: [string, boolean, string][]; programs: Program[]; plan: string; // checks：標題、是否優點、詳細說明
 };
