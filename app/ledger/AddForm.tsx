@@ -54,7 +54,7 @@ export default function AddForm({ companies }: { companies: Co[] }) {
         ) : null}
         <div><label htmlFor="category">總分類</label><select id="category" value={cat} onChange={(e) => setCat(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div><label htmlFor="type">類型</label><select id="type" name="type" key={cat}>{TYPES_BY_CAT[cat as Category].map((c) => <option key={c}>{c}</option>)}</select></div>
-        <div><label htmlFor="amount">金額（美金，填正數就好）</label><input id="amount" name="amount" type="number" step="0.01" min="0" required /></div>
+        <div><label htmlFor="amount">金額（USD）</label><input id="amount" name="amount" type="number" step="0.01" min="0" placeholder="例如 99" required aria-describedby="amount-hint" /><small id="amount-hint" className="mut" style={{ display: "block", fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>一律填正數，不用打「−」號。考試費、重置費會自動算成支出，出金算成收入。</small></div>
         <div><label htmlFor="size">帳戶規模</label><input id="size" name="size" placeholder="例如 100K" /></div>
       </div>
       <label htmlFor="note">備註</label><input id="note" name="note" placeholder="例如 發票號碼" />

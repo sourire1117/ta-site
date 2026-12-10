@@ -1,7 +1,7 @@
 "use client";
-import { useState, useTransition } from "react";
-import { fmtTWD, fmtUSD, type Rec, type RecType } from "@/lib/constants";
-import { deleteRecord, deleteRecords } from "./actions";
+import { Fragment, useState, useTransition } from "react";
+import { CATEGORIES, TYPES_BY_CAT, fmtTWD, fmtUSD, type Category, type Rec, type RecType } from "@/lib/constants";
+import { deleteRecord, deleteRecords, updateRecord } from "./actions";
 import { askLogin } from "@/components/LoginModal";
 
 export default function RecordTable({ rows, incomeTypes, demo = false, stale = [] }: { rows: Rec[]; incomeTypes: RecType[]; demo?: boolean; stale?: string[] }) {
@@ -11,6 +11,21 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState(10);
   const [page, setPage] = useState(0);
+  const [edit, setEdit] = useState<{ id: string; date: string; company: string; category: Category; type: RecType; amount: string; size: string; note: string } | null>(null);
+  const [err, setErr] = useState("");
+  const startEdit = (r: Rec) => {
+    if (demo) return askLogin("/ledger");
+    // 金額一律顯示成正數；退款這種反方向的紀錄才會是負數
+    const amt = incomeTypes.includes(r.type) ? r.usd : -r.usd;
+    setErr(""); setEdit({ id: r.id, date: r.date, company: r.company, category: r.category as Category, type: r.type, amount: String(Math.round(amt * 100) / 100), size: r.account_size ?? "", note: r.note ?? "" });
+  };
+  const save = () => {
+    if (!edit) return;
+    start(async () => {
+      const res = await updateRecord(edit.id, { date: edit.date, company: edit.company, category: edit.category, type: edit.type, amount: Number(edit.amount), account_size: edit.size, note: edit.note });
+      if (res.error) setErr(res.error); else setEdit(null);
+    });
+  };
   if (!rows.length) return <p className="mut">還沒有紀錄。上傳一張發票，或手動新增一筆。</p>;
   if (!open) return <button type="button" className="btn" onClick={() => setOpen(true)}>展開資金紀錄（共 {rows.length} 筆）</button>;
   const pages = Math.max(1, Math.ceil(rows.length / size));
@@ -48,7 +63,8 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
         <thead><tr><th className="ck-col"><input type="checkbox" aria-label="選取這一頁" checked={allOnPage} onChange={togglePage} /></th><th>日期</th><th>公司</th><th>分類</th><th>類型</th><th className="r">金額</th><th>規模</th><th>備註</th><th></th></tr></thead>
         <tbody>
           {view.map((r) => (
-            <tr key={r.id} className={(sel.has(r.id) ? "is-sel " : "") + (old.has(r.id) ? "is-stale" : "")}>
+            <Fragment key={r.id}>
+            <tr className={(sel.has(r.id) ? "is-sel " : "") + (old.has(r.id) ? "is-stale" : "")}>
               <td className="ck-col"><input type="checkbox" aria-label={`選取 ${r.date} ${r.company}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} /></td>
               <td className="num">{r.date}</td>
               <td>{r.company}</td>
@@ -57,8 +73,27 @@ export default function RecordTable({ rows, incomeTypes, demo = false, stale = [
               <td className={"r num " + (r.type === "券商餘額" ? "blu" : incomeTypes.includes(r.type) ? "pos" : "neg")}>{fmtUSD(r.usd)} <small style={{ fontSize: 11, opacity: .7 }}>USD</small><br /><small className="mut" style={{ fontSize: 12 }}>{fmtTWD(r.usd)}</small></td>
               <td className="mut">{r.account_size}</td>
               <td className="mut" style={{ fontSize: 13 }}>{r.note}</td>
-              <td><button className="btn sm" disabled={pending} aria-label={`刪除 ${r.date} ${r.company}`} onClick={() => { if (demo) return askLogin("/ledger"); if (confirm(`刪除 ${r.date} ${r.company} ${fmtUSD(r.usd)} USD？`)) start(async () => { await deleteRecord(r.id); }); }}>刪除</button></td>
+              <td className="row-act"><button className="btn sm" disabled={pending} aria-label={`編輯 ${r.date} ${r.company}`} onClick={() => (edit?.id === r.id ? setEdit(null) : startEdit(r))}>{edit?.id === r.id ? "取消" : "編輯"}</button><button className="btn sm" disabled={pending} aria-label={`刪除 ${r.date} ${r.company}`} onClick={() => { if (demo) return askLogin("/ledger"); if (confirm(`刪除 ${r.date} ${r.company} ${fmtUSD(r.usd)} USD？`)) start(async () => { await deleteRecord(r.id); }); }}>刪除</button></td>
             </tr>
+            {edit?.id === r.id ? (
+              <tr className="edit-row"><td colSpan={9}>
+                <div className="edit-grid">
+                  <label>日期<input type="date" value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /></label>
+                  <label>公司<input value={edit.company} onChange={(e) => setEdit({ ...edit, company: e.target.value })} /></label>
+                  <label>分類<select value={edit.category} onChange={(e) => { const c = e.target.value as Category; setEdit({ ...edit, category: c, type: TYPES_BY_CAT[c].includes(edit.type) ? edit.type : TYPES_BY_CAT[c][0] }); }}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>類型<select value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value as RecType })}>{TYPES_BY_CAT[edit.category].map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>金額（USD，填正數）<input type="number" step="0.01" value={edit.amount} onChange={(e) => setEdit({ ...edit, amount: e.target.value })} /></label>
+                  <label>帳戶規模<input value={edit.size} placeholder="例如 100K" onChange={(e) => setEdit({ ...edit, size: e.target.value })} /></label>
+                  <label className="wide">備註<input value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
+                  <button type="button" className="btn pri sm" disabled={pending} onClick={save}>{pending ? "儲存中…" : "儲存"}</button>
+                  <button type="button" className="btn sm" onClick={() => setEdit(null)}>取消</button>
+                  {err ? <span role="alert" className="neg" style={{ fontSize: 13 }}>{err}</span> : <span className="mut" style={{ fontSize: 12.5 }}>金額填正數就好，系統會依類型自動判斷是花費還是收入。</span>}
+                </div>
+              </td></tr>
+            ) : null}
+            </Fragment>
           ))}
         </tbody>
       </table>

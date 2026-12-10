@@ -9,7 +9,7 @@ export type MSeries = { name: string; color: string; values: (number | null)[]; 
 
 const wan = (v: number) => {
   const a = Math.abs(v), s = v < 0 ? "−" : "";
-  return a >= 10000 ? `${s}$${+(a / 10000).toFixed(2)}萬 USD` : `${s}$${Math.round(a).toLocaleString("en-US")} USD`;
+  return a >= 10000 ? `${s}$${+(a / 10000).toFixed(2)}萬` : `${s}$${Math.round(a).toLocaleString("en-US")}`;
 };
 const usd = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US");

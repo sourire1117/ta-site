@@ -58,3 +58,20 @@ export async function deleteRecords(ids: string[]) {
   revalidatePath("/ledger");
   return error ? { error: error.message } : { ok: true, n: list.length };
 }
+
+// 編輯一筆：日期、公司、分類、類型、金額、規模、備註都可以改
+export async function updateRecord(id: string, r: NewRec) {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "請先登入" };
+  if (typeof id !== "string" || !id) return { error: "找不到這筆紀錄" };
+  try {
+    const row = clean(r);
+    const { error } = await supabase.from("records").update(row).eq("id", id);
+    if (error) return { error: error.message };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  revalidatePath("/ledger");
+  return { ok: true };
+}

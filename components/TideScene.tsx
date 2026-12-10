@@ -15,7 +15,7 @@ const AD_LIST = (ADS.ads as Ad[]).filter((a) => a.active);
 export type TideRec = { date: string; company: string; type: string; usd: number };
 // 出金公告：TA 認證過的出金（誰在哪家出金多少）
 export type TideNews = { trader: string; firm: string; usd: number; date: string };
-type Pop = { id: number; x: number; y: number; r?: TideRec; q?: [string, string]; a?: TideNews; big: boolean };
+type Pop = { id: number; x: number; y: number; r?: TideRec; q?: [string, string]; a?: TideNews; big: boolean; slang?: boolean };
 // 流星帶來的交易名言
 const SAYINGS: [string, string][] = [
   ["好交易的三個要素：停損、停損、還是停損。", "艾德・斯科塔"],
@@ -570,15 +570,15 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         const pop = (p: Omit<Pop, "id">, ms: number, delay = 0) => { const pid = ++id; setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, ...p, y: place(p.x, p.y, ms + 300) }]); setTimeout(() => setPops((ps) => ps.filter((x) => x.id !== pid)), ms); }, delay); };
         // 依序輪流，但每次順序有點隨機：信差（白天小鳥／晚上流星）、大魚、小魚、出金大浪、淋濕
         const roll = Math.random();
-        if (roll > 0.9 && !shades) {
+        if (roll > 0.9 && !shades && !meteor) {
           // 太陽／月亮突然長出手戴上墨鏡，講一句交易黑話
           shades = { at: t };
           const mx0 = W * 0.8, my0 = H * (bg ? 0.16 : 0.2);
-          pop({ x: Math.max(0.15, (mx0 - 40) / W), y: (my0 + 130) / H, q: [SLANG[Math.floor(Math.random() * SLANG.length)], isDark() ? "月亮" : "太陽"], big: false }, 5600, 1500);
+          pop({ x: Math.min(1 - 200 / W, mx0 / W), y: (my0 + 70) / H, q: [SLANG[Math.floor(Math.random() * SLANG.length)], isDark() ? "月亮" : "太陽"], big: false, slang: true }, 5600, 1500); // 字貼在太陽／月亮正下方
           timer = setTimeout(spawn, rnd(bg ? 2600 : 2000, bg ? 4200 : 3400) + 4000);
           return;
         }
-        if (roll < 0.28) {
+        if (roll < 0.28 && !shades) {
           // 信差：報誰誰誰出金了（沒有出金公告時改說名言）
           const mxs = W + 60, mys = H * (bg ? rnd(0.1, 0.13) : rnd(0.08, 0.12));
           if (!meteor) {
@@ -632,13 +632,13 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
   const ov = (
     <div className={"tide-ov" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true">
       <div ref={carryRef} className={"tide-pop carry" + (carry?.q ? " quote" : "") + (carry?.a ? " news" : "") + (carry?.ad ? " adpop" : "")} style={{ opacity: 0, visibility: carry ? "visible" : "hidden" }}>
-        {carry?.a ? <><small className="pay-meta"><i className="pay-date">{carry.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b>{carry.a.trader}</b> · {carry.a.firm} Payout</span><b className="pos">{usd(carry.a.usd)} USD</b></>
+        {carry?.a ? <><small className="pay-meta"><i className="pay-date">{carry.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b className="pay-trader">{carry.a.trader}</b><i className="pay-at">at</i><b className="pay-firm">{carry.a.firm}</b></span><b className="pos">{usd(carry.a.usd)} USD</b></>
           : carry?.ad ? <><span className="ad-tag">AD</span><span className="ann"><b>{carry.ad.brand}</b> {carry.ad.text}{carry.ad.code ? <> <b className="ad-code">{carry.ad.code}</b></> : null}</span>{carry.ad.badge ? <span className="ad-badge">{carry.ad.badge}</span> : null}</>
           : carry?.q ? <><span>{carry.q[0]}</span><small>— {carry.q[1]}</small></> : null}
       </div>
       {pops.map((p) => (
-        <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "") + (p.a ? " news" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
-          {p.a ? <><small className="pay-meta"><i className="pay-date">{p.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b>{p.a.trader}</b> · {p.a.firm} Payout</span><b className="pos">{usd(p.a.usd)} USD</b></>
+        <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "") + (p.a ? " news" : "") + (p.slang ? " slang" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
+          {p.a ? <><small className="pay-meta"><i className="pay-date">{p.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b className="pay-trader">{p.a.trader}</b><i className="pay-at">at</i><b className="pay-firm">{p.a.firm}</b></span><b className="pos">{usd(p.a.usd)} USD</b></>
           : p.q ? <><span>{p.q[0]}</span><small>— {p.q[1]}</small></> : p.r ? <>
             <small>{demo ? <span className="demo-mini">示範帳本</span> : null}{p.r.date.slice(5).replace("-", "/")} · {p.r.company}</small>
             <b className={p.r.usd < 0 ? "neg" : "pos"}>{p.big || p.r.usd > 0 ? "Payout " : p.r.type + " "}{usd(p.r.usd)}</b>

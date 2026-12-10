@@ -148,18 +148,17 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         {demo ? (
           <LoginGate label="使用 Google 登入，開始記自己的帳">
             <div className="grid2" style={{ marginTop: 18 }}><AIUpload /><AddForm companies={companyList} /></div>
-            <CsvImport />
           </LoginGate>
         ) : (
           <>
             <div className="grid2" style={{ marginTop: 18 }}><AIUpload /><AddForm companies={companyList} /></div>
-            <CsvImport />
           </>
         )}
         <div className="card" style={{ marginTop: 18 }}>
           <h3 style={{ fontSize: 18, marginBottom: 8 }}>資金紀錄 <span className="mut" style={{ fontSize: 14, fontWeight: 400 }}>{rangeText}</span></h3>
           <RecordTable rows={[...inRange].reverse()} stale={[...stale]} incomeTypes={INCOME} demo={demo} />
         </div>
+        {demo ? <LoginGate label="使用 Google 登入，就能匯入自己的 CSV"><CsvImport /></LoginGate> : <CsvImport />}
       </div>
     </main>
   );
