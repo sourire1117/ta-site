@@ -17,7 +17,7 @@ export default async function Brokers({ searchParams }: { searchParams: Promise<
         <BrokerList key={tag ?? ""} list={BROKERS} initial={tag} />
         <div className="partner-note">
           <b>TA 合作券商</b>
-          <span>部分券商與 TA 有合作，用 TA 的邀請碼開戶，入出金、驗證、帳戶等大大小小的客服問題都可以找 TA 幫你處理。有合作的會標示「TA 合作」</span>
+          <span>Binance、MEXC、Vantage、Fintrix、TradeZella、Tradesyncer 與 TA 合作：用 TA 的專屬連結或邀請碼開戶，可以拿到手續費返佣、入金贈金、首購折扣等專屬優惠，入出金、驗證等客服問題也都能找 TA 幫你處理</span>
           <a href="/help#contact">聯絡我們 →</a>
         </div>
         <div className="note">

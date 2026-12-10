@@ -1537,3 +1537,32 @@ html[data-theme=dark] .sent-warn{background:rgba(255,180,0,.12);color:#ffd27a!im
 .cmp-dots button.on{width:22px;background:#14264d}
 html[data-theme=dark] .cmp-dots button.on{background:#6f9bff}
 .cmp-pnum{font-size:12.5px;color:var(--mut);font-family:"IBM Plex Mono",monospace;min-width:40px;text-align:center}
+
+/* ===== 合作券商專屬優惠 ===== */
+.perk-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:linear-gradient(110deg,rgba(255,106,43,.09),rgba(225,18,107,.07) 55%,rgba(155,31,232,.06));text-decoration:none;color:var(--ink);transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.perk-strip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(225,18,107,.14)}
+.perk-strip:active{transform:scale(.98)}
+.perk-hero{display:inline-flex;line-height:1}
+.perk-hero .dh-pct{font-size:28px;background-image:linear-gradient(100deg,#ff3b30 0%,#e1126b 50%,#9b1fe8 100%)}
+.perk-hero .dh-pct em{font-size:.5em;letter-spacing:0;font-family:"Noto Sans TC",sans-serif}
+.perk-hero.lg .dh-pct{font-size:46px}
+.perk-txt{display:grid;gap:2px;flex:1;min-width:0}
+.perk-txt b{font-size:14px}.perk-txt small{font-size:12.5px;color:var(--mut)}
+.perk-go{font-size:12.5px;color:#e1126b;font-weight:600;white-space:nowrap}
+.btn.perk-btn{background:linear-gradient(100deg,#ff5a3c,#e1126b);border:0;color:#fff;box-shadow:0 4px 14px rgba(225,18,107,.28)}
+.btn.perk-btn:hover{filter:brightness(1.06);box-shadow:0 6px 18px rgba(225,18,107,.36)}
+.perks{margin-top:16px;padding:22px}
+.perks-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.perks-h h2{font-size:20px;margin:6px 0 0}
+.perks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media (max-width:760px){.perks-grid{grid-template-columns:1fr}}
+.perk-card{padding:16px;border-radius:14px;background:var(--soft);display:grid;align-content:start;gap:2px;animation:megaItem .4s ease both;animation-delay:calc(var(--i) * 70ms);transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.perk-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(20,38,77,.1)}
+.perk-no{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;color:#e1126b;margin-bottom:4px}
+.perk-card>b{font-size:16px}
+.perk-card>small{font-size:12px;color:var(--mut);letter-spacing:.3px}
+.perk-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.6}
+.perks-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.perks-foot .mut{font-size:13px}
+.perks-note{margin:12px 0 0;font-size:12px;color:var(--mut)}
+.perks-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
