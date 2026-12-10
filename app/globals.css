@@ -740,3 +740,6 @@ html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8
 .lux-lock{border-left:4px solid #2c3a55}
 .brand-slogan{font-weight:300;letter-spacing:.18em!important;color:var(--ink)!important;opacity:.78}
 .demo-mini{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff;background:#5b677a;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}
+/* 論壇出金公告：金色外框 */
+.tide-pop.news{border-color:#d9a441!important;box-shadow:0 0 0 1px rgba(217,164,65,.25),0 8px 24px rgba(217,164,65,.28)!important}
+.tide-pop.news small{color:#b8862e!important}
