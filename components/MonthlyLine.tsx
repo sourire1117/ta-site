@@ -12,7 +12,7 @@ const wan = (v: number) => {
   return a >= 10000 ? `${s}$${+(a / 10000).toFixed(2)}萬` : `${s}$${Math.round(a).toLocaleString("en-US")}`;
 };
 const usd = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
-const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US");
+const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 
 export default function MonthlyLine({ months, series, height = 300, labels: labels_on = true }: { months: string[]; series: MSeries[]; height?: number; labels?: boolean }) {
   const [focus, setFocus] = useState<string | null>(null); // 滑到某條線或圖例 → 只顯示那條

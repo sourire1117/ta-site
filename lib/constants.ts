@@ -39,7 +39,7 @@ export const signed = (type: RecType, amount: number) =>
 export const fmtUSD = (v: number) =>
   (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 export const fmtTWD = (v: number) =>
-  (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v * TWD_RATE)).toLocaleString("en-US");
+  (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v * TWD_RATE)).toLocaleString("en-US") + " 新台幣";
 
 // 「券商餘額」是一個快照，不是加減：同一家券商只算最新那一筆，舊的自動不計入
 // 考試類別裡誤填的「券商餘額」也不計入

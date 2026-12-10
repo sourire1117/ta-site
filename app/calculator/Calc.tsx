@@ -25,7 +25,7 @@ const PRESETS: Preset[] = [
 ];
 const GROUPS = ["外匯", "外匯 CFD", "期貨", "自訂"];
 const usd = (v: number) => "$" + (Number.isFinite(v) ? v : 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-const twd = (v: number) => "NT$" + Math.round((Number.isFinite(v) ? v : 0) * TWD_RATE).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round((Number.isFinite(v) ? v : 0) * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 const num = (s: string) => { const n = parseFloat(String(s).replace(/,/g, "")); return Number.isFinite(n) ? n : 0; };
 const unitWord = (u: string) => (u === "pips" ? "pips" : u === "點" ? "點" : u === "美元價差" ? "美元" : "單位");
 

@@ -6,7 +6,7 @@ import Zoomable from "./Zoomable";
 type Row = { date: string; company: string; usd: number };
 const COLORS = ["#4f7fd9", "#e0a24a", "#5fb89a", "#a078d8", "#e58a95", "#5bb5c9", "#8a94a3", "#c9a227"];
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
-const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 
 export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: string[] }) {
   if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄</p>;

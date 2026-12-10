@@ -5,7 +5,7 @@ export type Series = { name: string; color: string; points: { d: string; v: numb
 export const PALETTE = ["#8fb0d4", "#6fb3a1", "#cbb07a", "#d58a92", "#a99bd1", "#7fc4c9", "#d9a477", "#9fbf7a", "#c98bb9", "#b7c2cc", "#e0c36a", "#7d9fd8", "#c7a08e"];
 
 const fmt = (v: number) => (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
-const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US");
+const twd = (v: number) => (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v) * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 
 export default function Curve({ series, height = 260 }: { series: Series[]; height?: number }) {
   const all = series.flatMap((s) => s.points);

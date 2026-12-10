@@ -113,7 +113,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
         <div className="wrap">
           {demo ? <div className="demo-badge"><span>DEMO</span>示範帳本</div> : null}
           <h1>{who && ALL.length ? <span className="hero-hi"><span className="hero-name"><SkyIcon size={40} />{greeting(who)}</span></span> : null}{!ALL.length ? "丟一張發票，開始記帳" : from || to ? <>這段期間{all < 0 ? "虧損" : "獲利"} <span className={"num " + (all < 0 ? "neg" : "pos")}>{fmtUSD(Math.abs(all))} USD</span></> : all < 0 ? <>還差 <span className="num neg">{fmtUSD(-all)} USD</span> 回到水上</> : <>已經回到水上 <span className="num pos">{fmtUSD(all)} USD</span></>}</h1>
-          {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b> 新台幣</div> : null}
+          {ALL.length ? <div className="hero-twd">約 <b className={"num " + (all < 0 ? "neg" : "pos")}>{fmtTWD(Math.abs(all))}</b></div> : null}
           {ALL.length ? <p className="mut" style={{ fontSize: 14 }}>{rangeText} · {R.length} 筆紀錄 · {companies} 間公司 · {exams} 次考試 · {payouts} 次出金</p> : null}
         </div>
       </div>

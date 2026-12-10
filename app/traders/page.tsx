@@ -74,7 +74,7 @@ export default async function Traders() {
         <section id="payouts" style={{ margin: "32px 0", scrollMarginTop: 140 }}>
           <div className="sec-head">
             <h2><Icon name="cash" size={22} className="h-ic" />已認證出金<span className="h-en">Payout</span></h2>
-            {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b></span> : null}
+            {payouts.length ? <span className="mut" style={{ fontSize: 14 }}>共 {payouts.length} 筆 · 合計 <b className="num pos">{usd(total)} USD</b>（約 NT${Math.round(total * TWD_RATE).toLocaleString("en-US")} 新台幣）</span> : null}
           </div>
           {payouts.length ? (
             <Carousel label="已認證出金">

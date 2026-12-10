@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 export type Month = { m: string; cost: number; soft: number; payout: number; items?: { d: string; c: string; t: string; v: number; k: "cost" | "soft" | "payout" }[] };
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US") + " USD";
-const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
+const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : "$" + Math.round(v));
 
 export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText }: { months: Month[]; costLabel: string; payoutLabel: string; rangeText?: string }) {
