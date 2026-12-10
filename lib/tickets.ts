@@ -80,3 +80,24 @@ export async function mailReport(r: { postId?: number; commentId?: number; reaso
     body: JSON.stringify({ from: process.env.RESEND_FROM ?? "TA Support <onboarding@resend.dev>", to: [SUPPORT_EMAIL], subject: `【TA 檢舉】${what}｜${r.reason.slice(0, 30)}`, html }),
   });
 }
+
+// 管理員從網站回覆客服信：用 support@tapropfirm.com 寄給會員，會員再回信會回到站長 Gmail
+export async function mailReply(to: string, kind: string, original: string, reply: string, resolved: boolean) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const label = KIND_LABEL[kind] ?? kind;
+  const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#1f2733">
+<div style="white-space:pre-wrap">${esc(reply)}</div>
+<p style="margin-top:22px;color:#6b7486;font-size:13px">${resolved ? "這個問題已經結案，之後有新問題歡迎再到網站右下角的客服寄訊息給我們" : "直接回覆這封信就可以繼續跟我們聯絡"}</p>
+<hr style="border:0;border-top:1px solid #e6e9f0;margin:18px 0">
+<p style="color:#8a94a3;font-size:12px;margin:0 0 6px">你原本的問題（${esc(label)}）：</p>
+<div style="white-space:pre-wrap;color:#8a94a3;font-size:13px;border-left:3px solid #e6e9f0;padding-left:12px">${esc(original)}</div>
+<p style="margin-top:22px;color:#14264d;font-weight:600">TA PropFirm 交易助教<br><a href="https://www.tapropfirm.com" style="color:#3b6fd8;font-weight:400">www.tapropfirm.com</a></p>
+</div>`;
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.RESEND_FROM ?? "TA Support <onboarding@resend.dev>", to: [to], reply_to: SUPPORT_EMAIL, subject: `【TA 客服】回覆：${label}`, html }),
+  }).catch(() => null);
+  return !!r?.ok;
+}

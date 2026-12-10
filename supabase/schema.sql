@@ -419,11 +419,12 @@ revoke all on function public.moderate_report(uuid, text) from public;
 grant execute on function public.moderate_report(uuid, text) to anon, authenticated;
 
 -- 2026-12-10：站長後台（檢舉處理、禁言、刪除留言）
-create table if not exists public.site_admins (user_id uuid primary key references auth.users(id) on delete cascade);
-alter table public.site_admins enable row level security;
-insert into public.site_admins (user_id) values ('964c6e35-0804-4d95-85c4-7cd0ab603dad') on conflict do nothing;
+-- 管理員名單用 Google 登入的 Email 判斷（只有名單裡的信箱能進管理員分頁）
+create table if not exists public.site_admins (email text primary key check (email = lower(email)));
+alter table public.site_admins enable row level security; -- 沒有任何 policy：一般會員讀不到也改不了
+insert into public.site_admins (email) values ('taanpropfirm@gmail.com') on conflict do nothing;
 create or replace function public.is_site_admin() returns boolean
-language sql stable security definer set search_path = public as $$ select exists (select 1 from public.site_admins where user_id = auth.uid()) $$;
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.site_admins where email = lower(coalesce(auth.jwt() ->> 'email', ''))) $$;
 grant execute on function public.is_site_admin() to authenticated;
 
 create or replace function public.admin_reports() returns table (id bigint, created_at timestamptz, reason text, status text, post_id bigint, comment_id bigint, title text, body text, author_id uuid, author_name text, reporter_email text, banned boolean)
@@ -493,3 +494,156 @@ grant execute on function public.admin_act(bigint, text, text, uuid) to authenti
 -- 2026-12-10：回報附件可以由本人讀取（伺服器用本人的登入狀態把附件夾進客服信）
 drop policy if exists "reports read own" on storage.objects;
 create policy "reports read own" on storage.objects for select to authenticated using (bucket_id = 'reports' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 2026-12-10：管理員分頁（客服收件匣、論壇文章／留言／交易員資料管理）
+-- 管理員改別人的留言時，不受禁言與連結過濾限制
+create or replace function public.forum_comment_edit_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_site_admin() then return new; end if;
+  if exists (select 1 from public.forum_bans b where b.user_id = new.user_id) then raise exception 'TA_BANNED'; end if;
+  if not exists (select 1 from public.verified_traders v where v.user_id = new.user_id)
+     and new.body ~* '(https?://|www\.|\.com|\.net|t\.me|line\.me|wa\.me|lin\.ee|加賴|加line|加我line|telegram)' then raise exception 'TA_LINK'; end if;
+  if new.body ~ '(.)\1{9,}' then raise exception 'TA_JUNK'; end if;
+  return new;
+end $$;
+
+-- 客服回覆紀錄
+create table if not exists public.ticket_replies (
+  id bigint generated always as identity primary key,
+  ticket_id bigint not null references public.contact_messages(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 5000),
+  created_at timestamptz not null default now()
+);
+alter table public.ticket_replies enable row level security; -- 只有管理員函式能讀寫
+
+-- 管理員可以讀所有回報附件（產生下載連結用）
+drop policy if exists "reports admin read" on storage.objects;
+create policy "reports admin read" on storage.objects for select to authenticated using (bucket_id = 'reports' and public.is_site_admin());
+
+create or replace function public.admin_tickets(p_status text default 'open') returns table (id bigint, created_at timestamptz, kind text, email text, body text, status text, attachments text[], user_name text, replies jsonb)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select m.id, m.created_at, m.kind, m.email, m.body, m.status, m.attachments,
+    coalesce(u.raw_user_meta_data->>'display_name', u.raw_user_meta_data->>'full_name', split_part(m.email, '@', 1))::text,
+    coalesce((select jsonb_agg(jsonb_build_object('body', r.body, 'at', r.created_at) order by r.created_at) from public.ticket_replies r where r.ticket_id = m.id), '[]'::jsonb)
+  from public.contact_messages m left join auth.users u on u.id = m.user_id
+  where p_status = 'all' or m.status = p_status
+  order by m.created_at desc limit 200;
+end $$;
+
+-- 回覆（可順便結案）：回傳收件人資料，由網站寄信
+create or replace function public.admin_ticket_reply(p_id bigint, p_body text, p_resolve boolean) returns table (email text, kind text, body text)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  insert into public.ticket_replies (ticket_id, body) values (p_id, p_body);
+  if p_resolve then update public.contact_messages m set status = 'resolved', resolved_at = now() where m.id = p_id and m.status = 'open'; end if;
+  return query select m.email, m.kind, m.body from public.contact_messages m where m.id = p_id;
+end $$;
+
+-- 直接結案／重新打開
+create or replace function public.admin_ticket_status(p_id bigint, p_status text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  if p_status = 'resolved' then update public.contact_messages set status = 'resolved', resolved_at = now() where id = p_id;
+  elsif p_status = 'open' then
+    begin update public.contact_messages set status = 'open', resolved_at = null where id = p_id;
+    exception when unique_violation then return 'busy'; end;
+  else return 'bad'; end if;
+  return 'ok';
+end $$;
+
+create or replace function public.admin_posts() returns table (id bigint, created_at timestamptz, updated_at timestamptz, kind text, title text, summary text, body text, hidden boolean, user_id uuid, author text, media jsonb, likes bigint, comments bigint)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select p.id, p.created_at, p.updated_at, p.kind, p.title, p.summary, p.body, p.hidden, p.user_id, v.display_name, p.media,
+    (select count(*) from public.forum_likes l where l.post_id = p.id), (select count(*) from public.forum_comments c where c.post_id = p.id)
+  from public.forum_posts p left join public.verified_traders v on v.user_id = p.user_id
+  order by p.created_at desc limit 500;
+end $$;
+
+create or replace function public.admin_post_update(p_id bigint, p_title text, p_summary text, p_body text, p_hidden boolean) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  update public.forum_posts set title = p_title, summary = nullif(p_summary, ''), body = p_body, hidden = p_hidden, updated_at = now() where id = p_id;
+  return 'ok';
+end $$;
+
+create or replace function public.admin_post_delete(p_id bigint) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  delete from public.forum_posts where id = p_id;
+  return 'ok';
+end $$;
+
+create or replace function public.admin_comments() returns table (id bigint, created_at timestamptz, post_id bigint, post_title text, user_id uuid, author_name text, email text, body text, hidden boolean, banned boolean)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select c.id, c.created_at, c.post_id, p.title, c.user_id, c.author_name, u.email::text, c.body, c.hidden,
+    exists (select 1 from public.forum_bans b where b.user_id = c.user_id)
+  from public.forum_comments c left join public.forum_posts p on p.id = c.post_id left join auth.users u on u.id = c.user_id
+  order by c.created_at desc limit 500;
+end $$;
+
+create or replace function public.admin_comment_update(p_id bigint, p_author text, p_body text, p_hidden boolean) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  update public.forum_comments set author_name = p_author, body = p_body, hidden = p_hidden where id = p_id;
+  return 'ok';
+end $$;
+
+create or replace function public.admin_comment_delete(p_id bigint) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  delete from public.forum_comments where id = p_id;
+  return 'ok';
+end $$;
+
+create or replace function public.admin_traders() returns table (user_id uuid, display_name text, contact text, avatar_url text, markets text[], firms text[], is_test boolean, verified_at timestamptz, email text, banned boolean, posts bigint)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  return query
+  select v.user_id, v.display_name, v.contact, v.avatar_url, v.markets, v.firms, v.is_test, v.verified_at, u.email::text,
+    exists (select 1 from public.forum_bans b where b.user_id = v.user_id), (select count(*) from public.forum_posts p where p.user_id = v.user_id)
+  from public.verified_traders v left join auth.users u on u.id = v.user_id
+  order by v.verified_at desc;
+end $$;
+
+create or replace function public.admin_trader_update(p_user uuid, p_name text, p_contact text, p_clear_avatar boolean) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  update public.verified_traders set display_name = p_name, contact = nullif(p_contact, ''),
+    avatar_url = case when p_clear_avatar then null else avatar_url end where user_id = p_user;
+  return 'ok';
+end $$;
+
+-- 禁言／解除禁言（不經過檢舉也能直接用）
+create or replace function public.admin_ban(p_user uuid, p_on boolean, p_reason text default null) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_site_admin() then raise exception 'TA_NOT_ADMIN'; end if;
+  if p_on then insert into public.forum_bans (user_id, reason) values (p_user, coalesce(p_reason, '管理員禁言')) on conflict (user_id) do update set reason = excluded.reason;
+  else delete from public.forum_bans where user_id = p_user; end if;
+  return 'ok';
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['admin_tickets(text)','admin_ticket_reply(bigint,text,boolean)','admin_ticket_status(bigint,text)','admin_posts()','admin_post_update(bigint,text,text,text,boolean)','admin_post_delete(bigint)','admin_comments()','admin_comment_update(bigint,text,text,boolean)','admin_comment_delete(bigint)','admin_traders()','admin_trader_update(uuid,text,text,boolean)','admin_ban(uuid,boolean,text)'] loop
+    execute format('revoke all on function public.%s from public', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;

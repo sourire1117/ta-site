@@ -16,6 +16,7 @@ export default async function Header() {
   const name = (user?.user_metadata?.display_name as string) || (user?.user_metadata?.full_name as string) || user?.email || "";
   const avatar = avatarOf(user);
   const trader = user ? !!(await supabase.from("verified_traders").select("user_id").eq("user_id", user.id).maybeSingle()).data : false;
+  const admin = user ? (await supabase.rpc("is_site_admin")).data === true : false;
   const [payouts, news] = await Promise.all([latestPayouts(10), latestAnnouncements(10)]);
   return (
     <header className="top">
@@ -23,7 +24,7 @@ export default async function Header() {
         <div className="brand">
           <Link href="/" className="logo" aria-label="TA PropFirm 交易助教 首頁"><img src="/brand/ta-sign-navy.webp" alt="TA" width={70} height={38} className="logo-sign for-light" /><img src="/brand/ta-sign.webp" alt="" aria-hidden="true" width={70} height={38} className="logo-sign for-dark" /><span className="logo-txt"><small>Trading Assistant</small><em>每一次考試的潮起潮落，都將會記錄在這裡</em></span></Link>
         </div>
-        <NavTabs payoutTimes={payouts.map((p) => p.created_at)} loggedIn={!!user} />
+        <NavTabs payoutTimes={payouts.map((p) => p.created_at)} loggedIn={!!user} admin={admin} />
         <div className="userbar">
         <Inbox payouts={payouts} news={news} />
         {user ? (

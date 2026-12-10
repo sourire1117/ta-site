@@ -1,3 +1,4 @@
+import DealBadge from "@/components/DealBadge";
 import Icon from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,8 +37,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
             <div style={{ marginTop: 6 }}><Stars r={f.rating} />{f.rating.note ? <span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>（{f.rating.note}）</span> : null}</div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {f.code && f.deal ? <span className="deal-tag lg">用 {f.code} 享 {f.deal}</span> : null}
-            <CopyCode code={f.code} />
+            {f.code && f.deal ? <DealBadge code={f.code} deal={f.deal} size="lg" /> : <CopyCode code={f.code} />}
             <a className="btn light" href={f.url} target="_blank" rel="noopener noreferrer">{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
           </div>
         </div>

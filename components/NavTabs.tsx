@@ -24,7 +24,7 @@ const MENU: { group: string; items: [string, string, string][] }[] = [
 ];
 const isOpen = (href: string) => OPEN.some((o) => href === o || href.startsWith(o + "?"));
 
-export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payoutTimes?: string[]; loggedIn?: boolean }) {
+export default function NavTabs({ payoutTimes = [], loggedIn = false, admin = false }: { payoutTimes?: string[]; loggedIn?: boolean; admin?: boolean }) {
   const path = usePathname();
   const [seen, setSeen] = useState<string | null>(null);
   const [drop, setDrop] = useState(false);
@@ -76,6 +76,7 @@ export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payout
       </div>
       {tab("/calculator", "倉位換算", "倉位換算")}
       {tab("/traders", "出金論壇", "出金論壇", href_badge(unread))}
+      {admin ? tab("/admin", "管理員", "管理") : null}
     </nav>
   );
 }

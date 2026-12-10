@@ -1,5 +1,6 @@
 "use client";
 // PropFirm 分級榜（OP.GG 風格）：OP → T1 → T2 → T3 → T4
+import DealBadge from "@/components/DealBadge";
 import Link from "next/link";
 import { useState } from "react";
 import { TIERS, type Firm } from "@/lib/firms";
@@ -38,8 +39,7 @@ export default function FirmList({ firms, loggedIn = true, initial }: { firms: F
                   </div>
                   <div className="checks">{x.checks.map(([tt, ok, d]) => <span className="ck" key={tt} title={d}><b style={{ color: ok ? "var(--pos)" : "var(--neg)" }}>{ok ? "✔" : "✘"}</b> {tt}</span>)}</div>
                   <div className="side">
-                    {x.code && x.deal ? <span className="deal-tag">{x.deal}</span> : null}
-                    {x.code ? (
+                    {x.code && x.deal ? <DealBadge code={x.code} deal={x.deal} /> : x.code ? (
                       <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
                     ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
                     <Link className="btn pri sm" href={`/firms/${x.slug}`} onClick={lock(x.slug)}>看詳細規則</Link>
