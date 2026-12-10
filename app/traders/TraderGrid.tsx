@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import Portal from "@/components/Portal";
 import ContactLinks from "@/components/ContactLinks";
 
 export type TItem = {
@@ -41,7 +42,7 @@ export default function TraderGrid({ items }: { items: TItem[] }) {
         ))}
       </div>
       {open ? (
-        <div className="lm-back" onClick={() => setOpen(null)}>
+        <Portal><div className="lm-back" onClick={() => setOpen(null)}>
           <div className="tp" role="dialog" aria-modal="true" aria-labelledby="tp-name" onClick={(e) => e.stopPropagation()}>
             <button className="lm-x" aria-label="關閉" onClick={() => setOpen(null)}>×</button>
             <div className="tp-head">
@@ -64,7 +65,7 @@ export default function TraderGrid({ items }: { items: TItem[] }) {
               <Link className="btn pri sm" href={`/traders/post/${open.id}`}>看完整介紹與留言</Link>
             </div>
           </div>
-        </div>
+        </div></Portal>
       ) : null}
     </>
   );

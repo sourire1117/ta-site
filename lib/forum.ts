@@ -7,7 +7,7 @@ export type Trader = { user_id: string; display_name: string; contact: string | 
 export const MARKETS = ["外匯", "黃金", "白銀", "原油", "美股指數", "NQ 那斯達克", "ES 標普", "加密貨幣", "比特幣", "以太幣", "美股", "台股"];
 export type Post = {
   id: number; user_id: string; kind: "intro" | "post"; title: string; body: string; hidden: boolean;
-  created_at: string; updated_at: string; media?: { url: string; type: "image" | "video" }[];
+  created_at: string; updated_at: string; summary?: string | null; forum_likes?: { count: number }[]; media?: { url: string; type: "image" | "video" }[];
   verified_traders: { display_name: string; contact: string | null; avatar_url: string | null; markets: string[]; firms: string[] } | null;
   forum_comments?: { count: number }[];
   payout_id?: number | null;
@@ -15,7 +15,7 @@ export type Post = {
 };
 export type Comment = { id: number; post_id: number; user_id: string; author_name: string; body: string; hidden: boolean; created_at: string };
 
-const POST_COLS = "id, user_id, kind, title, body, media, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms), forum_comments(count)";
+const POST_COLS = "id, user_id, kind, title, summary, body, media, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms), forum_comments(count), forum_likes(count)";
 
 export async function getMe() {
   const supabase = await supabaseServer();
@@ -42,7 +42,10 @@ export async function getPost(id: number) {
   const { data } = await supabase.from("forum_posts").select(POST_COLS).eq("id", id).maybeSingle();
   if (!data) return null;
   const { data: c } = await supabase.from("forum_comments").select("id, post_id, user_id, author_name, body, hidden, created_at").eq("post_id", id).order("created_at", { ascending: true }).limit(500);
-  return { post: data as unknown as Post, comments: (c ?? []) as Comment[] };
+  const { data: u } = await supabase.auth.getUser();
+  let liked = false;
+  if (u.user) { const { data: l } = await supabase.from("forum_likes").select("post_id").eq("post_id", id).eq("user_id", u.user.id).maybeSingle(); liked = !!l; }
+  return { post: data as unknown as Post, comments: (c ?? []) as Comment[], liked };
 }
 
 // 一筆 TA 認證出金可以發一篇文章：列出這個人的認證出金，標出哪些已經寫過

@@ -28,19 +28,20 @@ async function me() {
 }
 
 // 認證交易員發文：kind = intro（自我介紹，每人一篇）或 post（一般文章）
-export async function savePost(input: { id?: number; kind: "intro" | "post"; title: string; body: string; payoutId?: number; media?: { url: string; type: string; path: string }[] }) {
+export async function savePost(input: { id?: number; kind: "intro" | "post"; title: string; summary?: string; body: string; payoutId?: number; media?: { url: string; type: string; path: string }[] }) {
   const { supabase, user } = await me();
   if (!user) return { error: "請先登入" };
   const title = clean(input.title, 80);
   // 自我介紹的內文可以不填（資料庫要求至少 10 個字，所以存一段固定文字，畫面上不顯示）
   const body = input.kind === "intro" && clean(input.body, 5000).length < 10 ? (clean(input.body, 5000) ? clean(input.body, 5000) + "　".repeat(10) : INTRO_EMPTY) : clean(input.body, 5000);
   if (title.length < 2) return { error: "標題至少 2 個字" };
+  const summary = clean((input.summary ?? "").replace(/\n/g, " "), 160) || null;
   // 照片影片只接受自己上傳到 media 空間的檔案
   const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${user.id}/`;
   const media = (input.media ?? []).filter((m) => typeof m?.url === "string" && m.url.startsWith(base) && !/[\s"'<>]/.test(m.url)).slice(0, 6).map((m) => ({ url: m.url, type: m.type === "video" ? "video" : "image" }));
   if (body.length < 10) return { error: "內文至少 10 個字" };
   if (input.id) {
-    const { error } = await supabase.from("forum_posts").update({ title, body, media, updated_at: new Date().toISOString() }).eq("id", input.id).eq("user_id", user.id);
+    const { error } = await supabase.from("forum_posts").update({ title, summary, body, media, updated_at: new Date().toISOString() }).eq("id", input.id).eq("user_id", user.id);
     if (error) return { error: "儲存失敗，請稍後再試" };
     revalidatePath("/traders");
     return { ok: true, id: input.id };
@@ -51,7 +52,7 @@ export async function savePost(input: { id?: number; kind: "intro" | "post"; tit
   // 順便更新頭像（Google 大頭貼）
   const avatar = ((user.user_metadata?.custom_avatar as string) || (user.user_metadata?.avatar_url as string)) as string | undefined;
   if (avatar && /^https:\/\//.test(avatar)) await supabase.from("verified_traders").update({ avatar_url: avatar.slice(0, 500) }).eq("user_id", user.id);
-  const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, body, media, ...(kind === "post" ? { payout_id: input.payoutId ?? null } : {}) }).select("id").single();
+  const { data, error } = await supabase.from("forum_posts").insert({ user_id: user.id, kind, title, summary, body, media, ...(kind === "post" ? { payout_id: input.payoutId ?? null } : {}) }).select("id").single();
   if (error) return { error: error.code === "23505" ? (error.message.includes("payout") ? "這筆出金已經寫過文章了，可以去那篇修改" : "你已經有一篇自我介紹了，可以到那篇文章修改") : guardMsg(error.message) ?? "發文失敗，請稍後再試" };
   revalidatePath("/traders");
   return { ok: true, id: data.id as number };
@@ -120,4 +121,20 @@ export async function report(target: { postId?: number; commentId?: number }, re
   if (error && error.code !== "23505") return { error: guardMsg(error.message) ?? "檢舉失敗，請稍後再試" };
   revalidatePath("/traders", "layout");
   return { ok: true };
+}
+
+// 按愛心／取消愛心
+export async function toggleLike(postId: number) {
+  const { supabase, user } = await me();
+  if (!user) return { error: "請先登入" };
+  const id = Number(postId);
+  if (!Number.isInteger(id) || id <= 0) return { error: "找不到文章" };
+  const { data } = await supabase.from("forum_likes").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle();
+  const { error } = data
+    ? await supabase.from("forum_likes").delete().eq("post_id", id).eq("user_id", user.id)
+    : await supabase.from("forum_likes").insert({ post_id: id, user_id: user.id });
+  if (error) return { error: "操作失敗，請稍後再試" };
+  const { count } = await supabase.from("forum_likes").select("post_id", { count: "exact", head: true }).eq("post_id", id);
+  revalidatePath("/traders");
+  return { ok: true, liked: !data, count: count ?? 0 };
 }

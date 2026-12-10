@@ -3,6 +3,7 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import Carousel from "@/components/Carousel";
 import WriteButton from "./WriteButton";
+import PostList from "./PostList";
 import TraderGrid from "./TraderGrid";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, myPayouts, ago, type Post } from "@/lib/forum";
@@ -117,19 +118,11 @@ export default async function Traders() {
         <section>
           <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />論壇區</h2>{me.trader ? <WriteButton name={me.trader.display_name} payouts={mine} /> : null}</div>
           {posts.length ? (
-            <div className="post-list">
-              {posts.map((p) => (
-                <Link key={p.id} href={`/traders/post/${p.id}`} className="card post-row">
-                  <span className="avatar">{(p.verified_traders?.display_name ?? "?").slice(0, 1)}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <h3>{p.title}</h3>
-                    {p.payout_feed ? <span className="payout-badge sm"><Icon name="cash" size={13} /> {usd(Number(p.payout_feed.amount_usd))} · {p.payout_feed.firm}</span> : null}
-                    <p>{excerpt(p.body, 120)}</p>
-                    <div className="meta"><b>{p.verified_traders?.display_name}</b> <span className="ok-pill">✔</span> · {ago(p.created_at)} · <Icon name="chat" size={13} className="ic-in" />{cc(p)}</div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <PostList rows={posts.map((p) => ({
+              id: p.id, title: p.title, summary: p.summary ?? null, excerpt: excerpt(p.body, 120), name: p.verified_traders?.display_name ?? "交易員",
+              when: ago(p.created_at), comments: cc(p), likes: p.forum_likes?.[0]?.count ?? 0,
+              payout: p.payout_feed ? { usd: usd(Number(p.payout_feed.amount_usd)), firm: p.payout_feed.firm } : null,
+            }))} />
           ) : (
             <div className="card mut">論壇區還沒有文章。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗</div>
           )}

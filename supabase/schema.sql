@@ -375,3 +375,19 @@ drop policy if exists "media delete own" on storage.objects;
 create policy "media delete own" on storage.objects for delete to authenticated using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "reports upload own" on storage.objects;
 create policy "reports upload own" on storage.objects for insert to authenticated with check (bucket_id = 'reports' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 2026-12-10：論壇文章摘要（介紹）＋按愛心
+alter table public.forum_posts add column if not exists summary text check (char_length(summary) <= 160);
+grant insert (summary), update (summary) on public.forum_posts to authenticated;
+create table if not exists public.forum_likes (
+  post_id bigint not null references public.forum_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+alter table public.forum_likes enable row level security;
+create policy "read likes" on public.forum_likes for select to anon, authenticated using (true);
+create policy "like own" on public.forum_likes for insert to authenticated with check (user_id = auth.uid());
+create policy "unlike own" on public.forum_likes for delete to authenticated using (user_id = auth.uid());
+grant select on public.forum_likes to anon, authenticated;
+grant insert (post_id, user_id), delete on public.forum_likes to authenticated;

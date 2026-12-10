@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { savePost } from "../actions";
 import MediaUpload, { type MediaItem } from "@/components/MediaUpload";
 
-type Init = { id?: number; kind: "intro" | "post"; title: string; body: string; media?: MediaItem[] };
+type Init = { id?: number; kind: "intro" | "post"; title: string; summary?: string; body: string; media?: MediaItem[] };
 
 const INTRO_HINT = "例如：\n・交易幾年、主要做什麼商品（黃金、NQ、外匯…）\n・考過哪些 PropFirm、出金幾次\n・你的交易風格與風控習慣\n・想對新手說的話\n・聯絡方式（Discord、IG，可不填）";
 const POST_HINT = "例如：這次在哪家出金、花了多久過關、遇到什麼規則、到帳時間與方式……";
@@ -21,6 +21,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
   const kind = initial.kind;
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
+  const [summary, setSummary] = useState(initial.summary ?? "");
   const [media, setMedia] = useState<MediaItem[]>(initial.media ?? []);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
@@ -29,7 +30,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
     e.preventDefault();
     setErr("");
     start(async () => {
-      const r = await savePost({ id: initial.id, kind, title, body, payoutId, media });
+      const r = await savePost({ id: initial.id, kind, title, summary, body, payoutId, media });
       if ("error" in r && r.error) return setErr(r.error);
       if ("id" in r && r.id) router.push(`/traders/post/${r.id}`);
     });
@@ -58,6 +59,10 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
       <label style={{ display: "grid", gap: 6 }}>
         <b>標題</b>
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required placeholder={kind === "intro" ? "例如：專做黃金的全職交易員，FTMO 出金 3 次" : "例如：Lucid 50K 第一次出金，3 天到帳"} />
+      </label>
+      <label style={{ display: "grid", gap: 6 }}>
+        <b>介紹（一兩句話，顯示在論壇列表）</b>
+        <input value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={160} placeholder="例如：第一次用 EOD 帳戶過關，分享我的風控和出金流程" />
       </label>
       <label style={{ display: "grid", gap: 6 }}>
         <b>內文</b>

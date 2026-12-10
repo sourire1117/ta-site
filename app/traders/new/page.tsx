@@ -61,7 +61,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
             payouts={payouts}
             name={me.trader.display_name}
             hasIntro={true}
-            initial={edit ? { id: edit.post.id, kind: edit.post.kind, title: edit.post.title, body: edit.post.body, media: (edit.post.media ?? []).map((m) => ({ ...m, path: m.url })) } : { kind: "post", title: "", body: "" }}
+            initial={edit ? { id: edit.post.id, kind: edit.post.kind, title: edit.post.title, summary: edit.post.summary ?? "", body: edit.post.body, media: (edit.post.media ?? []).map((m) => ({ ...m, path: m.url })) } : { kind: "post", title: "", body: "" }}
           />
         )}
       </div>

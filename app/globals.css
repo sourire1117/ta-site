@@ -1043,3 +1043,27 @@ html[data-theme=dark] .tide-pop .pay-date{color:#aab6ca!important}
 html:not([data-theme=dark]) .tide-pop.fall{text-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.8)}
 html[data-theme=dark] .tide-pop.fall{text-shadow:0 0 10px rgba(0,0,0,.9),0 0 18px rgba(255,210,120,.35)}
 html:not([data-theme=dark]) .tide-pop.fall::before,html:not([data-theme=dark]) .tide-pop.fall::after{display:none!important}
+/* 論壇文章彈出框 */
+button.post-row{width:100%;border:1px solid var(--line);cursor:pointer;font:inherit;color:inherit}
+.post-modal{max-width:680px}
+.pm-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pm-title{font-size:22px;margin:4px 0 8px;line-height:1.35}
+.pm-summary{margin:10px 0;padding:10px 14px;border-left:3px solid #8a63f2;background:var(--soft);border-radius:0 10px 10px 0;color:var(--ink);font-size:14.5px}
+.pm-body{white-space:pre-wrap;line-height:1.8;font-size:15px;margin-top:10px}
+.pm-actions{display:flex;align-items:center;gap:12px;margin:16px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.like-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.like-btn span{font-size:17px;color:#e5484d;line-height:1}
+.like-btn.on{background:#fff0f2;border-color:#f3b7bf;color:#d23a4f}
+html[data-theme=dark] .like-btn.on{background:rgba(229,72,77,.15);border-color:rgba(229,72,77,.4);color:#ff8f9a}
+.pm-comments{display:grid;gap:10px;margin:8px 0 12px;max-height:280px;overflow:auto}
+.pm-reply{display:flex;gap:8px;align-items:flex-end}
+.pm-reply textarea{flex:1;margin:0}
+.pl-like{color:#e5484d}
+/* 書寫論壇：認證出金統計 */
+.wm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.wm-stats div{display:flex;flex-direction:column;align-items:center;padding:10px 6px;border-radius:12px;background:var(--soft)}
+.wm-stats b{font:600 20px/1.2 "IBM Plex Sans",sans-serif}
+.wm-stats span{font-size:12px;color:var(--mut)}
+.wm-stats .ok{background:linear-gradient(135deg,#eef3ff,#f3edff)}
+.wm-stats .ok b{color:#5a63e8}
+html[data-theme=dark] .wm-stats .ok{background:rgba(120,110,255,.14)}
