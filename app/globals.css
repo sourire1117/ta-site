@@ -1067,3 +1067,26 @@ html[data-theme=dark] .like-btn.on{background:rgba(229,72,77,.15);border-color:r
 .wm-stats .ok{background:linear-gradient(135deg,#eef3ff,#f3edff)}
 .wm-stats .ok b{color:#5a63e8}
 html[data-theme=dark] .wm-stats .ok{background:rgba(120,110,255,.14)}
+/* 論壇區：原地展開 */
+.post-row{display:block!important;padding:0!important;overflow:visible}
+.post-row .pr-head{display:flex;gap:14px;align-items:flex-start;width:100%;padding:18px 20px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pr-chev{flex:none;margin-top:4px;color:var(--mut);transition:transform .25s}
+.post-row.open .pr-chev{transform:rotate(180deg)}
+.pr-body{padding:0 20px 18px 74px;border-top:1px dashed var(--line);padding-top:14px;animation:rollDown .25s ease}
+@media(max-width:600px){.pr-body{padding-left:20px}}
+.pm-comments .comment .meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+/* 紅色檢舉＋選單 */
+.rep{position:relative;display:inline-flex;align-items:center;gap:8px}
+.rep-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;border:1px solid #f3b7bf;background:#fff5f6;color:#d23a4f;font-size:13px;font-weight:600;cursor:pointer}
+.rep-btn:hover{background:#ffe9ec}
+.rep-btn:disabled{opacity:.6;cursor:default}
+.rep-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:240px;display:grid;gap:4px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 36px rgba(20,30,50,.18);animation:rollDown .2s ease;text-align:left}
+.rep-menu>b{font-size:13.5px;margin-bottom:4px}
+.rep-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer;margin:0;color:var(--ink)}
+.rep-opt input{margin:0;accent-color:#d23a4f;width:auto}
+.rep-opt.on,.rep-opt:hover{background:#fff0f2}
+.rep-other{margin:2px 0 0;font-size:13px}
+.btn.rep-send{background:#d23a4f;border-color:#d23a4f;color:#fff}
+.rep-msg{font-size:12px;color:#d23a4f}
+html[data-theme=dark] .rep-btn{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.4);color:#ff8f9a}
+html[data-theme=dark] .rep-opt.on,html[data-theme=dark] .rep-opt:hover{background:rgba(229,72,77,.12)}

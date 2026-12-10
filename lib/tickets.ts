@@ -51,3 +51,22 @@ async function mailOwner(t: { kind: string; email: string; body: string; files?:
     }),
   });
 }
+
+// 論壇檢舉：寄信給站長（被檢舉的內容會先自動隱藏）
+export async function mailReport(r: { postId?: number; commentId?: number; reason: string; reporter: string }) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const what = r.postId ? `文章 #${r.postId}` : `留言 #${r.commentId}`;
+  const link = r.postId ? `${origin}/traders/post/${r.postId}` : `${origin}/traders`;
+  const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2733">
+<p><b>檢舉對象：</b>${esc(what)}<br><b>原因：</b>${esc(r.reason)}<br><b>檢舉人：</b>${esc(r.reporter)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
+<p>這則內容已經先自動隱藏，請到 Supabase 確認後決定恢復（hidden = false）或刪除。</p>
+<p><a href="${link}" style="display:inline-block;background:#e5484d;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">查看內容</a></p></div>`;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.RESEND_FROM ?? "TA Support <onboarding@resend.dev>", to: [SUPPORT_EMAIL], subject: `【TA 檢舉】${what}｜${r.reason.slice(0, 30)}`, html }),
+  });
+}

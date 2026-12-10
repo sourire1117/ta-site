@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { mailReport } from "@/lib/tickets";
 import { supabaseServer } from "@/lib/supabase/server";
 
 // 資料庫防刷頻擋下來時的說明
@@ -117,8 +118,12 @@ export async function report(target: { postId?: number; commentId?: number }, re
   const { supabase, user } = await me();
   if (!user) return { error: "請先登入再檢舉" };
   const row = target.postId ? { post_id: target.postId } : { comment_id: target.commentId };
-  const { error } = await supabase.from("forum_reports").insert({ ...row, reason: clean(reason, 300) || null });
-  if (error && error.code !== "23505") return { error: guardMsg(error.message) ?? "檢舉失敗，請稍後再試" };
+  const why = clean(reason, 300) || null;
+  const { error } = await supabase.from("forum_reports").insert({ ...row, reason: why });
+  if (error?.code === "23505") return { error: "你已經檢舉過了，每個帳號對同一篇只能檢舉一次" };
+  if (error) return { error: guardMsg(error.message) ?? "檢舉失敗，請稍後再試" };
+  // 寄信通知站長
+  await mailReport({ postId: target.postId, commentId: target.commentId, reason: why ?? "（未填）", reporter: user.email ?? user.id }).catch(() => {});
   revalidatePath("/traders", "layout");
   return { ok: true };
 }
