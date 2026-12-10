@@ -23,7 +23,7 @@ export default function ReportMenu({ postId, commentId, loggedIn, onDone }: { po
     const reason = why === "其他" ? `其他：${other.trim()}` : why;
     const r = await report({ postId, commentId }, reason);
     if ("error" in r && r.error) { setMsg(r.error); return; }
-    setDone(true); setMsg("已送出檢舉，內容會先隱藏，等站長確認"); onDone?.();
+    setDone(true); setMsg("已送出檢舉，站長確認後會處理"); onDone?.();
   });
   return (
     <div className="rep" ref={ref}>

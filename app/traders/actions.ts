@@ -119,11 +119,15 @@ export async function report(target: { postId?: number; commentId?: number }, re
   if (!user) return { error: "請先登入再檢舉" };
   const row = target.postId ? { post_id: target.postId } : { comment_id: target.commentId };
   const why = clean(reason, 300) || null;
-  const { error } = await supabase.from("forum_reports").insert({ ...row, reason: why });
+  // token：信裡的「刪除／保留」按鈕用（資料庫還沒加欄位時改用舊方式）
+  const token = crypto.randomUUID();
+  let { error } = await supabase.from("forum_reports").insert({ ...row, reason: why, token });
+  let tok: string | null = token;
+  if (error && /token/.test(error.message)) { tok = null; ({ error } = await supabase.from("forum_reports").insert({ ...row, reason: why })); }
   if (error?.code === "23505") return { error: "你已經檢舉過了，每個帳號對同一篇只能檢舉一次" };
   if (error) return { error: guardMsg(error.message) ?? "檢舉失敗，請稍後再試" };
   // 寄信通知站長
-  await mailReport({ postId: target.postId, commentId: target.commentId, reason: why ?? "（未填）", reporter: user.email ?? user.id }).catch(() => {});
+  await mailReport({ postId: target.postId, commentId: target.commentId, reason: why ?? "（未填）", reporter: user.email ?? user.id, token: tok }).catch(() => {});
   revalidatePath("/traders", "layout");
   return { ok: true };
 }

@@ -391,3 +391,29 @@ create policy "like own" on public.forum_likes for insert to authenticated with 
 create policy "unlike own" on public.forum_likes for delete to authenticated using (user_id = auth.uid());
 grant select on public.forum_likes to anon, authenticated;
 grant insert (post_id, user_id), delete on public.forum_likes to authenticated;
+
+-- 2026-12-10：檢舉不再自動隱藏，站長收到信確認後再決定刪除或保留
+drop trigger if exists forum_reports_hide on public.forum_reports;
+alter table public.forum_reports add column if not exists token uuid;
+alter table public.forum_reports add column if not exists status text not null default 'open' check (status in ('open','deleted','kept'));
+grant insert (token) on public.forum_reports to authenticated;
+create or replace function public.moderate_report(p_token uuid, p_action text) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.forum_reports;
+begin
+  select * into r from public.forum_reports where token = p_token;
+  if r.id is null then return 'notfound'; end if;
+  if r.status <> 'open' then return 'done:' || r.status; end if;
+  if p_action = 'delete' then
+    if r.post_id is not null then delete from public.forum_posts where id = r.post_id; end if;
+    if r.comment_id is not null then delete from public.forum_comments where id = r.comment_id; end if;
+    update public.forum_reports set status = 'deleted' where token = p_token or (post_id is not distinct from r.post_id and comment_id is not distinct from r.comment_id and status = 'open');
+    return 'deleted';
+  elsif p_action = 'keep' then
+    update public.forum_reports set status = 'kept' where token = p_token;
+    return 'kept';
+  end if;
+  return 'bad';
+end $$;
+revoke all on function public.moderate_report(uuid, text) from public;
+grant execute on function public.moderate_report(uuid, text) to anon, authenticated;

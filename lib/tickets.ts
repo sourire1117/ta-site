@@ -53,7 +53,7 @@ async function mailOwner(t: { kind: string; email: string; body: string; files?:
 }
 
 // 論壇檢舉：寄信給站長（被檢舉的內容會先自動隱藏）
-export async function mailReport(r: { postId?: number; commentId?: number; reason: string; reporter: string }) {
+export async function mailReport(r: { postId?: number; commentId?: number; reason: string; reporter: string; token?: string | null }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return;
   const h = await headers();
@@ -62,8 +62,8 @@ export async function mailReport(r: { postId?: number; commentId?: number; reaso
   const link = r.postId ? `${origin}/traders/post/${r.postId}` : `${origin}/traders`;
   const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2733">
 <p><b>檢舉對象：</b>${esc(what)}<br><b>原因：</b>${esc(r.reason)}<br><b>檢舉人：</b>${esc(r.reporter)}<br><b>時間：</b>${new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</p>
-<p>這則內容已經先自動隱藏，請到 Supabase 確認後決定恢復（hidden = false）或刪除。</p>
-<p><a href="${link}" style="display:inline-block;background:#e5484d;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">查看內容</a></p></div>`;
+<p>內容目前<b>仍然公開</b>，請先看過再決定：</p>
+<p><a href="${link}" style="display:inline-block;background:#4f7fd9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;margin-right:8px">查看內容</a>${r.token ? `<a href="${origin}/support/report?t=${r.token}&a=delete" style="display:inline-block;background:#e5484d;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;margin-right:8px">確認刪除</a><a href="${origin}/support/report?t=${r.token}&a=keep" style="display:inline-block;background:#8a94a3;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">沒問題，保留</a>` : ""}</p></div>`;
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

@@ -74,7 +74,7 @@ export default function PostForm({ name, initial, payouts = [], onCancel, bare =
         <MediaUpload bucket="media" value={media} onChange={setMedia} />
       </div>
       </>)}
-      <p className="mut" style={{ margin: 0, fontSize: 13 }}>禁止喊單、帶單、保證獲利與不實績效；被檢舉的文章會先隱藏，等站長看過再決定</p>
+      <p className="mut" style={{ margin: 0, fontSize: 13 }}>禁止喊單、帶單、保證獲利與不實績效；被檢舉的文章由站長確認後處理</p>
       {err ? <p role="alert" style={{ color: "var(--neg)", margin: 0 }}>{err}</p> : null}
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn pri" disabled={pending || blocked}>{pending ? "送出中…" : editing ? "儲存修改" : "發布"}</button>
