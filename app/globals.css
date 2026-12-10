@@ -769,3 +769,37 @@ html[data-theme=dark] .pinned .btn.light{background:transparent;color:#e3e9f2;bo
 .hero-slide .wrap>*:nth-child(1){animation-delay:.05s}.hero-slide .wrap>*:nth-child(2){animation-delay:.18s}.hero-slide .wrap>*:nth-child(3){animation-delay:.31s}.hero-slide .wrap>*:nth-child(4){animation-delay:.44s}.hero-slide .wrap>*:nth-child(5){animation-delay:.57s}.hero-slide .wrap>*:nth-child(6){animation-delay:.7s}
 .hero-slide h1 .hero-hi{display:flex;opacity:0;transform:translateX(-20px);animation:faqin .7s .1s cubic-bezier(.2,.7,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.hero-slide .wrap>*,.hero-slide h1 .hero-hi{animation:none;opacity:1;transform:none}}
+/* ===== 全站進場動畫：點進每一頁時，標題區逐行滑入、內容依序浮上來 ===== */
+.hero .wrap>*{opacity:0;transform:translateX(-28px);animation:faqin .7s cubic-bezier(.2,.7,.2,1) forwards}
+.hero .wrap>*:nth-child(1){animation-delay:.04s}.hero .wrap>*:nth-child(2){animation-delay:.16s}.hero .wrap>*:nth-child(3){animation-delay:.28s}.hero .wrap>*:nth-child(4){animation-delay:.4s}.hero .wrap>*:nth-child(5){animation-delay:.52s}.hero .wrap>*:nth-child(6){animation-delay:.64s}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+main .band>*{opacity:0;animation:riseIn .7s cubic-bezier(.2,.7,.2,1) forwards}
+main .band>*:nth-child(1){animation-delay:.25s}main .band>*:nth-child(2){animation-delay:.35s}main .band>*:nth-child(3){animation-delay:.45s}main .band>*:nth-child(4){animation-delay:.55s}main .band>*:nth-child(5){animation-delay:.65s}main .band>*:nth-child(n+6){animation-delay:.75s}
+/* 清單卡片（PropFirm、交易所、出金卡）逐張從左滑入 */
+.firm-row,.bcard,.payout-card,.trader-item,.post-row,.faq-row,.lux-rows li{animation:faqin .6s cubic-bezier(.2,.7,.2,1) both}
+.firm-row:nth-child(1),.bcard:nth-child(1),.payout-card:nth-child(1),.trader-item:nth-child(1),.post-row:nth-child(1){animation-delay:.35s}
+.firm-row:nth-child(2),.bcard:nth-child(2),.payout-card:nth-child(2),.trader-item:nth-child(2),.post-row:nth-child(2){animation-delay:.42s}
+.firm-row:nth-child(3),.bcard:nth-child(3),.payout-card:nth-child(3),.trader-item:nth-child(3),.post-row:nth-child(3){animation-delay:.49s}
+.firm-row:nth-child(4),.bcard:nth-child(4),.payout-card:nth-child(4),.trader-item:nth-child(4),.post-row:nth-child(4){animation-delay:.56s}
+.firm-row:nth-child(5),.bcard:nth-child(5),.payout-card:nth-child(5),.trader-item:nth-child(5),.post-row:nth-child(5){animation-delay:.63s}
+.firm-row:nth-child(n+6),.bcard:nth-child(n+6),.payout-card:nth-child(n+6),.trader-item:nth-child(n+6),.post-row:nth-child(n+6){animation-delay:.7s}
+/* 設定齒輪：點開時齒輪轉一圈，選單像捲軸一樣往下展開 */
+.gear svg,.umenu-btn svg{transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.gear[aria-expanded=true] svg,.umenu-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.gear:hover svg,.umenu-btn:hover svg{transform:rotate(60deg)}
+.gear[aria-expanded=true]:hover svg,.umenu-btn[aria-expanded=true]:hover svg{transform:rotate(180deg)}
+@keyframes rollDown{from{opacity:0;transform:translateY(-6px) scaleY(.6);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.umenu-pop{transform-origin:top right;animation:rollDown .32s cubic-bezier(.2,.8,.2,1)!important}
+.umenu-pop>*{animation:faqin .35s cubic-bezier(.2,.7,.2,1) both}
+.umenu-pop>*:nth-child(2){animation-delay:.04s}.umenu-pop>*:nth-child(3){animation-delay:.08s}.umenu-pop>*:nth-child(4){animation-delay:.12s}.umenu-pop>*:nth-child(5){animation-delay:.16s}.umenu-pop>*:nth-child(n+6){animation-delay:.2s}
+.mega{animation:rollDown .3s cubic-bezier(.2,.8,.2,1)!important;transform-origin:top center}
+@media (prefers-reduced-motion:reduce){.hero .wrap>*,main .band>*,.firm-row,.bcard,.payout-card,.trader-item,.post-row,.umenu-pop,.umenu-pop>*,.mega{animation:none!important;opacity:1!important;transform:none!important}}
+@keyframes rollDownC{from{opacity:0;transform:translateX(-50%) translateY(-6px) scaleY(.6);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateX(-50%);clip-path:inset(0 0 0 0)}}
+.mega{animation:rollDownC .3s cubic-bezier(.2,.8,.2,1)!important}
+@media (max-width:760px){.mega{animation:rollDown .3s cubic-bezier(.2,.8,.2,1)!important}}
+/* PropFirm 清單：分級徽章與每家公司逐一滑入 */
+.tier-list>.firm{animation:faqin .6s cubic-bezier(.2,.7,.2,1) both}
+.tier-list>.firm:nth-child(1){animation-delay:.35s}.tier-list>.firm:nth-child(2){animation-delay:.43s}.tier-list>.firm:nth-child(3){animation-delay:.51s}.tier-list>.firm:nth-child(4){animation-delay:.59s}.tier-list>.firm:nth-child(n+5){animation-delay:.67s}
+.tier-badge{animation:riseIn .6s .3s cubic-bezier(.2,.7,.2,1) both}
+.calc-res,.card{animation-fill-mode:both}
+@media (prefers-reduced-motion:reduce){.tier-list>.firm,.tier-badge{animation:none!important}}
