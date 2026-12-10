@@ -14,7 +14,7 @@ export default async function Firms({ searchParams }: { searchParams: Promise<{ 
     <main>
       <div className="hero">
         <div className="wrap">
-          <img className="hero-logo" src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} style={{ width: "min(180px,45vw)" }} />
+          <img className="hero-logo" src="/brand/ta-sign.webp" alt="TA" width={900} height={494} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
           <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 ✔ ✘ 一眼看懂。</p>
           <p className="hero-note">名單只收台灣可以報名的公司 · OP～T4＝評價＋華語圈口碑的 TA 綜合判斷 · 每週一更新</p>

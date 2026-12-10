@@ -11,7 +11,7 @@ export default function Login() {
     <main className="login-tide">
       <TideScene records={recs} />
       <div className="login-card">
-        <img src="/brand/ta-logo-2026.webp" alt="TA" width={600} height={395} className="login-logo" />
+        <img src="/brand/ta-sign.webp" alt="TA" width={900} height={494} className="login-logo" />
         <div className="login-eyebrow">TRADING ASSISTANT</div>
         <h1>TA PropFirm 交易助教</h1>
         <p className="login-tag">每一次考試的潮起潮落，都記在這裡。</p>

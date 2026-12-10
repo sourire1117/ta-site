@@ -143,7 +143,7 @@ export default function Calc() {
       </div>
 
       <div style={{ position: "sticky", top: 130, display: "grid", gap: 16 }}>
-        <section className="card" style={{ background: "linear-gradient(160deg,#ffffff 0%,#eef3fa 100%)" }}>
+        <section className="card calc-res">
           <div className="mut" style={{ fontSize: 14 }}>建議下單 · {p.short}</div>
           <div className="num" style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.05, margin: "6px 0", color: riskOver ? "var(--neg)" : "var(--acc2)" }}>
             {fmtLots(r.lots)} <span style={{ fontSize: 22 }}>{lotWord}</span>

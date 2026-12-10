@@ -7,7 +7,6 @@ import UserMenu from "./UserMenu";
 import SettingsMenu from "./SettingsMenu";
 import Inbox from "./Inbox";
 import { avatarOf } from "@/lib/avatar";
-import PayoutTicker from "./PayoutTicker";
 import { latestAnnouncements, latestPayouts } from "@/lib/payouts";
 
 export default async function Header() {
@@ -21,7 +20,7 @@ export default async function Header() {
     <header className="top">
       <div className="wrap">
         <div className="brand">
-          <Link href="/" className="logo" aria-label="TA PropFirm 交易助教 首頁"><img src="/brand/ta-logo-2026.webp" alt="TA" width={58} height={38} /><span className="logo-txt"><small>Trading Assistant</small><em>華語區最優秀統整平台</em></span></Link>
+          <Link href="/" className="logo" aria-label="TA PropFirm 交易助教 首頁"><img src="/brand/ta-sign.webp" alt="TA" width={70} height={38} className="logo-sign" /><span className="logo-txt"><small>Trading Assistant</small><em>華語區最優秀統整平台</em></span></Link>
         </div>
         <NavTabs payoutTimes={payouts.map((p) => p.created_at)} loggedIn={!!user} />
         <div className="userbar">
@@ -33,7 +32,6 @@ export default async function Header() {
         )}
         </div>
       </div>
-      <PayoutTicker items={payouts} />
     </header>
   );
 }
