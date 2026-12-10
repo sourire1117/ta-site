@@ -1525,3 +1525,15 @@ html[data-theme=dark] .adm-kind.k-comment{background:rgba(31,122,87,.25);color:#
 .sent-warn{padding:8px 12px;border-radius:10px;background:#fff6e6;color:#8a5a00!important;font-size:13px!important}
 html[data-theme=dark] .sent-warn{background:rgba(255,180,0,.12);color:#ffd27a!important}
 .sw-pad .sent-ok{border:0;box-shadow:none;background:transparent}
+.cmp-page{animation:cmpPage .28s ease}
+@keyframes cmpPage{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.cmp-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line)}
+.cmp-pager>button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .15s}
+.cmp-pager>button:hover:not(:disabled){background:var(--soft);transform:scale(1.08)}
+.cmp-pager>button:active:not(:disabled){transform:scale(.92)}
+.cmp-pager>button:disabled{opacity:.35;cursor:default}
+.cmp-dots{display:flex;gap:6px}
+.cmp-dots button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--line);cursor:pointer;transition:width .25s,background .2s}
+.cmp-dots button.on{width:22px;background:#14264d}
+html[data-theme=dark] .cmp-dots button.on{background:#6f9bff}
+.cmp-pnum{font-size:12.5px;color:var(--mut);font-family:"IBM Plex Mono",monospace;min-width:40px;text-align:center}

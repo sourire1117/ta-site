@@ -43,7 +43,7 @@ export default function FirmList({ firms, loggedIn = true, initial }: { firms: F
                       <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(x.code); setCopied(x.code); }}>{copied === x.code ? "已複製 ✓" : `折扣碼 ${x.code}`}</button>
                     ) : <span className="mut" style={{ fontSize: 13, textAlign: "center" }}>折扣碼即將上架</span>}
                     <Link className="btn pri sm" href={`/firms/${x.slug}`} onClick={lock(x.slug)}>看詳細規則</Link>
-                    <a className="btn light sm" href={x.url} target="_blank" rel="noopener noreferrer">{x.official === false ? "更多資料" : "官網"}</a>
+                    <a className="btn light sm" href={x.url} target="_blank" rel={x.code ? "noopener sponsored" : "noopener noreferrer"}>{x.official === false ? "更多資料" : "官網"}</a>
                   </div>
                 </div>
               ))}

@@ -1941,7 +1941,7 @@
       "name": "Vest Markets",
       "logo": "vest",
       "cat": "CFD",
-      "url": "https://www.vestmarkets.com",
+      "url": "https://next.vestmarkets.com/r/vta",
       "code": "VTA",
       "uses": 0,
       "checks": [
@@ -17739,7 +17739,7 @@
       "name": "Take Profit Trader",
       "logo": "take-profit-trader",
       "cat": "期貨",
-      "url": "https://takeprofittrader.com",
+      "url": "https://takeprofittrader.com/?referralCode=VTA",
       "code": "VTA",
       "uses": 0,
       "tier": "T3",

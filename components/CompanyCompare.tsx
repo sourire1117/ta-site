@@ -30,6 +30,8 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number][0]>("all");
   const [openCo, setOpenCo] = useState<string | null>(null);
   const [openKind, setOpenKind] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const PER = 5; // 每頁 5 家
 
   const R = useMemo(() => {
     if (period === "all") return rows;
@@ -62,6 +64,9 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
   }, [R]);
 
   if (!rows.length) return null;
+  const pages = Math.max(1, Math.ceil(cos.length / PER));
+  const pg = Math.min(page, pages - 1);
+  const go = (n: number) => { setPage(Math.max(0, Math.min(pages - 1, n))); setOpenCo(null); };
   const list = (rs: Row[]) => (
     <div className="cmp-recs">
       {[...rs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30).map((r) => (
@@ -82,15 +87,16 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
           <h2 className="sec-h" style={{ margin: 0 }}>公司與成本比較</h2>
           <p className="sec-sub" style={{ margin: "2px 0 0" }}>點選公司或支出類型，直接看相關紀錄</p>
         </div>
-        <select value={period} onChange={(e) => setPeriod(e.target.value as typeof period)} aria-label="期間">
+        <select value={period} onChange={(e) => { setPeriod(e.target.value as typeof period); setPage(0); setOpenCo(null); }} aria-label="期間">
           {PERIODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
       {!R.length ? <div className="card mut" style={{ marginTop: 12 }}>這段期間沒有考試紀錄</div> : (
         <div className="cmp-grid">
           <div className="card cmp-card">
-            <div className="cmp-card-h"><b>各家公司回本了嗎</b><span className="mut">依淨結果排序</span></div>
-            {cos.map((c) => {
+            <div className="cmp-card-h"><b>各家公司回本了嗎</b><span className="mut">{cos.length} 家 · 依淨結果排序</span></div>
+            <div className="cmp-page" key={`${period}-${pg}`}>
+            {cos.slice(pg * PER, pg * PER + PER).map((c) => {
               const on = openCo === c.name;
               const pct = Number.isFinite(c.roi) ? Math.round(c.roi) : null;
               return (
@@ -113,6 +119,15 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
                 </div>
               );
             })}
+            </div>
+            {pages > 1 ? (
+              <div className="cmp-pager">
+                <button type="button" onClick={() => go(pg - 1)} disabled={pg === 0} aria-label="上一頁">‹</button>
+                <span className="cmp-dots">{Array.from({ length: pages }, (_, i) => <button key={i} type="button" className={i === pg ? "on" : ""} onClick={() => go(i)} aria-label={`第 ${i + 1} 頁`} />)}</span>
+                <span className="cmp-pnum">{pg + 1} / {pages}</span>
+                <button type="button" onClick={() => go(pg + 1)} disabled={pg === pages - 1} aria-label="下一頁">›</button>
+              </div>
+            ) : null}
           </div>
           <div className="card cmp-card">
             <div className="cmp-card-h"><b>成本組成</b><span className="mut">原始支出 {$(gross)}</span></div>

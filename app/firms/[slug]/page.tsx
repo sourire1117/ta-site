@@ -38,7 +38,7 @@ export default async function FirmDetail({ params }: { params: Promise<{ slug: s
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {f.code && f.deal ? <DealBadge code={f.code} deal={f.deal} size="lg" /> : <CopyCode code={f.code} />}
-            <a className="btn light" href={f.url} target="_blank" rel="noopener noreferrer">{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
+            <a className="btn light" href={f.url} target="_blank" rel={f.code ? "noopener sponsored" : "noopener noreferrer"}>{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
           </div>
         </div>
 
