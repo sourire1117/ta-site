@@ -483,7 +483,10 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           const pool = resets.length ? resets : exams;
           const r = pool[Math.floor(Math.random() * pool.length)];
           setTimeout(() => { act = { k: "wet", at: (performance.now() - t0) / 1000 }; }, bg ? 900 : 1300);
-          pop({ x: side(false), y: top - 0.3, r, big: false }, 3800, bg ? 900 : 1300);
+          // 字放在火柴人頭上一點點
+          const sS = bg ? Math.max(0.85, Math.min(1.25, H / 760)) : Math.max(1, Math.min(1.6, H / 600));
+          const hx0 = W * (bg ? 0.08 : 0.14) + 30 * sS, hy0 = H * (top - 0.035) - 92 * sS;
+          pop({ x: hx0 / W, y: hy0 / H, r, big: false }, 3800, bg ? 900 : 1300);
         } else if (exams.length) {
           fish.push({ x: side(true) * W + rnd(-60, 60), start: t, dur: rnd(1.6, 2.2), h: rnd(H * (bg ? 0.06 : 0.12), H * (bg ? 0.1 : 0.2)), dir: Math.random() < 0.5 ? -1 : 1, rec: exams[Math.floor(Math.random() * exams.length)], shown: false });
         }
