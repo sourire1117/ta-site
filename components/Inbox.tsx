@@ -44,19 +44,19 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
         {unread ? <span className="badge">{unread > 99 ? "99+" : unread}</span> : null}
       </button>
       {open ? (
-        <div role="dialog" aria-label="通知" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
+        <div role="dialog" aria-label="通知" className="card inbox-pop" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: "min(360px, 90vw)", padding: 14, zIndex: 30 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <b style={{ fontSize: 16, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="bell" size={17} />通知</b>
             <span className="mut" style={{ fontSize: 12 }}>論壇只顯示 TA 認證過的出金</span>
           </div>
-          <div role="tablist" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 3, borderRadius: 10, marginBottom: 10 }}>
+          <div role="tablist" className="inbox-tabs" style={{ display: "flex", gap: 4, background: "var(--soft)", padding: 3, borderRadius: 10, marginBottom: 10 }}>
             {TABS.map(([k, l]) => (
               <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}
                 style={{ flex: 1, border: 0, borderRadius: 8, minHeight: 30, fontSize: 13, cursor: "pointer", background: tab === k ? "var(--card)" : "transparent", color: tab === k ? "var(--ink)" : "var(--mut)", boxShadow: tab === k ? "0 1px 2px #1f27331a" : "none" }}>{l}</button>
             ))}
           </div>
           {shown.length ? (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, maxHeight: 380, overflowY: "auto" }}>
+            <ul className="inbox-list" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, maxHeight: 380, overflowY: "auto" }}>
               {shown.map((i) => {
                 const fresh = seen !== null && i.at > seen;
                 const inner = i.p ? (
@@ -75,7 +75,7 @@ export default function Inbox({ payouts, news }: { payouts: Payout[]; news: Anno
                 const style = { display: "flex", gap: 10, background: fresh ? "var(--fresh, #eaf1fc)" : "var(--soft)", borderRadius: 10, padding: "9px 11px", color: "var(--ink)", textDecoration: "none" } as const;
                 const body = <><span className={"in-ic in-" + i.type}><Icon name={ICON[i.type]} size={16} /></span><div style={{ minWidth: 0 }}>{inner}</div></>;
                 const href = i.p ? `/traders#p-${i.p.id}` : i.a?.link;
-                return <li key={i.key}>{href ? <Link href={href} style={style} onClick={() => setOpen(false)}>{body}</Link> : <div style={style}>{body}</div>}</li>;
+                return <li key={i.key} className="inbox-li">{href ? <Link href={href} className="inbox-item" style={style} onClick={() => setOpen(false)}>{body}</Link> : <div className="inbox-item" style={style}>{body}</div>}</li>;
               })}
             </ul>
           ) : <p className="mut" style={{ margin: "6px 0", fontSize: 14 }}>這裡還沒有訊息</p>}

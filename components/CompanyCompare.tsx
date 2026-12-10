@@ -1,0 +1,148 @@
+"use client";
+import { useMemo, useState } from "react";
+import { fmtUSD } from "@/lib/constants";
+
+type Row = { id: string; date: string; company: string; type: string; usd: number; note: string | null };
+const PERIODS = [["all", "累計全部期間"], ["year", "今年"], ["90", "近 90 天"], ["30", "近 30 天"]] as const;
+const COLORS = ["#1e3a5f", "#b5894a", "#7b97b0", "#8a9e86", "#a77c9a", "#c9a86a"];
+const PAYOUT = "Propfirm出金";
+
+// 費用種類：考試費＝買帳號；其他費用依備註分出啟用費、月費
+const costKind = (r: Row) => {
+  if (r.type === "考試費") return "買帳號";
+  if (r.type === "重置費") return "重置";
+  const n = r.note ?? "";
+  if (/啟用|activation/i.test(n)) return "啟用";
+  if (/月費|monthly|subscription/i.test(n)) return "月費";
+  return "其他費用";
+};
+const initials = (name: string) => {
+  const w = name.replace(/[^A-Za-z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return name.slice(0, 2);
+  if (w.length === 1) return w[0].slice(0, 3).toUpperCase();
+  return w.slice(0, 3).map((x) => x[0]).join("").toUpperCase();
+};
+const $ = (v: number) => fmtUSD(Math.abs(v));
+const day = (d: string) => d.slice(5).replace("-", "/");
+
+// 帳本：各家公司回本了嗎＋成本組成（點公司或費用種類展開相關紀錄）
+export default function CompanyCompare({ rows }: { rows: Row[] }) {
+  const [period, setPeriod] = useState<(typeof PERIODS)[number][0]>("all");
+  const [openCo, setOpenCo] = useState<string | null>(null);
+  const [openKind, setOpenKind] = useState<string | null>(null);
+
+  const R = useMemo(() => {
+    if (period === "all") return rows;
+    const now = new Date(Date.now() + 8 * 3600e3);
+    const from = period === "year" ? `${now.getUTCFullYear()}-01-01` : new Date(now.getTime() - Number(period) * 86400e3).toISOString().slice(0, 10);
+    return rows.filter((r) => r.date >= from);
+  }, [rows, period]);
+
+  const { cos, kinds, gross, refunds } = useMemo(() => {
+    const m = new Map<string, { name: string; cost: number; payout: number; n: number; rows: Row[] }>();
+    const k = new Map<string, { name: string; v: number; n: number; rows: Row[] }>();
+    const refunds: Row[] = [];
+    let gross = 0;
+    for (const r of R) {
+      const c = m.get(r.company) ?? { name: r.company, cost: 0, payout: 0, n: 0, rows: [] };
+      c.n++; c.rows.push(r);
+      if (r.type === PAYOUT) c.payout += r.usd;
+      else if (r.usd < 0) {
+        c.cost += -r.usd; gross += -r.usd;
+        const name = costKind(r);
+        const e = k.get(name) ?? { name, v: 0, n: 0, rows: [] };
+        e.v += -r.usd; e.n++; e.rows.push(r); k.set(name, e);
+      } else { c.cost -= r.usd; refunds.push(r); } // 退款：從這家公司的成本扣掉
+      m.set(r.company, c);
+    }
+    const cos = [...m.values()].map((c) => ({ ...c, net: c.payout - c.cost, roi: c.cost > 0 ? (c.payout / c.cost) * 100 : c.payout > 0 ? Infinity : 0 }))
+      .sort((a, b) => b.net - a.net);
+    const kinds = [...k.values()].sort((a, b) => b.v - a.v);
+    return { cos, kinds, gross, refunds };
+  }, [R]);
+
+  if (!rows.length) return null;
+  const list = (rs: Row[]) => (
+    <div className="cmp-recs">
+      {[...rs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30).map((r) => (
+        <div key={r.id} className="cmp-rec">
+          <span className="mut">{day(r.date)}</span><span>{r.company}</span><span className="mut">{r.type}{r.note ? ` · ${r.note}` : ""}</span>
+          <b className={"num " + (r.usd < 0 ? "neg" : "pos")}>{r.usd < 0 ? "-" : "+"}{$(r.usd)}</b>
+        </div>
+      ))}
+      {rs.length > 30 ? <div className="mut cmp-more">還有 {rs.length - 30} 筆，請到下方資金紀錄查看</div> : null}
+    </div>
+  );
+
+  return (
+    <section className="cmp">
+      <div className="cmp-head">
+        <div>
+          <div className="cmp-eyebrow">錢花在哪裡</div>
+          <h2 className="sec-h" style={{ margin: 0 }}>公司與成本比較</h2>
+          <p className="sec-sub" style={{ margin: "2px 0 0" }}>點選公司或支出類型，直接看相關紀錄</p>
+        </div>
+        <select value={period} onChange={(e) => setPeriod(e.target.value as typeof period)} aria-label="期間">
+          {PERIODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </div>
+      {!R.length ? <div className="card mut" style={{ marginTop: 12 }}>這段期間沒有考試紀錄</div> : (
+        <div className="cmp-grid">
+          <div className="card cmp-card">
+            <div className="cmp-card-h"><b>各家公司回本了嗎</b><span className="mut">依淨結果排序</span></div>
+            {cos.map((c) => {
+              const on = openCo === c.name;
+              const pct = Number.isFinite(c.roi) ? Math.round(c.roi) : null;
+              return (
+                <div key={c.name} className={"cmp-co" + (on ? " on" : "")}>
+                  <button type="button" className="cmp-row" onClick={() => setOpenCo(on ? null : c.name)} aria-expanded={on}>
+                    <span className="cmp-badge">{initials(c.name)}</span>
+                    <span className="cmp-main">
+                      <b>{c.name}</b>
+                      <small>成本 {$(c.cost)} · 出金 {$(c.payout)}</small>
+                      <span className="cmp-bar"><i style={{ width: `${Math.min(100, pct ?? 100)}%`, background: c.net >= 0 ? "#3d8a6a" : "#c2a27a" }} /></span>
+                      <small>回本 {pct == null ? "∞" : `${pct}%`} · {c.n} 筆紀錄</small>
+                    </span>
+                    <span className="cmp-side">
+                      <b className={"num " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{$(c.net)}</b>
+                      <small>{c.net >= 0 ? "淨收入" : `還差 ${$(c.net)}`}</small>
+                      <span className="cmp-arrow" aria-hidden="true">↗</span>
+                    </span>
+                  </button>
+                  {on ? list(c.rows) : null}
+                </div>
+              );
+            })}
+          </div>
+          <div className="card cmp-card">
+            <div className="cmp-card-h"><b>成本組成</b><span className="mut">原始支出 {$(gross)}</span></div>
+            <div className="cmp-stack">
+              {kinds.map((k, i) => <i key={k.name} title={`${k.name} ${$(k.v)}`} style={{ flex: k.v, background: COLORS[i % COLORS.length] }} />)}
+            </div>
+            {kinds.map((k, i) => {
+              const on = openKind === k.name;
+              return (
+                <div key={k.name} className={"cmp-kind" + (on ? " on" : "")}>
+                  <button type="button" className="cmp-krow" onClick={() => setOpenKind(on ? null : k.name)} aria-expanded={on}>
+                    <span className="cmp-dot" style={{ background: COLORS[i % COLORS.length] }} />
+                    <span className="cmp-main"><b>{k.name}</b><small>{k.n} 筆 · {gross ? Math.round((k.v / gross) * 100) : 0}%</small></span>
+                    <b className="num">{$(k.v)}</b>
+                    <span className="cmp-arrow" aria-hidden="true">↗</span>
+                  </button>
+                  {on ? list(k.rows) : null}
+                </div>
+              );
+            })}
+            {refunds.length ? (
+              <div className="cmp-refund">
+                <p className="mut">退款另列，已在公司淨成本中扣除</p>
+                <button type="button" className="cmp-link" onClick={() => setOpenKind(openKind === "__refund" ? null : "__refund")}>{openKind === "__refund" ? "收起退款" : `查看退款（${refunds.length} 筆）`} →</button>
+                {openKind === "__refund" ? list(refunds) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

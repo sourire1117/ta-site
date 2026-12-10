@@ -3,6 +3,7 @@ import { fmtTWD, fmtUSD, INCOME, staleIds, TWD_RATE, FX_UPDATED, type Rec } from
 import MonthlyLine, { type MSeries } from "@/components/MonthlyLine";
 import MonthlyBars, { type Month } from "@/components/MonthlyBars";
 import SoftwareSpend from "@/components/SoftwareSpend";
+import CompanyCompare from "@/components/CompanyCompare";
 import AIUpload from "./AIUpload";
 import AddForm from "./AddForm";
 import RecordTable from "./RecordTable";
@@ -134,6 +135,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<R
               <ChartCard title="考試總盈虧曲線" sub="所有考試加總，每個月底的累積淨額"><MonthlyLine months={axisMonths} series={examLine} height={340} /></ChartCard>
               <ChartCard title="CFD考試／期貨考試曲線" sub="CFD 和期貨分開，各自每個月的累積淨額"><MonthlyLine months={axisMonths} series={cfdFut} height={340} /></ChartCard>
             <ChartCard title="每月考試花費 vs 出金" sub="紅色是當月考試費、重置費、啟用費，藍色是交易輔助軟體訂閱費，綠色是當月 PropFirm 出金；時間範圍用最上面的「時間範圍」選"><MonthlyBars months={months} costLabel="考試花費" payoutLabel="PropFirm 出金" rangeText={rangeText} /></ChartCard>
+            <CompanyCompare rows={R.filter(isExam).map((r) => ({ id: r.id, date: r.date, company: r.company, type: r.type, usd: r.usd, note: r.note ?? null }))} />
             {softRows.length ? (
               <>
                 <h2 className="sec-h">交易輔助軟體開銷</h2>
