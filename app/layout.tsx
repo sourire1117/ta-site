@@ -6,7 +6,7 @@ import SiteTide from "@/components/SiteTide";
 import MindsetQuote from "@/components/MindsetQuote";
 
 const SITE_TITLE = "TA - PropFirm 資助考試整理網";
-const SITE_DESC = "記錄 PropFirm 交易考試的支出與成本，也統整各家考試規則與最優惠的折扣碼，華語區最齊全的 PropFirm 網站。";
+const SITE_DESC = "每一次考試的潮起潮落，都將會記錄在這裡。";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.tapropfirm.com"),
