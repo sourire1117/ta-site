@@ -650,3 +650,4 @@ html[data-theme=dark] .btn.light{border-color:#e3e9f2;color:#e3e9f2}
 html[data-theme=dark] .btn.light:hover{background:#e3e9f2;color:#0f141c}
 html[data-theme=dark] nav.tabs a[aria-current=page]::after{background:#e3e9f2}
 html[data-theme=dark] .sec-h,html[data-theme=dark] .lux-h{border-bottom-color:#e3e9f2}
+.ticker-track{align-items:center}.ticker .tick{align-items:center!important;vertical-align:middle}.tick-ad{margin:0!important}
