@@ -2,6 +2,7 @@
 import { TWD_RATE } from "@/lib/constants";
 // 交易輔助軟體開銷：只會一直花錢，所以用「每月花了多少（依軟體堆疊）」＋「各軟體佔比」呈現，不畫盈虧曲線
 import Zoomable from "./Zoomable";
+import { useState } from "react";
 
 type Row = { date: string; company: string; usd: number };
 const COLORS = ["#4f7fd9", "#e0a24a", "#5fb89a", "#a078d8", "#e58a95", "#5bb5c9", "#8a94a3", "#c9a227"];
@@ -9,6 +10,8 @@ const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US") + " 新台幣";
 
 export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: string[] }) {
+  const [hov, setHov] = useState<{ i: number; x: number } | null>(null); // 滑鼠指著哪個月
+  const [hl, setHl] = useState<string | null>(null); // 滑鼠指著哪個軟體（下面的佔比列表）
   if (!rows.length) return <p className="mut">這段期間沒有交易輔助軟體的紀錄</p>;
   // 每個軟體總花費（正數＝花掉的錢；退款會抵掉）
   const by = new Map<string, { name: string; total: number; n: number; first: string; last: string }>();
@@ -51,15 +54,35 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
           const newYear = i === 0 || m.endsWith("-01");
           return (
             <g key={m}>
-              <title>{`${m}　合計 ${usd(mTot[i])} USD（${twd(mTot[i])}）\n` + parts.map((p) => `${p.x.name}　${usd(p.v)}`).join("\n")}</title>
-              <rect x={cx - step / 2} y={T} width={step} height={H - T - B} fill="transparent" />
-              {parts.map((p) => { const y0 = y(acc), y1 = y(acc + p.v); acc += p.v; return <rect key={p.x.name} x={cx - bw / 2} y={y1} width={bw} height={Math.max(0, y0 - y1)} fill={color.get(p.x.name)} />; })}
+              <rect x={cx - step / 2} y={T} width={step} height={H - T - B} fill={hov?.i === i ? "rgba(120,140,170,.08)" : "transparent"} onMouseMove={() => setHov({ i, x: cx })} onMouseLeave={() => setHov(null)} />
+              {parts.map((p) => { const y0 = y(acc), y1 = y(acc + p.v); acc += p.v; return <rect key={p.x.name} x={cx - bw / 2} y={y1} width={bw} height={Math.max(0, y0 - y1)} rx={2} fill={color.get(p.x.name)} opacity={hl && hl !== p.x.name ? 0.18 : 1} style={{ transition: "opacity .2s", pointerEvents: "none" }} />; })}
               {mTot[i] > 0 && step >= 44 ? <text x={cx} y={y(mTot[i]) - 5} textAnchor="middle" fill="#5f6b7b" fontSize="10">{usd(mTot[i])}</text> : null}
               {i % every === 0 ? <text x={cx} y={H - 22} textAnchor="middle" fill="#5f6b7b" fontSize="11">{m.slice(5)}月</text> : null}
               {newYear ? <text x={cx} y={H - 6} textAnchor="middle" fill="#8a94a3" fontSize="11">{m.slice(0, 4)}</text> : null}
             </g>
           );
         })}
+        {hov ? (() => {
+          // 滑鼠指著的月份：合計＋每個軟體＋每一筆扣款
+          const m = months[hov.i];
+          const items = rows.filter((r) => r.date.slice(0, 7) === m).sort((a, b) => a.date.localeCompare(b.date));
+          const lh = 18, bw2 = 250, shown = items.slice(0, 8), bh = 44 + Math.max(1, shown.length) * lh + (items.length > 8 ? lh : 0);
+          const bx = hov.x + 14 + bw2 > W ? hov.x - 14 - bw2 : hov.x + 14;
+          return (
+            <g pointerEvents="none">
+              <rect x={bx} y={T} width={bw2} height={bh} rx="10" fill="var(--card, #fff)" stroke="#d7dde6" style={{ filter: "drop-shadow(0 6px 16px rgba(31,39,51,.18))" }} />
+              <text x={bx + 12} y={T + 20} fill="#1f2733" fontSize="12.5" fontWeight="600">{m.replace("-", " 年 ")} 月</text>
+              <text x={bx + bw2 - 12} y={T + 20} textAnchor="end" fontSize="12" fontWeight="700" fill="#d0525f">−{usd(mTot[hov.i])} USD</text>
+              {shown.length ? shown.map((r, j) => (
+                <text key={j} x={bx + 12} y={T + 42 + j * lh} fontSize="11.5" fill="#4a5566">
+                  <tspan fill={color.get(r.company)}>●</tspan> <tspan fill="#8a94a3">{r.date.slice(5).replace("-", "/")}</tspan> {r.company.length > 16 ? r.company.slice(0, 16) + "…" : r.company}
+                  <tspan x={bx + bw2 - 12} textAnchor="end" fill="#d0525f">{r.usd < 0 ? "−" : "+"}{usd(Math.abs(r.usd))}</tspan>
+                </text>
+              )) : <text x={bx + 12} y={T + 42} fontSize="12" fill="#8a94a3">這個月沒有扣款</text>}
+              {items.length > 8 ? <text x={bx + 12} y={T + 42 + 8 * lh} fontSize="11" fill="#8a94a3">…還有 {items.length - 8} 筆</text> : null}
+            </g>
+          );
+        })() : null}
       </svg>
     );
   };
@@ -79,7 +102,7 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
         {list.map((x) => {
           const pct = total ? (x.total / total) * 100 : 0;
           return (
-            <div key={x.name}>
+            <div key={x.name} className={"sw-item" + (hl === x.name ? " on" : "")} onMouseEnter={() => setHl(x.name)} onMouseLeave={() => setHl(null)} tabIndex={0} onFocus={() => setHl(x.name)} onBlur={() => setHl(null)}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 12px", alignItems: "baseline", fontSize: 14 }}>
                 <span style={{ width: 10, height: 10, borderRadius: 3, background: color.get(x.name), display: "inline-block" }} />
                 <b style={{ fontWeight: 600 }}>{x.name}</b>
@@ -91,6 +114,14 @@ export default function SoftwareSpend({ rows, months }: { rows: Row[]; months: s
                 <div style={{ width: `${pct}%`, height: "100%", background: color.get(x.name), borderRadius: 6 }} />
               </div>
               <div className="num mut" style={{ fontSize: 12, marginTop: 2 }}>{pct.toFixed(1)}%</div>
+              {hl === x.name ? (
+                <div className="sw-detail">
+                  {rows.filter((r) => r.company === x.name).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12).map((r, i) => (
+                    <span key={i}><i className="mut">{r.date}</i><b className={r.usd < 0 ? "neg" : "pos"}>{r.usd < 0 ? "−" : "+"}{usd(Math.abs(r.usd))}</b></span>
+                  ))}
+                  {x.n > 12 ? <span className="mut">…還有 {x.n - 12} 筆</span> : null}
+                </div>
+              ) : null}
             </div>
           );
         })}

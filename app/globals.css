@@ -1151,3 +1151,26 @@ button:not(:disabled),.btn,.chip,.clink,a.btn,.link-btn,.lm-x,.like-btn,.rep-btn
 /* 社群媒體按鈕：圖示晃一下 */
 a.clink:hover svg{animation:logoWiggle .5s ease}
 @media (prefers-reduced-motion:reduce){.btn:hover,.chip:hover,.like-btn:hover span,.lm-x:hover,a.clink:hover svg{animation:none!important;transform:none!important}}
+/* 主要按鈕（新增、用 AI 辨識、送出…）：光掃過＋按壓 */
+.btn.pri{position:relative;overflow:hidden}
+.btn.pri:not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.btn.pri:not(:disabled):hover::after{transform:translateX(120%);transition:transform .6s ease}
+.btn:not(:disabled):hover{box-shadow:0 6px 16px rgba(31,39,51,.14)}
+/* 輸入框、下拉選單：滑上去邊框變深，點進去有柔光 */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{transition:border-color .18s,box-shadow .18s,transform .18s}
+input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{border-color:#9fb0c8}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(90,110,240,.14)}
+/* 上傳框：滑上去浮起、檔案拖進來時發亮 */
+.drop,.dropzone,.ai-drop{transition:transform .2s cubic-bezier(.34,1.56,.64,1),border-color .2s,background .2s,box-shadow .2s}
+.drop:hover,.dropzone:hover,.ai-drop:hover{transform:translateY(-2px);border-color:#8fa3c4;box-shadow:0 10px 24px rgba(31,39,51,.08)}
+/* 交易輔助軟體：佔比列表滑上去展開每一筆、上面的圖只亮這個軟體 */
+.sw-item{padding:8px 10px;margin:-8px -10px;border-radius:12px;transition:background .2s,transform .2s;cursor:default;outline:none}
+.sw-item.on{background:var(--soft);transform:translateX(3px)}
+.sw-detail{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;animation:rollDown .22s ease}
+.sw-detail span{display:inline-flex;gap:8px;align-items:center;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px}
+.sw-detail i{font-style:normal;font-family:"IBM Plex Mono",monospace}
+/* 金額幣別切換 */
+.cur-sw{display:inline-flex;padding:2px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.cur-sw button{border:0;background:transparent;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.cur-sw button[aria-pressed=true]{background:var(--ink);color:var(--card,#fff)}
+html[data-theme=dark] .cur-sw button[aria-pressed=true]{background:#e8edf6;color:#0d1320}
