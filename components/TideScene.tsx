@@ -245,8 +245,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         if (show) {
           ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
           ctx.translate(fx, fy); ctx.rotate(rot);
-          ctx.beginPath(); ctx.ellipse(0, 0, 11 * s, 4.2 * s, 0, 0, 6.28); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-9 * s, 0); ctx.lineTo(-16 * s, -5 * s); ctx.lineTo(-16 * s, 5 * s); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(6.5 * s, -1.4 * s, 1.8 * s, 0, 6.28); ctx.fill(); ctx.fillStyle = "#10141c"; ctx.beginPath(); ctx.arc(7 * s, -1.4 * s, 1 * s, 0, 6.28); ctx.fill();
+          ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(11 * s, 0); ctx.quadraticCurveTo(2 * s, -7 * s, -7 * s, 0); ctx.quadraticCurveTo(2 * s, 7 * s, 11 * s, 0); ctx.moveTo(-7 * s, 0); ctx.lineTo(-14 * s, -5 * s); ctx.moveTo(-7 * s, 0); ctx.lineTo(-14 * s, 5 * s); ctx.stroke();
           ctx.restore();
         }
       }
@@ -257,8 +256,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         if (since < 2.6) {
           ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
           ctx.save(); ctx.translate(fx2, fy2); ctx.rotate(Math.PI / 2 + m * 2);
-          ctx.beginPath(); ctx.ellipse(0, 0, 12 * s, 4.6 * s, 0, 0, 6.28); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(-18 * s, -6 * s); ctx.lineTo(-18 * s, 6 * s); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7 * s, -1.4 * s, 1.8 * s, 0, 6.28); ctx.fill(); ctx.fillStyle = "#10141c"; ctx.beginPath(); ctx.arc(7.5 * s, -1.4 * s, 1 * s, 0, 6.28); ctx.fill();
+          ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(12 * s, 0); ctx.quadraticCurveTo(2 * s, -8 * s, -8 * s, 0); ctx.quadraticCurveTo(2 * s, 8 * s, 12 * s, 0); ctx.moveTo(-8 * s, 0); ctx.lineTo(-15 * s, -6 * s); ctx.moveTo(-8 * s, 0); ctx.lineTo(-15 * s, 6 * s); ctx.stroke();
           ctx.restore();
         }
         if (since > 2.6) {
@@ -276,8 +274,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(fxp, fy); ctx.stroke();
         ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
         ctx.save(); ctx.translate(fxp, fy + 10 * s); ctx.rotate(Math.PI / 2 + Math.sin(since * 8) * 0.45);
-        ctx.beginPath(); ctx.ellipse(0, 0, 12 * s, 4.6 * s, 0, 0, 6.28); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(-18 * s, -6 * s); ctx.lineTo(-18 * s, 6 * s); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7 * s, -1.4 * s, 1.8 * s, 0, 6.28); ctx.fill(); ctx.fillStyle = "#10141c"; ctx.beginPath(); ctx.arc(7.5 * s, -1.4 * s, 1 * s, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(12 * s, 0); ctx.quadraticCurveTo(2 * s, -8 * s, -8 * s, 0); ctx.quadraticCurveTo(2 * s, 8 * s, 12 * s, 0); ctx.moveTo(-8 * s, 0); ctx.lineTo(-15 * s, -6 * s); ctx.moveTo(-8 * s, 0); ctx.lineTo(-15 * s, 6 * s); ctx.stroke();
         ctx.restore();
       } else if (k === "fight") {
         const wx = tip.x + (46 + Math.sin(since * 5) * 14) * s, wy = yAt(0, wx, t) + 2;
@@ -464,34 +461,16 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         const ang = Math.atan2(-(arc(Math.min(1, p + 0.01)) - arc(Math.max(0, p - 0.01))) / 0.02 * f.h, f.dir * 70);
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
         ctx.fillStyle = f.a ? "#e7b04a" : P.ink; ctx.shadowColor = f.a ? "#ffd36b" : P.ink; ctx.shadowBlur = f.a ? 16 : P.glow ? 10 : 0;
-        // 魚：流線身體＋分叉尾巴＋背鰭／胸鰭＋鰓線＋眼睛，一眼就看得出是魚
-        const body = f.a ? "#e7b04a" : P.ink;
+        // 魚：跟火柴人一樣用線條畫（身體一個弧形、尾巴兩條線），不畫眼睛
+        ctx.shadowBlur = f.a ? 12 : P.glow ? 8 : 0;
+        ctx.strokeStyle = f.a ? "#e7b04a" : P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
         ctx.beginPath();
-        ctx.moveTo(14, 0.3);
-        ctx.bezierCurveTo(11, -5.5, 2, -6.4, -6, -3.4);
-        ctx.quadraticCurveTo(-9, -2, -11, 0);
-        ctx.quadraticCurveTo(-9, 2, -6, 3.4);
-        ctx.bezierCurveTo(2, 6.6, 11, 5.6, 14, 0.3);
-        ctx.fill();
-        // 分叉尾巴
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.quadraticCurveTo(-15, -3, -19, -8); ctx.quadraticCurveTo(-17, -2.5, -15.5, 0); ctx.quadraticCurveTo(-17, 2.5, -19, 8); ctx.quadraticCurveTo(-15, 3, -10, 0); ctx.fill();
-        ctx.shadowBlur = 0;
-        // 背鰭、腹鰭
-        ctx.beginPath(); ctx.moveTo(3, -5.6); ctx.quadraticCurveTo(-1, -11, -6, -9.5); ctx.quadraticCurveTo(-4, -6.5, -4.5, -4.2); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(0, 5.4); ctx.quadraticCurveTo(-3, 9, -6, 8.2); ctx.quadraticCurveTo(-4.5, 6, -4.5, 4.4); ctx.closePath(); ctx.fill();
-        // 身體亮面
-        const hl = ctx.createLinearGradient(0, -6, 0, 6); hl.addColorStop(0, "rgba(255,255,255,.35)"); hl.addColorStop(0.5, "rgba(255,255,255,0)");
-        ctx.fillStyle = hl; ctx.beginPath(); ctx.moveTo(13, 0); ctx.bezierCurveTo(10, -5, 2, -5.8, -6, -3); ctx.quadraticCurveTo(2, -2.2, 13, 0); ctx.fill();
-        // 鰓線
-        ctx.strokeStyle = f.a ? "rgba(120,70,0,.55)" : "rgba(255,255,255,.55)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(9.5, 0.3, 4.2, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
-        // 胸鰭
-        ctx.fillStyle = f.a ? "#c98f2e" : body; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(6, 1.5); ctx.quadraticCurveTo(2, 4, 1.5, 6.5); ctx.quadraticCurveTo(4.5, 4.5, 7, 2.6); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-        // 眼睛
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(10.6, -1.3, 1.9, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#10141c"; ctx.beginPath(); ctx.arc(11.1, -1.3, 1.05, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(10.7, -1.8, 0.4, 0, 6.28); ctx.fill();
-        // 嘴巴
-        ctx.strokeStyle = f.a ? "rgba(120,70,0,.6)" : "rgba(255,255,255,.6)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(14, 0.6); ctx.lineTo(12.2, 1.4); ctx.stroke();
+        ctx.moveTo(12, 0);
+        ctx.quadraticCurveTo(2, -8, -8, 0);
+        ctx.quadraticCurveTo(2, 8, 12, 0);
+        ctx.moveTo(-8, 0); ctx.lineTo(-15, -6);
+        ctx.moveTo(-8, 0); ctx.lineTo(-15, 6);
+        ctx.stroke();
         ctx.restore();
         if (!f.shown && p > (f.big ? 0.14 : 0.45)) {
           f.shown = true;
