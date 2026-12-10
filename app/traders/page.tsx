@@ -51,8 +51,7 @@ export default async function Traders() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {me.trader ? (
                 <>
-                  {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
-                  <WriteButton name={me.trader.display_name} payouts={mine} className="btn write-btn" />
+                  <Link className="btn light" href="/traders/new?kind=intro"><Icon name="pen" size={14} className="ic-in" />{myIntro ? "編輯自我介紹" : "寫自我介紹"}</Link>
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
