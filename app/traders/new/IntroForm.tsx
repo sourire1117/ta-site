@@ -34,7 +34,7 @@ function TagPicker({ label, hint, options, value, onChange, max, suggest = [] }:
 // 只先顯示華語圈最常見的幾家，其他讓交易員自己輸入
 const POPULAR = ["FTMO", "Topstep", "Lucid Trading", "Apex", "The5ers", "FundedNext", "Tradeify", "Fintokei"];
 
-export default function IntroForm({ init, markets, firms }: { init: Init; markets: string[]; firms: string[] }) {
+export default function IntroForm({ init, markets, firms, onCancel, onSaved }: { init: Init; markets: string[]; firms: string[]; onCancel?: () => void; onSaved?: () => void }) {
   const router = useRouter();
   const [f, setF] = useState(init);
   const [links, setLinks] = useState<Links>(() => { const l = decodeLinks(init.contact); return l.other ? { ...l, dc: l.dc ?? "" } : l; });
@@ -49,7 +49,7 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
       if (encoded.length > 120) return setErr("聯絡方式總長度太長，請縮短網址或帳號");
       const r = await saveIntro({ id: f.id, name: f.name, contact: encoded || (legacy ?? ""), markets: f.markets, firms: f.firms, title: f.title, body: f.body });
       if ("error" in r && r.error) return setErr(r.error);
-      if ("id" in r && r.id) router.push(`/traders/post/${r.id}`);
+      if (onSaved) { onSaved(); router.refresh(); } else if ("id" in r && r.id) router.push(`/traders/post/${r.id}`);
     });
   };
   return (
@@ -96,7 +96,7 @@ export default function IntroForm({ init, markets, firms }: { init: Init; market
       {err ? <p role="alert" style={{ color: "var(--neg)", margin: 0 }}>{err}</p> : null}
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn pri" disabled={pending}>{pending ? "儲存中…" : f.id ? "儲存修改" : "發布自我介紹"}</button>
-        <button type="button" className="btn light" onClick={() => router.back()}>取消</button>
+        <button type="button" className="btn light" onClick={() => (onCancel ? onCancel() : router.back())}>取消</button>
       </div>
     </form>
   );

@@ -1208,3 +1208,23 @@ html:not([data-theme=dark]) .logo-txt small,html:not([data-theme=dark]) .logo-tx
 .umenu-item{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}
 .umenu-item:hover{background:var(--soft)}
 html[data-theme=dark] .sp{background:#0f141d}
+/* 手數對照表：改成品牌深藍配色 */
+.qtable input.q-usd,.qtable input.q-pct,.qtable input.q-stop{color:#14264d;background:#f3f6fb;border-color:#d5deec}
+.qtable input.qin:focus{border-color:#14264d;box-shadow:0 0 0 4px rgba(20,38,77,.12)}
+.qtable .q-loss{color:#4a5a78}
+.qtable .q-lots{color:#14264d}
+html[data-theme=dark] .qtable input.q-usd,html[data-theme=dark] .qtable input.q-pct,html[data-theme=dark] .qtable input.q-stop{color:#dbe6ff;background:rgba(140,170,230,.08);border-color:rgba(140,170,230,.25)}
+html[data-theme=dark] .qtable .q-loss{color:#aab6ca}
+html[data-theme=dark] .qtable .q-lots{color:#eef3ff}
+/* 回報問題：登入提示卡改成品牌淺藍配色 */
+.lux-lock{border-left:3px solid #4f7cf7!important;background:linear-gradient(135deg,#f5f8ff,#ffffff)!important}
+.cc-ic.lock{background:linear-gradient(145deg,#e6eeff,#d6e2ff)!important;color:#2f5bd8!important;box-shadow:inset 0 0 0 1px #c9d7fb}
+.lux-lock .btn,.lux-lock .btn.pri{background:linear-gradient(120deg,#4f7cf7,#6a6ff2)!important;border:0!important;color:#fff!important;box-shadow:0 6px 16px rgba(79,124,247,.28)}
+html[data-theme=dark] .lux-lock{background:linear-gradient(135deg,rgba(79,124,247,.1),rgba(20,26,38,.6))!important;border-left-color:#7fa2ff!important}
+html[data-theme=dark] .cc-ic.lock{background:rgba(127,162,255,.15)!important;color:#a9c1ff!important;box-shadow:inset 0 0 0 1px rgba(127,162,255,.3)}
+.rep-menu{z-index:300!important;gap:2px!important}
+.rep-opt{padding:5px 8px!important;line-height:1.35}
+html[data-theme=dark] .rep-menu{background:#161d29;border-color:#2a3446}
+.sp.sp-wide{width:min(620px,100vw)}
+.sp-form .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:none}
+.sp-ok{padding:8px 12px;border-radius:10px;background:#eaf7f1;color:#1f7a57;font-size:13px}

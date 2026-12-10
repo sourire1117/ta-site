@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import Carousel from "@/components/Carousel";
 import WriteButton from "./WriteButton";
 import PostList from "./PostList";
+import IntroButton from "./IntroButton";
 import TraderGrid from "./TraderGrid";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, myPayouts, ago, type Post } from "@/lib/forum";
@@ -51,7 +52,7 @@ export default async function Traders() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {me.trader ? (
                 <>
-                  <Link className="btn light" href="/traders/new?kind=intro"><Icon name="pen" size={14} className="ic-in" />{myIntro ? "編輯自我介紹" : "寫自我介紹"}</Link>
+                  <IntroButton label={myIntro ? "編輯自我介紹" : "寫自我介紹"} />
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
