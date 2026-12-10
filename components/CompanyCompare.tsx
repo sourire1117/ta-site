@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { fmtUSD } from "@/lib/constants";
 
-type Row = { id: string; date: string; company: string; type: string; usd: number; note: string | null };
+type Row = { id: string; date: string; company: string; type: string; usd: number; note: string | null; broker?: boolean };
 const PERIODS = [["all", "累計全部期間"], ["year", "今年"], ["90", "近 90 天"], ["30", "近 30 天"]] as const;
 const COLORS = ["#1e3a5f", "#b5894a", "#7b97b0", "#8a9e86", "#a77c9a", "#c9a86a"];
 const PAYOUT = "Propfirm出金";
@@ -13,8 +13,7 @@ const costKind = (r: Row) => {
   if (r.type === "重置費") return "重置";
   const n = r.note ?? "";
   if (/啟用|activation/i.test(n)) return "啟用";
-  if (/月費|monthly|subscription/i.test(n)) return "月費";
-  return "其他費用";
+  return "其他"; // 月費與其他費用都算其他
 };
 const initials = (name: string) => {
   const w = name.replace(/[^A-Za-z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
@@ -48,6 +47,10 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
     for (const r of R) {
       const c = m.get(r.company) ?? { name: r.company, cost: 0, payout: 0, n: 0, rows: [] };
       c.n++; c.rows.push(r);
+      if (r.broker) { // 券商：入金算成本，出金＋目前餘額算拿回來的錢
+        if (r.usd < 0) c.cost += -r.usd; else c.payout += r.usd;
+        m.set(r.company, c); continue;
+      }
       if (r.type === PAYOUT) c.payout += r.usd;
       else if (r.usd < 0) {
         c.cost += -r.usd; gross += -r.usd;
@@ -57,9 +60,19 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
       } else { c.cost -= r.usd; refunds.push(r); } // 退款：從這家公司的成本扣掉
       m.set(r.company, c);
     }
+    // 券商的成本＝入金 − 出金 − 目前餘額（只算虧的部分）
+    const bk = { name: "券商", v: 0, n: 0, rows: [] as Row[] };
+    for (const c of m.values()) {
+      const br = c.rows.filter((r) => r.broker);
+      if (!br.length) continue;
+      const loss = br.reduce((a, r) => a - r.usd, 0);
+      if (loss > 0) { bk.v += loss; bk.n += br.length; bk.rows.push(...br); gross += loss; }
+    }
+    if (bk.v > 0) k.set("券商", bk);
     const cos = [...m.values()].map((c) => ({ ...c, net: c.payout - c.cost, roi: c.cost > 0 ? (c.payout / c.cost) * 100 : c.payout > 0 ? Infinity : 0 }))
       .sort((a, b) => b.net - a.net);
-    const kinds = [...k.values()].sort((a, b) => b.v - a.v);
+    // 右邊固定五列：買帳號、重置、啟用、其他、券商（沒有的顯示 $0）
+    const kinds = ["買帳號", "重置", "啟用", "其他", "券商"].map((name) => k.get(name) ?? { name, v: 0, n: 0, rows: [] as Row[] });
     return { cos, kinds, gross, refunds };
   }, [R]);
 
@@ -91,7 +104,7 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
           {PERIODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
-      {!R.length ? <div className="card mut" style={{ marginTop: 12 }}>這段期間沒有考試紀錄</div> : (
+      {!R.length ? <div className="card mut" style={{ marginTop: 12 }}>這段期間沒有考試或券商紀錄</div> : (
         <div className="cmp-grid">
           <div className="card cmp-card">
             <div className="cmp-card-h"><b>各家公司回本了嗎</b><span className="mut">{cos.length} 家 · 依淨結果排序</span></div>
@@ -132,7 +145,7 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
           <div className="card cmp-card">
             <div className="cmp-card-h"><b>成本組成</b><span className="mut">原始支出 {$(gross)}</span></div>
             <div className="cmp-stack">
-              {kinds.map((k, i) => <i key={k.name} title={`${k.name} ${$(k.v)}`} style={{ flex: k.v, background: COLORS[i % COLORS.length] }} />)}
+              {kinds.map((k, i) => k.v <= 0 ? null : <i key={k.name} title={`${k.name} ${$(k.v)}`} style={{ flex: k.v, background: COLORS[i % COLORS.length] }} />)}
             </div>
             {kinds.map((k, i) => {
               const on = openKind === k.name;
@@ -148,6 +161,7 @@ export default function CompanyCompare({ rows }: { rows: Row[] }) {
                 </div>
               );
             })}
+            <p className="cmp-fine">券商成本＝入金 − 出金 − 目前餘額，只算虧損的部分</p>
             {refunds.length ? (
               <div className="cmp-refund">
                 <p className="mut">退款另列，已在公司淨成本中扣除</p>

@@ -1581,3 +1581,4 @@ html[data-theme=dark] .cmp-dots button.on{background:#6f9bff}
 .dm-body .wrap.band{padding-top:16px!important;padding-bottom:24px!important}
 .dm-body .wrap{max-width:none!important}
 @media (max-width:640px){.dm-back{padding:0;align-items:end}.dm-box{max-height:92vh;border-radius:20px 20px 0 0}}
+.cmp-fine{margin:0;padding:10px 22px 14px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
