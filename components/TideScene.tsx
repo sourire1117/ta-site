@@ -74,6 +74,7 @@ export default function TideScene({ records, news = [], mode = "hero" }: { recor
     let splash = 0; // 打上岸的浪花（淋濕火柴人）
     let meteor: { at: number; x: number; y: number; dur: number } | null = null; // 信差：白天小鳥、晚上流星
     const shooting: { at: number; x: number; y: number }[] = [];
+    let starfall: { at: number; x: number; y0: number } | null = null; // 晚上有人出金：一顆星星墜進海裡
     let lastShoot = 0;
     const resets = records.filter((r) => r.type === "重置費");
     type Fish = { x: number; start: number; dur: number; h: number; dir: number; rec?: TideRec; q?: [string, string]; big?: boolean; shown: boolean };
@@ -86,7 +87,8 @@ export default function TideScene({ records, news = [], mode = "hero" }: { recor
     resize();
     const ro = new ResizeObserver(resize); ro.observe(c);
     // 字盡量出現在左右兩側（避開中間的內容欄 1180px）；畫面太窄時靠邊
-    const side = (right: boolean) => { const g = Math.max(0, (W - 1180) / 2); const x = g > 210 ? (right ? W - g / 2 : g / 2) : right ? W - 120 : 120; return x / W; };
+    // 登入頁（滿版）沒有內容會擋住，字可以出現在海面任何地方
+    const side = (right: boolean) => { if (!bg) return right ? 0.45 + Math.random() * 0.45 : 0.12 + Math.random() * 0.2; const g = Math.max(0, (W - 1180) / 2); const x = g > 210 ? (right ? W - g / 2 : g / 2) : right ? W - 120 : 120; return x / W; };
     const yAt = (k: number, x: number, t: number) => {
       const L = layers[k];
       let y = H * L.base;
@@ -294,6 +296,24 @@ export default function TideScene({ records, news = [], mode = "hero" }: { recor
         ctx.fillStyle = `rgba(${P.foam},${surge * 0.8})`;
         for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI; const r = 30 + (i % 5) * 9; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r - 10, yAt(3, cx, t) - Math.sin(a) * r * 0.6 * surge, 1.8 + (i % 3), 0, 6.28); ctx.fill(); }
       }
+      if (starfall) {
+        const e = t - starfall.at, fallT = 1.7;
+        const sea = yAt(1, starfall.x, t);
+        if (e < fallT) {
+          const p = e / fallT, q = p * p;
+          const x = starfall.x - 40 * p, y = starfall.y0 + (sea - starfall.y0) * q;
+          const gr = ctx.createLinearGradient(x, y, x + 30, y - 110); gr.addColorStop(0, "rgba(255,236,170,.95)"); gr.addColorStop(1, "rgba(255,236,170,0)");
+          ctx.strokeStyle = gr; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 30, y - 110); ctx.stroke();
+          ctx.save(); ctx.translate(x, y); ctx.rotate(t * 3); ctx.fillStyle = "#ffe9a8"; ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = 22;
+          ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 10; const a = (i / 10) * Math.PI * 2 - Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore();
+        } else if (e < fallT + 2.2) {
+          // 落水：一圈一圈金色漣漪，水底微微發光
+          const p = (e - fallT) / 2.2, x = starfall.x - 40;
+          const gl = ctx.createRadialGradient(x, sea + 6, 0, x, sea + 6, 90); gl.addColorStop(0, `rgba(255,214,120,${0.45 * (1 - p)})`); gl.addColorStop(1, "rgba(255,214,120,0)");
+          ctx.fillStyle = gl; ctx.fillRect(x - 90, sea - 30, 180, 120);
+          for (let i = 0; i < 3; i++) { const pp = p - i * 0.18; if (pp <= 0) continue; ctx.strokeStyle = `rgba(255,226,150,${0.8 * (1 - pp)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, sea + 2, 14 + pp * 90, 4 + pp * 18, 0, 0, 6.28); ctx.stroke(); }
+        } else starfall = null;
+      }
       // 浪打上石頭：先有一道明顯的浪捲起來拍向石頭，再噴出浪花淋在火柴人身上
       const crestX = W * (bg ? 0.08 : 0.14) + 96, crestY = H * top;
       const sp = 1 - splash; // 0→1
@@ -344,13 +364,19 @@ export default function TideScene({ records, news = [], mode = "hero" }: { recor
           if (!meteor) {
             meteor = { at: t, x: mxs, y: mys, dur: isDark() ? 10 : 12 };
             // 信差帶來：論壇的認證出金（多數）、廣告、或一句名言
+            // 小鳥／流星帶的是論壇出金（像以前的跑馬燈）或廣告；名言改由大魚在左右兩側說
             const r2 = Math.random();
-            if (news.length && r2 < 0.55) setCarry({ a: news[Math.floor(Math.random() * news.length)] });
-            else if (AD_LIST.length && r2 < 0.8) setCarry({ ad: AD_LIST[Math.floor(Math.random() * AD_LIST.length)] });
+            if (news.length && (r2 < 0.72 || !AD_LIST.length)) setCarry({ a: news[Math.floor(Math.random() * news.length)] });
+            else if (AD_LIST.length) setCarry({ ad: AD_LIST[Math.floor(Math.random() * AD_LIST.length)] });
             else setCarry({ q: say() });
           }
-        } else if (roll < 0.46) {
-          // 大魚跳起來說名言
+        } else if (roll < 0.4 && isDark() && news.length && !starfall) {
+          // 晚上：有人出金，一顆星星墜進海裡，旁邊跳出出金公告
+          const x = side(true) * W + rnd(-30, 30);
+          starfall = { at: t, x, y0: rnd(H * 0.05, H * 0.2) };
+          pop({ x: side(true), y: top - 0.2, a: news[Math.floor(Math.random() * news.length)], big: false }, 5200, 1700);
+        } else if (roll < 0.52) {
+          // 大魚跳起來說名言（在左右兩側，不會被內容擋住）
           fish.push({ x: side(true) * W + rnd(-40, 40), start: t, dur: rnd(2.2, 2.8), h: rnd(H * (bg ? 0.1 : 0.18), H * (bg ? 0.14 : 0.26)), dir: Math.random() < 0.5 ? -1 : 1, q: say(), big: true, shown: false });
         } else if (roll < 0.64 && wins.length) {
           surge = 1; act = { k: "catch", at: t }; // 出金：大浪拍上來，火柴人釣到魚
