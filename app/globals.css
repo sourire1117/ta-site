@@ -743,3 +743,7 @@ html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8
 /* 論壇出金公告：金色外框 */
 .tide-pop.news{border-color:#d9a441!important;box-shadow:0 0 0 1px rgba(217,164,65,.25),0 8px 24px rgba(217,164,65,.28)!important}
 .tide-pop.news small{color:#b8862e!important}
+/* 浮出來的字：一律收在框裡，太長就換行 */
+.tide-pop{white-space:normal!important;width:max-content;max-width:min(300px,78vw)!important;box-sizing:border-box;overflow-wrap:anywhere}
+.tide-pop .ann{white-space:normal;line-height:1.5}
+.tide-pop small{white-space:nowrap}

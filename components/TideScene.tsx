@@ -260,7 +260,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         if (p > 1) { meteor = null; if (el) el.style.opacity = "0"; setCarry(null); }
         else {
           const hx = meteor.x - p * (W + 120), hy = meteor.y + p * H * 0.05 + (isDark() ? 0 : Math.sin(t * 2.4) * 6); // 等速慢慢飛過整個畫面上方
-          if (el) { el.style.left = `${hx}px`; el.style.top = `${hy + 20}px`; el.style.opacity = String(Math.min(1, p * 6, (1 - p) * 6)); }
+          if (el) { const half = Math.min(el.offsetWidth / 2 + 8, W / 2); el.style.left = `${Math.max(half, Math.min(W - half, hx))}px`; el.style.top = `${hy + 20}px`; el.style.opacity = String(Math.min(1, p * 6, (1 - p) * 6)); }
           if (!isDark()) {
             // 白天：一隻小鳥叼著紙條飛過（出金公告是金色的鳥，後面拖著彩帶）
             const w = (meteor.gold ? 19 : 15) + Math.sin(t * 9) * 6;
