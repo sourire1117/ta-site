@@ -146,7 +146,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       gift: { lean: 1, hx: 17, hy: -4, tx: 70, ty: -30, ox: 15, oy: -2, headDy: 2 },
       cast: { lean: -6, hx: 6, hy: -12, tx: -26, ty: -82, ox: 8, oy: -6, headDy: -1 },
     };
-    const DUR: Record<string, number> = { fight: 3.2, sad: 3.4, catch: 5.4, wet: 4.2, cast: 1.8, gift: 5.6 };
+    const DUR: Record<string, number> = { fight: 3.2, sad: 3.4, catch: 5.4, wet: 5.6, cast: 1.8, gift: 5.6 };
     let nextIdle = 12 + Math.random() * 6;
     let stickFree = 4; // 火柴人每個動作結束後，至少休息 10 秒才接下一個
     let catchAmt = 0, caught = false; // 這次釣到的出金金額（放進釣魚箱時顯示 +多少）
@@ -179,10 +179,13 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       const stand = k === "wet" || k === "fight" ? (k === "fight" ? ease(since / 0.4) : w) : 0; // 被浪打到：氣得站起來
       const hipX = gx + 22 - 6 * s * stand, hipY = gy - 6 - 22 * s * stand;
       const breathe = Math.sin(t * 1.3) * 1.1 * s;
-      const shake = k === "wet" ? Math.sin(since * 38) * 2 * s * Math.max(0, 1 - since / 1.4) : k === "sad" ? Math.sin(since * 8) * 1.2 * s * w : k === "fight" ? Math.sin(since * 31) * 1.6 * s : 0;
+      // 被浪打到：前 2.6 秒對著海破口大罵（身體往前傾、跺腳、揮拳），之後擦頭、擦身體
+      const scold = k === "wet" ? ease(since / 0.5) * ease((2.6 - since) / 0.3) : 0;
+      const shake = k === "wet" ? Math.sin(since * 14) * 1.8 * s * scold : k === "sad" ? Math.sin(since * 8) * 1.2 * s * w : k === "fight" ? Math.sin(since * 31) * 1.6 * s : 0;
       const jump = k === "catch" ? Math.max(0, Math.sin(Math.min(since, 1.3) * Math.PI / 1.3)) * 9 * s : 0;
       const look = k === "fish" ? Math.sin(t * 0.35) * 2.2 * s : k === "gift" && since > 1.2 && since < 4.4 ? Math.sin(since * 2.2) * 3 * s : 0; // 閒著時慢慢轉頭看海
-      const lean = Q("lean") * s;
+      const lean = Q("lean") * s + (9 + Math.sin(since * 14) * 2.5) * s * scold;
+      const stomp = scold * Math.max(0, Math.sin(since * 7)) * 7 * s; // 跺腳
       const neck = { x: hipX + lean * 0.6, y: hipY - 34 * s + breathe - jump };
       const head = { x: neck.x + lean * 0.5 + shake + look, y: neck.y - 11 * s + Q("headDy") * s };
       const sh = { x: neck.x + 1 * s, y: neck.y + 6 * s };
@@ -196,22 +199,35 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       if (planted) {
         rodBase = { x: hipX + 26 * s, y: gy - 2 };
         tip = { x: hipX + 32 * s, y: gy - 92 * s };
-        hand.x = sh.x + (12 + Math.sin(since * 24) * 3) * s; hand.y = sh.y - (20 + Math.cos(since * 24) * 3) * s; // 揮拳
+        if (since < 2.6) { // 罵人：拳頭朝海用力上下揮
+          const pump = Math.sin(since * 14);
+          hand.x = sh.x + (21 + pump * 3) * s; hand.y = sh.y - (8 + pump * 13) * s;
+        } else if (since < 3.8) { // 擦頭：兩手在頭上搓
+          const p = since - 2.6;
+          hand.x = head.x + 3 * s + Math.cos(p * 15) * 7 * s; hand.y = head.y - 3 * s + Math.sin(p * 15) * 4 * s;
+        } else { // 擦身體：手在胸口上下抹
+          const p = since - 3.8;
+          hand.x = sh.x + 7 * s + Math.sin(p * 12) * 2 * s; hand.y = sh.y + (11 + Math.sin(p * 12) * 10) * s;
+        }
       }
       const other = { x: sh.x + Q("ox") * s + (k === "wet" ? Math.sin(since * 22) * 5 * s : 0), y: sh.y + Q("oy") * s + (k === "wet" ? -8 * s * w + Math.cos(since * 22) * 3 * s : 0) }; // 揮拳
-      if (planted) { other.x = sh.x - 4 * s; other.y = sh.y + 22 * s; } // 叉腰
+      if (planted) {
+        if (since >= 2.6 && since < 3.8) { const p = since - 2.6; other.x = head.x - 4 * s - Math.cos(p * 15) * 6 * s; other.y = head.y - 1 * s - Math.sin(p * 15) * 4 * s; } // 擦頭
+        else if (since >= 3.8) { const p = since - 3.8; other.x = sh.x - 3 * s + Math.cos(p * 12) * 2 * s; other.y = sh.y + (16 - Math.sin(p * 12) * 8) * s; } // 擦手臂
+        else { other.x = sh.x - 4 * s; other.y = sh.y + 22 * s; } // 叉腰
+      }
       const knee = { x: hipX + lerp(16, 3, stand) * s, y: hipY - 2 * s - jump + lerp(0, 12, stand) * s };
       const swing = Math.sin(t * 1.7) * 3.5 * s;
       const drawBody = () => {
         ctx.beginPath(); ctx.arc(head.x, head.y, 8.5 * s, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(neck.x, neck.y); ctx.quadraticCurveTo(hipX + lean * 0.4, (neck.y + hipY) / 2, hipX, hipY - jump);
-        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + lerp(2, 4, stand) * s + swing * (1 - stand), knee.y + lerp(18, 16, stand) * s);
+        ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x, knee.y); ctx.lineTo(knee.x + lerp(2, 4, stand) * s + swing * (1 - stand) + stomp * 0.4, knee.y + lerp(18, 16, stand) * s - stomp);
         ctx.moveTo(hipX, hipY - jump); ctx.lineTo(knee.x - lerp(3, 8, stand) * s, knee.y + 1 * s); ctx.lineTo(knee.x - lerp(1, 9, stand) * s - swing * 0.8 * (1 - stand), knee.y + lerp(19, 16, stand) * s);
         ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + hand.x) / 2 - 2 * s, (sh.y + hand.y) / 2 + 3 * s, hand.x, hand.y);
         ctx.moveTo(sh.x, sh.y); ctx.quadraticCurveTo((sh.x + other.x) / 2 + 2 * s, (sh.y + other.y) / 2 + 3 * s, other.x, other.y);
         ctx.stroke();
-        if (planted) { ctx.save(); ctx.fillStyle = ctx.strokeStyle as string; ctx.beginPath(); ctx.arc(hand.x, hand.y, 3.2 * s, 0, 6.28); ctx.fill(); ctx.restore(); } // 拳頭
+        if (planted && since < 2.6) { ctx.save(); ctx.fillStyle = ctx.strokeStyle as string; ctx.beginPath(); ctx.arc(hand.x, hand.y, 3.4 * s, 0, 6.28); ctx.fill(); ctx.restore(); } // 拳頭
         // 漁夫帽
         ctx.beginPath(); ctx.moveTo(head.x - 13 * s, head.y - 5 * s); ctx.quadraticCurveTo(head.x, head.y - 9 * s, head.x + 13 * s, head.y - 5 * s); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(head.x - 7 * s, head.y - 7 * s); ctx.quadraticCurveTo(head.x - 6 * s, head.y - 15 * s, head.x, head.y - 15 * s); ctx.quadraticCurveTo(head.x + 6 * s, head.y - 15 * s, head.x + 7 * s, head.y - 7 * s); ctx.stroke();
@@ -303,15 +319,37 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         ctx.restore();
       };
       if (k === "wet") {
-        ctx.save(); ctx.fillStyle = isDark() ? "rgba(190,215,255,.95)" : "rgba(40,100,170,.85)";
-        for (let i = 0; i < 12; i++) {
+        const drop = isDark() ? "rgba(190,215,255,.95)" : "rgba(40,100,170,.85)";
+        ctx.save(); ctx.fillStyle = drop;
+        // 身上一直滴水（越擦越少）
+        for (let i = 0; i < 10; i++) {
           const ph = (since * 1.5 + i * 0.29) % 1;
-          const dx = head.x + (i - 6) * 3 * s, dy = head.y + 4 * s + ph * 50 * s;
-          ctx.globalAlpha = Math.max(0, 1 - since / 3.2) * (1 - ph);
+          const dx = head.x + (i - 5) * 3 * s, dy = head.y + 4 * s + ph * 50 * s;
+          ctx.globalAlpha = Math.max(0, 1 - since / 4.6) * (1 - ph);
           ctx.beginPath(); ctx.ellipse(dx, dy, 1.4 * s, 2.6 * s, 0, 0, 6.28); ctx.fill();
         }
+        // 擦的時候水珠從手邊甩出去
+        if (since > 2.6) for (let i = 0; i < 6; i++) {
+          const ph = (since * 2.4 + i / 6) % 1, ang = -0.4 + i * 0.5;
+          const ox = hand.x + Math.cos(ang) * 16 * s * ph, oy = hand.y - Math.sin(ang) * 10 * s * ph + 22 * s * ph * ph;
+          ctx.globalAlpha = (1 - ph) * Math.max(0, Math.min(1, (5.4 - since) / 0.5));
+          ctx.beginPath(); ctx.arc(ox, oy, 1.5 * s, 0, 6.28); ctx.fill();
+        }
         ctx.restore();
-        bubble(since < 1.6 ? "#%@&*!$#!" : "全濕了…", 3);
+        // 罵人時頭旁邊冒出生氣符號
+        if (scold > 0.05) {
+          ctx.save(); ctx.strokeStyle = "#e5484d"; ctx.lineWidth = 2.2 * s; ctx.lineCap = "round"; ctx.globalAlpha = scold;
+          const pulse = 1 + Math.sin(since * 16) * 0.18, cx = head.x - 12 * s, cy = head.y - 14 * s;
+          for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2 + Math.PI / 4, r1 = 2.5 * s * pulse, r2 = 6.5 * s * pulse;
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.quadraticCurveTo(cx + Math.cos(a + 0.5) * r2, cy + Math.sin(a + 0.5) * r2, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
+          }
+          // 噴口水的短線（朝海）
+          for (let i = 0; i < 3; i++) { const ph = (since * 3 + i / 3) % 1; ctx.globalAlpha = scold * (1 - ph); ctx.beginPath(); ctx.moveTo(head.x + (10 + ph * 10) * s, head.y + (i - 1) * 4 * s); ctx.lineTo(head.x + (14 + ph * 12) * s, head.y + (i - 1) * 5 * s); ctx.stroke(); }
+          ctx.restore();
+        }
+        bubble("#%@&*!", 1.3);
+        bubble("$#@!!💢", 1.3, 1.3);
       }
       if (k === "sad") bubble("唉…又沒上魚", 2.3);
       if (k === "gift") { bubble("？？？", 1.4, 1.3); bubble("……這是送我的？", 2.0, 2.7); }

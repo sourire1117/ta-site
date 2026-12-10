@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteTide from "@/components/SiteTide";
 import MindsetQuote from "@/components/MindsetQuote";
+import SupportWidget from "@/components/SupportWidget";
 
 const SITE_TITLE = "TA - PropFirm 資助考試整理網";
 const SITE_DESC = "每一次考試的潮起潮落，都將會記錄在這裡";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MindsetQuote />
         {children}
         <Footer />
+        <SupportWidget />
       </body>
     </html>
   );
