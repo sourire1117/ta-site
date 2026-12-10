@@ -36,7 +36,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
         <div className="wrap" style={{ maxWidth: 860 }}>
           <Link href="/traders" className="back-link">← 返回出金論壇</Link>
           <h1 style={{ marginTop: 14 }}>{title}</h1>
-          <p>{introMode ? "名字、聯絡方式、主要交易、考試資助與介紹分開填寫，讓大家一眼認識你。" : "每一筆 TA 認證出金，可以寫一篇出金故事：怎麼過關、遇到什麼規則、多久到帳。"}</p>
+          <p>{introMode ? "名字、聯絡方式、主要交易、考試資助與介紹分開填寫，讓大家一眼認識你。" : "每一筆 TA 認證出金，可以在論壇區寫一篇：怎麼過關、遇到什麼規則、多久到帳。"}</p>
         </div>
       </div>
       <div className="wrap band" style={{ maxWidth: 860 }}>

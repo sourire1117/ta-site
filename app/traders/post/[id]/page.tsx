@@ -1,3 +1,4 @@
+import ContactLinks from "@/components/ContactLinks";
 import Icon from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             <h1 className="intro-big">自我介紹</h1>
           ) : (
             <>
-              <span className="pill" style={{ marginTop: 16, display: "inline-block" }}><Icon name="book" size={14} className="ic-in" />出金故事</span>
+              <span className="pill" style={{ marginTop: 16, display: "inline-block" }}><Icon name="book" size={14} className="ic-in" />論壇區</span>
               <h1 style={{ marginTop: 10 }}>{post.title}</h1>
               {post.payout_feed ? <div style={{ margin: "4px 0 10px" }}><span className="payout-badge"><Icon name="cash" size={15} className="ic-in" />TA 認證出金 <b>${Math.round(Number(post.payout_feed.amount_usd)).toLocaleString("en-US")} USD</b> · {post.payout_feed.firm} · {post.payout_feed.payout_date}</span></div> : null}
               <div className="author" style={{ justifyContent: "center" }}>
@@ -53,29 +54,29 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="profile-name">{name} <span className="ok-pill">✔ TA 出金認證</span></div>
                 <p className="profile-line">{post.title}</p>
-                <div className="profile-contact"><Icon name="mail" size={15} className="ic-in" />{t?.contact ? <>聯絡方式：<b>{t.contact}</b></> : <span className="mut">未提供聯絡方式</span>}</div>
+                <div className="profile-contact"><ContactLinks contact={t?.contact} /></div>
               </div>
             </section>
             <div className="profile-grid">
               <section className="card profile-sec">
                 <h2><Icon name="target" size={18} className="ic-in" />主要交易</h2>
-                {t?.markets?.length ? <div className="chips">{t.markets.map((m) => <span key={m} className="chip on static">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
+                {t?.markets?.length ? <div className="ptags">{t.markets.map((m) => <span key={m} className="ptag mk">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
               </section>
               <section className="card profile-sec">
                 <h2><Icon name="trophy" size={18} className="ic-in" />考試資助</h2>
-                {t?.firms?.length ? <div className="chips">{t.firms.map((m) => <span key={m} className="chip firm static">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
+                {t?.firms?.length ? <div className="ptags">{t.firms.map((m) => <span key={m} className="ptag fm">{m}</span>)}</div> : <p className="mut">尚未填寫</p>}
               </section>
             </div>
             <section className="card profile-sec">
               <h2><Icon name="pen" size={18} className="ic-in" />關於我</h2>
-              <div className="post-body" style={{ padding: 0, border: 0, background: "none", boxShadow: "none" }}>{post.body}</div>
+              {post.body.trim() && !post.body.startsWith("（這位交易員還沒有寫介紹內文）") ? <div className="post-body" style={{ padding: 0, border: 0, background: "none", boxShadow: "none" }}>{post.body.trim()}</div> : <p className="mut">這位交易員還沒有寫介紹內文。</p>}
               <p className="mut" style={{ fontSize: 12, margin: "12px 0 0" }}>{ago(post.created_at)}發布{post.updated_at > post.created_at ? ` · ${ago(post.updated_at)}更新` : ""}</p>
             </section>
           </div>
         ) : (
           <>
             <article className="card post-body">{post.body}</article>
-            {t?.contact ? <p className="mut" style={{ fontSize: 14 }}><Icon name="mail" size={15} className="ic-in" />聯絡方式（本人提供）：{t.contact}</p> : null}
+            {t?.contact ? <div className="mut" style={{ fontSize: 14, display: "grid", gap: 8 }}>聯絡方式（本人提供）<ContactLinks contact={t.contact} /></div> : null}
           </>
         )}
         <PostTools id={post.id} mine={mine} loggedIn={!!me.user} />

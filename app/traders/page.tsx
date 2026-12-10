@@ -13,7 +13,7 @@ const STEPS: [string, string, string, string][] = [
   ["upload", "準備證明", "隨時送出", "聯絡方式、出金截圖、出金通知信，個資可以打碼。"],
   ["review", "TA 人工審核", "最慢 12 小時", "確認本人與金額，資料不齊會通知你補件。"],
   ["verified", "認證後公開", "審核通過立即", "出金上榜，名字旁加上「TA 已認證」。"],
-  ["pen", "留下你的足跡", "認證後隨時", "寫自我介紹和出金故事，大家都能留言。"],
+  ["pen", "留下你的足跡", "認證後隨時", "寫自我介紹、在論壇區發文，大家都能留言。"],
 ];
 
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -33,7 +33,7 @@ export default async function Traders() {
       <div className="hero">
         <div className="wrap">
           <h1>出金論壇</h1>
-          <p>出金高手留下的足跡：每位都經過 TA 人工認證，新手可以認識他們、看出金故事、留言請教。</p>
+          <p>出金高手留下的足跡：每位都經過 TA 人工認證，新手可以認識他們、看論壇文章、留言請教。</p>
         </div>
       </div>
       <div className="wrap band">
@@ -49,7 +49,7 @@ export default async function Traders() {
               {me.trader ? (
                 <>
                   {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
-                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">寫出金故事</Link>
+                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">書寫論壇</Link>
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
@@ -99,7 +99,7 @@ export default async function Traders() {
 
         {/* 認證交易員自我介紹 */}
         <section style={{ marginBottom: 32 }}>
-          <div className="sec-head"><h2><Icon name="award" size={22} className="h-ic" />出金高手</h2><span className="mut" style={{ fontSize: 14 }}>點頭像看自我介紹與聯絡方式</span></div>
+          <div className="sec-head"><h2><Icon name="award" size={22} className="h-ic" />出金高手</h2><span className="mut" style={{ fontSize: 14 }}>{intros.length} 位 TA 認證交易員 · 點卡片看自我介紹與聯絡方式</span></div>
           {intros.length ? (
             <TraderGrid items={intros.map((p) => ({
               id: p.id, name: p.verified_traders?.display_name ?? "交易員", avatar: p.verified_traders?.avatar_url ?? null,
@@ -113,7 +113,7 @@ export default async function Traders() {
 
         {/* 最新文章 */}
         <section>
-          <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />出金故事</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new">寫出金故事</Link> : null}</div>
+          <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />論壇區</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new"><Icon name="pen" size={14} className="ic-in" />書寫論壇</Link> : null}</div>
           {posts.length ? (
             <div className="post-list">
               {posts.map((p) => (
@@ -129,11 +129,11 @@ export default async function Traders() {
               ))}
             </div>
           ) : (
-            <div className="card mut">還沒有出金故事。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗。</div>
+            <div className="card mut">論壇區還沒有文章。每一筆 TA 認證出金，都可以寫一篇過關與出金的經驗。</div>
           )}
         </section>
 
-        <div className="note">自我介紹限 TA 認證交易員；出金故事一筆認證出金可寫一篇。所有登入會員都可以留言（每篇每人一則）。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
+        <div className="note">自我介紹限 TA 認證交易員；論壇區一筆認證出金可寫一篇。所有登入會員都可以留言（每篇每人一則）。每篇文章與留言都有「檢舉」按鈕，被檢舉的內容會先隱藏，等站長看過再決定。禁止喊單、帶單與不實績效。交易員的聯絡方式由本人提供，課程、合作、付款都是你和交易員之間的事，TA 不參與也不保證任何獲利；過去績效不代表未來，發現造假會立即下架。</div>
       </div>
     </main>
   );

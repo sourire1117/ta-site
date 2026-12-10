@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import ContactLinks from "@/components/ContactLinks";
 
 export type TItem = {
   id: number; name: string; avatar: string | null; title: string; body: string;
@@ -55,9 +56,9 @@ export default function TraderGrid({ items }: { items: TItem[] }) {
             <dl className="tp-meta">
               {open.markets.length ? <><dt>主要交易</dt><dd>{open.markets.map((m) => <span key={m} className="chip on">{m}</span>)}</dd></> : null}
               {open.firms.length ? <><dt>考試資助</dt><dd>{open.firms.map((m) => <span key={m} className="chip">{m}</span>)}</dd></> : null}
-              {open.contact ? <><dt>聯絡方式</dt><dd><b>{open.contact}</b></dd></> : null}
+              {open.contact ? <><dt>聯絡方式</dt><dd><ContactLinks contact={open.contact} /></dd></> : null}
             </dl>
-            <div className="tp-body">{open.body}</div>
+            {open.body.trim() && !open.body.startsWith("（這位交易員還沒有寫介紹內文）") ? <div className="tp-body">{open.body.trim()}</div> : null}
             <div className="tp-foot">
               <span className="mut"><Icon name="chat" size={14} className="ic-in" />{open.comments} 則留言</span>
               <Link className="btn pri sm" href={`/traders/post/${open.id}`}>看完整介紹與留言</Link>

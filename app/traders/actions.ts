@@ -18,6 +18,7 @@ const GUARD: [string, string][] = [
 ];
 const guardMsg = (m: string | undefined) => GUARD.find(([k]) => m?.includes(k))?.[1];
 
+const INTRO_EMPTY = "（這位交易員還沒有寫介紹內文）";
 const clean = (s: string, max: number) => s.replace(/\r\n/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim().slice(0, max);
 
 async function me() {
@@ -30,7 +31,9 @@ async function me() {
 export async function savePost(input: { id?: number; kind: "intro" | "post"; title: string; body: string; payoutId?: number }) {
   const { supabase, user } = await me();
   if (!user) return { error: "請先登入" };
-  const title = clean(input.title, 80), body = clean(input.body, 5000);
+  const title = clean(input.title, 80);
+  // 自我介紹的內文可以不填（資料庫要求至少 10 個字，所以存一段固定文字，畫面上不顯示）
+  const body = input.kind === "intro" && clean(input.body, 5000).length < 10 ? (clean(input.body, 5000) ? clean(input.body, 5000) + "　".repeat(10) : INTRO_EMPTY) : clean(input.body, 5000);
   if (title.length < 2) return { error: "標題至少 2 個字" };
   if (body.length < 10) return { error: "內文至少 10 個字" };
   if (input.id) {
@@ -58,7 +61,7 @@ export async function saveIntro(input: { id?: number; name: string; contact: str
   const name = clean(input.name.replace(/[<>]/g, ""), 40);
   if (!name) return { error: "請填名字" };
   const tags = (a: string[], n: number) => [...new Set(a.map((x) => clean(x.replace(/[<>,]/g, ""), 24)).filter(Boolean))].slice(0, n);
-  const { error } = await supabase.from("verified_traders").update({ display_name: name, contact: clean(input.contact.replace(/[<>]/g, ""), 120) || null, markets: tags(input.markets, 12), firms: tags(input.firms, 16) }).eq("user_id", user.id);
+  const { error } = await supabase.from("verified_traders").update({ display_name: name, contact: input.contact.replace(/[<>]/g, "").trim().slice(0, 120) || null, markets: tags(input.markets, 12), firms: tags(input.firms, 16) }).eq("user_id", user.id);
   if (error) return { error: "個人檔案儲存失敗，請稍後再試" };
   return savePost({ id: input.id, kind: "intro", title: input.title, body: input.body });
 }
