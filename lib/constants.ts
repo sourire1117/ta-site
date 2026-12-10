@@ -37,7 +37,7 @@ export const signed = (type: RecType, amount: number) =>
   INCOME.includes(type) ? Math.abs(amount) : -Math.abs(amount);
 
 export const fmtUSD = (v: number) =>
-  (v < 0 ? "−" : "") + "US$" + Math.round(Math.abs(v)).toLocaleString("en-US");
+  (v < 0 ? "−" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 export const fmtTWD = (v: number) =>
   (v < 0 ? "−" : "") + "NT$" + Math.round(Math.abs(v * TWD_RATE)).toLocaleString("en-US");
 

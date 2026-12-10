@@ -83,7 +83,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
     const t0 = performance.now();
     let surge = 0;
     // 火柴人的動作：fish＝靜靜釣魚、sad＝懊惱抱頭、catch＝把魚釣上來歡呼
-    let act: { k: "fish" | "sad" | "catch" | "wet" | "cast" | "fight"; at: number } = { k: "fish", at: 0 };
+    let act: { k: "fish" | "sad" | "catch" | "wet" | "cast" | "fight" | "gift"; at: number } = { k: "fish", at: 0 };
     let splash = 0; // 打上岸的浪花（淋濕火柴人）
     let meteor: { at: number; x: number; y: number; dur: number; gold?: boolean } | null = null; // 信差：白天小鳥、晚上流星
     const shooting: { at: number; x: number; y: number }[] = [];
@@ -103,6 +103,27 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
     // 字盡量出現在左右兩側（避開中間的內容欄 1180px）；畫面太窄時靠邊
     // 登入頁（滿版）沒有內容會擋住，字可以出現在海面任何地方
     const side = (right: boolean) => { if (!bg) return right ? 0.45 + Math.random() * 0.45 : 0.12 + Math.random() * 0.2; const g = Math.max(0, (W - 1180) / 2); const x = g > 210 ? (right ? W - g / 2 : g / 2) : right ? W - 120 : 120; return x / W; };
+    // 避免字疊在一起：記住畫面上還在的字，新的字碰到就往上挪；魚的落點也避開
+    const live: { x: number; y: number; until: number }[] = [];
+    const place = (x: number, y: number, ms: number) => {
+      const now = performance.now();
+      for (let i = live.length - 1; i >= 0; i--) if (live[i].until < now) live.splice(i, 1);
+      let yy = y;
+      for (let k = 0; k < 5; k++) { if (!live.some((l) => Math.abs(l.x - x) * W < 240 && Math.abs(l.y - yy) * H < 70)) break; yy -= 74 / H; }
+      live.push({ x, y: yy, until: now + ms });
+      return Math.max(0.04, yy);
+    };
+    const fishX = (spread: number, t: number) => {
+      let best = side(true) * W, bestD = -1;
+      for (let i = 0; i < 8; i++) {
+        const x = side(true) * W + (Math.random() * 2 - 1) * spread;
+        const ds = [...live.map((l) => Math.abs(l.x * W - x)), ...fish.filter((f) => t - f.start < f.dur * 1.9).map((f) => Math.abs(f.x - x))];
+        const d = ds.length ? Math.min(...ds) : 9999;
+        if (d > 220) return x;
+        if (d > bestD) { bestD = d; best = x; }
+      }
+      return best;
+    };
     const yAt = (k: number, x: number, t: number) => {
       const L = layers[k];
       let y = H * L.base;
@@ -120,10 +141,12 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       catch: { lean: -5, hx: 5, hy: -22, tx: 54, ty: -88, ox: -13, oy: -25, headDy: -2 },
       wet: { lean: -3, hx: 13, hy: 8, tx: 70, ty: -20, ox: 6, oy: -26, headDy: -1 },
       fight: { lean: -13, hx: 8, hy: 2, tx: 74, ty: 18, ox: 14, oy: 4, headDy: 1 },
+      gift: { lean: 1, hx: 17, hy: -4, tx: 70, ty: -30, ox: 15, oy: -2, headDy: 2 },
       cast: { lean: -6, hx: 6, hy: -12, tx: -26, ty: -82, ox: 8, oy: -6, headDy: -1 },
     };
-    const DUR: Record<string, number> = { fight: 2.6, sad: 2.6, catch: 4.6, wet: 3.2, cast: 1.4 };
-    let nextIdle = 9 + Math.random() * 6;
+    const DUR: Record<string, number> = { fight: 3.2, sad: 3.4, catch: 5.4, wet: 4.2, cast: 1.8, gift: 5.6 };
+    let nextIdle = 12 + Math.random() * 6;
+    let stickFree = 4; // 火柴人每個動作結束後，至少休息 10 秒才接下一個
     let catchAmt = 0, caught = false; // 這次釣到的出金金額（放進釣魚箱時顯示 +多少）
     let boxCount = 0;  // 箱子裡累積的魚 // 偶爾自己甩竿、轉頭看看
     const stick = (t: number) => {
@@ -144,8 +167,8 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       ctx.fillStyle = isDark() ? "#34476a" : "#f5f7fa"; ctx.beginPath(); ctx.roundRect(-1 * s, -5 * s, bw + 2 * s, 5 * s, 2 * s); ctx.fill(); ctx.stroke(); ctx.restore();
       ctx.restore();
       if (act.k === "fight" && since > DUR.fight) { act = { k: "catch", at: t }; since = 0; caught = false; } // 博弈完 → 拉上來
-      if (act.k !== "fish" && since > DUR[act.k]) { act = { k: "fish", at: t }; since = 0; nextIdle = t + 9 + Math.random() * 6; }
-      if (act.k === "fish" && t > nextIdle) { act = { k: "cast", at: t }; since = 0; }
+      if (act.k !== "fish" && since > DUR[act.k]) { if (act.k !== "cast") stickFree = t + 10; act = { k: "fish", at: t }; since = 0; nextIdle = Math.max(stickFree, t + 12 + Math.random() * 6); }
+      if (act.k === "fish" && t > nextIdle && t > stickFree) { act = { k: "cast", at: t }; since = 0; }
       const k = act.k;
       // 進入動作 0.35 秒、離開前 0.45 秒做平滑過渡
       const w = k === "fish" ? 0 : k === "cast" ? Math.sin(Math.min(1, since / DUR.cast) * Math.PI) : ease(since / 0.35) * ease((DUR[k] - since) / 0.45);
@@ -156,7 +179,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       const breathe = Math.sin(t * 1.3) * 1.1 * s;
       const shake = k === "wet" ? Math.sin(since * 38) * 2 * s * Math.max(0, 1 - since / 1.4) : k === "sad" ? Math.sin(since * 8) * 1.2 * s * w : k === "fight" ? Math.sin(since * 31) * 1.6 * s : 0;
       const jump = k === "catch" ? Math.max(0, Math.sin(Math.min(since, 1.3) * Math.PI / 1.3)) * 9 * s : 0;
-      const look = k === "fish" ? Math.sin(t * 0.35) * 2.2 * s : 0; // 閒著時慢慢轉頭看海
+      const look = k === "fish" ? Math.sin(t * 0.35) * 2.2 * s : k === "gift" && since > 1.2 && since < 4.4 ? Math.sin(since * 2.2) * 3 * s : 0; // 閒著時慢慢轉頭看海
       const lean = Q("lean") * s;
       const neck = { x: hipX + lean * 0.6, y: hipY - 34 * s + breathe - jump };
       const head = { x: neck.x + lean * 0.5 + shake + look, y: neck.y - 11 * s + Q("headDy") * s };
@@ -204,6 +227,27 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       drawBody();
       // 釣線、浮標或釣到的魚
       ctx.lineWidth = 1; ctx.globalAlpha = 0.8; ctx.shadowBlur = 0;
+      if (k === "gift") {
+        // 魚自己從浮標跳上岸，火柴人接住、一臉困惑，再放進箱子
+        const bx0 = tip.x + 30 * s, by0 = yAt(0, bx0, t);
+        let fx = 0, fy = 0, rot = 0, show = true;
+        if (since < 1.2) { const m = since / 1.2; fx = lerp(bx0, hand.x + 4 * s, m); fy = lerp(by0, hand.y - 4 * s, m) - Math.sin(m * Math.PI) * 70 * s; rot = -1.2 + m * 2.6; }
+        else if (since < 3.8) { fx = hand.x + 4 * s; fy = hand.y - 4 * s; rot = Math.PI / 2 + Math.sin(since * 9) * 0.35; }
+        else if (since < 4.4) { const m = (since - 3.8) / 0.6; fx = lerp(hand.x + 4 * s, bxX + bw / 2, m); fy = lerp(hand.y - 4 * s, bxY - 4 * s, m) - Math.sin(m * Math.PI) * 24 * s; rot = Math.PI / 2 + m * 3; }
+        else show = false;
+        if (since < 0.5) { // 起跳水花
+          ctx.save(); ctx.fillStyle = isDark() ? "rgba(225,236,255,.85)" : "rgba(80,130,190,.85)";
+          for (let i = 0; i < 7; i++) { const a2 = Math.PI * (0.2 + (i / 6) * 0.6), q = since / 0.5; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.arc(bx0 + Math.cos(a2) * 18 * s * q, by0 - Math.sin(a2) * 26 * s * q + 20 * s * q * q, 1.6 * s, 0, 6.28); ctx.fill(); }
+          ctx.restore();
+        }
+        if (show) {
+          ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = P.ink; ctx.shadowColor = P.ink; ctx.shadowBlur = P.glow;
+          ctx.translate(fx, fy); ctx.rotate(rot);
+          ctx.beginPath(); ctx.ellipse(0, 0, 11 * s, 4.2 * s, 0, 0, 6.28); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-9 * s, 0); ctx.lineTo(-16 * s, -5 * s); ctx.lineTo(-16 * s, 5 * s); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      }
       if (k === "catch" && since > 2.0) {
         // 把魚放進釣魚箱，箱子上浮出 +多少
         const m = Math.min(1, (since - 2.0) / 0.5);
@@ -271,6 +315,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         bubble(since < 1.6 ? "#%@&*!$#!" : "全濕了…", 3);
       }
       if (k === "sad") bubble("唉…又沒上魚", 2.3);
+      if (k === "gift") { bubble("？？？", 1.4, 1.3); bubble("……這是送我的？", 2.0, 2.7); }
       if (k === "fight") { bubble("有了！有了！", 1.3); bubble("嘿咻——！", 1.4, 1.25); }
       if (k === "catch") bubble(since < 2.4 ? "上魚啦！" : "鎖住獲利！", 4.2);
     };
@@ -377,7 +422,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       ctx.globalAlpha = 1;
       for (const f of fish) {
         const p = (t - f.start) / f.dur;
-        if (p < 0 || p > 2.5) continue;
+        if (p < 0 || t - f.start > f.dur + 2.8) continue;
         // 水花與漣漪：跳出水面、落回水面時各有一圈水波，跳起時帶起一道水柱
         const sc = f.big ? 1.6 : 1, x0 = f.x, x1 = f.x + f.dir * 70;
         const waterC = f.a ? "255,214,120" : P.line;
@@ -400,32 +445,36 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           // 水柱（跳出時）
           if (up > 1 && age < 0.5) { const hgt = (1 - age * 2) * 26 * sc; const g2 = ctx.createLinearGradient(cx, cy - hgt, cx, cy); g2.addColorStop(0, `rgba(${P.foam},0)`); g2.addColorStop(1, `rgba(${P.foam},${0.6 * (1 - age * 2)})`); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx - 6 * sc, cy); ctx.quadraticCurveTo(cx, cy - hgt * 2, cx + 6 * sc, cy); ctx.fill(); }
         };
-        ripple(x0, p / 0.9); crown(x0, p / 0.35, 1.4);
+        const e0 = t - f.start, eL = t - (f.start + f.dur); // 秒數：起跳後、落水後
+        ripple(x0, e0 / 1.8); crown(x0, e0 / 0.7, 1.4);
         // 落水：一圈圈慢慢擴散的水波，加上水面亮光一閃
-        ripple(x1, (p - 0.95) / 1.5, 5); crown(x1, (p - 0.95) / 0.45, 1.7); crown(x1 + f.dir * 6, (p - 1.0) / 0.4, 1.1);
-        { const la = (p - 0.95) / 0.5; if (la > 0 && la < 1) { const cy = yAt(1, x1, t); const g3 = ctx.createRadialGradient(x1, cy, 0, x1, cy, 40 * sc); g3.addColorStop(0, `rgba(${P.foam},${0.45 * (1 - la)})`); g3.addColorStop(1, `rgba(${P.foam},0)`); ctx.fillStyle = g3; ctx.beginPath(); ctx.ellipse(x1, cy, 40 * sc, 10 * sc, 0, 0, 6.28); ctx.fill(); } }
+        ripple(x1, eL / 2.6, 5); crown(x1, eL / 0.8, 1.7); crown(x1 + f.dir * 6, (eL - 0.12) / 0.7, 1.1);
+        { const la = eL / 0.8; if (la > 0 && la < 1) { const cy = yAt(1, x1, t); const g3 = ctx.createRadialGradient(x1, cy, 0, x1, cy, 40 * sc); g3.addColorStop(0, `rgba(${P.foam},${0.45 * (1 - la)})`); g3.addColorStop(1, `rgba(${P.foam},0)`); ctx.fillStyle = g3; ctx.beginPath(); ctx.ellipse(x1, cy, 40 * sc, 10 * sc, 0, 0, 6.28); ctx.fill(); } }
         if (p > 1) continue;
-        const x = f.x + f.dir * p * 70, y = yAt(1, f.x, t) - Math.sin(p * Math.PI) * f.h;
+        // 大魚／金魚在最高點多停一下（跟字幕一樣久），小魚照一般拋物線
+        const hang = f.big ? 0.4 : 1;
+        const arc = (q: number) => Math.pow(Math.max(0, Math.sin(q * Math.PI)), hang);
+        const x = f.x + f.dir * p * 70, y = yAt(1, f.x, t) - arc(p) * f.h;
         // 魚身後甩出的一串水滴
         ctx.fillStyle = isDark() ? "rgba(220,232,255,.7)" : "rgba(80,130,190,.7)";
         for (let i = 1; i <= 5; i++) { const pp = p - i * 0.035; if (pp <= 0) continue; const tx = f.x + f.dir * pp * 70, ty = yAt(1, f.x, t) - Math.sin(pp * Math.PI) * f.h + i * i * 0.8; ctx.globalAlpha = 1 - i / 6; ctx.beginPath(); ctx.arc(tx, ty, (2.2 - i * 0.3) * sc, 0, 6.28); ctx.fill(); }
         ctx.globalAlpha = 1;
-        const ang = Math.atan2(-Math.cos(p * Math.PI) * f.h * Math.PI, f.dir * 70);
+        const ang = Math.atan2(-(arc(Math.min(1, p + 0.01)) - arc(Math.max(0, p - 0.01))) / 0.02 * f.h, f.dir * 70);
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
         ctx.fillStyle = f.a ? "#e7b04a" : P.ink; ctx.shadowColor = f.a ? "#ffd36b" : P.ink; ctx.shadowBlur = f.a ? 16 : P.glow ? 10 : 0;
         ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.2, 0, 0, 6.28); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-17, -6); ctx.lineTo(-17, 6); ctx.closePath(); ctx.fill();
         ctx.restore();
-        if (!f.shown && p > 0.45) {
+        if (!f.shown && p > (f.big ? 0.14 : 0.45)) {
           f.shown = true;
           const pid = ++id;
           if (f.a) { // 金色的魚跳起來：論壇的認證出金
-            setPops((ps) => [...ps.slice(-2), { id: pid, x: side(true), y: Math.min(top - 0.1, (y - 30) / H), a: f.a, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5600);
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (x + f.dir * 40) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 26) / H), 5000), a: f.a, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5000);
           } else if (f.big) { // 大魚跳起來說一句名言
-            setPops((ps) => [...ps.slice(-2), { id: pid, x: side(true), y: Math.min(top - 0.1, (y - 30) / H), q: f.q, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 6000);
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (x + f.dir * 40) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 26) / H), 5400), q: f.q, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5400);
           } else { // 小魚跑了＝又花了一筆考試費，火柴人懊惱
-            act = { k: "sad", at: t };
-            setPops((ps) => [...ps.slice(-2), { id: pid, x: side(true), y: Math.min(top - 0.06, (y - 18) / H), r: f.rec, big: false }]); setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4000);
+            if (act.k === "fish" && t > stickFree) act = { k: "sad", at: t };
+            { const px = Math.min(1 - 120 / W, Math.max(120 / W, x / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.06, (yAt(1, f.x, t) - f.h - 20) / H), 3400), r: f.rec, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 3400);
           }
         }
       }
@@ -517,7 +566,8 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
       const t = (performance.now() - t0) / 1000;
       if (!document.hidden) {
         const say = () => SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
-        const pop = (p: Omit<Pop, "id">, ms: number, delay = 0) => { const pid = ++id; setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, ...p }]); setTimeout(() => setPops((ps) => ps.filter((x) => x.id !== pid)), ms); }, delay); };
+        const stickOK = () => act.k === "fish" && t > stickFree;
+        const pop = (p: Omit<Pop, "id">, ms: number, delay = 0) => { const pid = ++id; setTimeout(() => { setPops((ps) => [...ps.slice(-2), { id: pid, ...p, y: place(p.x, p.y, ms + 300) }]); setTimeout(() => setPops((ps) => ps.filter((x) => x.id !== pid)), ms); }, delay); };
         // 依序輪流，但每次順序有點隨機：信差（白天小鳥／晚上流星）、大魚、小魚、出金大浪、淋濕
         const roll = Math.random();
         if (roll > 0.9 && !shades) {
@@ -547,15 +597,16 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           pop({ x: side(true), y: top - 0.2, a: news[Math.floor(Math.random() * news.length)], big: false }, 5200, 1700);
         } else if (roll < 0.46 && news.length) {
           // 金色的魚跳起來報出金
-          fish.push({ x: side(true) * W + rnd(-40, 40), start: t, dur: rnd(2.2, 2.6), h: rnd(H * (bg ? 0.1 : 0.16), H * (bg ? 0.14 : 0.24)), dir: Math.random() < 0.5 ? -1 : 1, a: news[Math.floor(Math.random() * news.length)], big: true, shown: false });
+          fish.push({ x: fishX(50, t), start: t, dur: rnd(5.6, 6.4), h: (Math.random() < 0.3 ? rnd(H * (bg ? 0.2 : 0.26), H * (bg ? 0.36 : 0.4)) : rnd(H * (bg ? 0.08 : 0.14), H * (bg ? 0.14 : 0.22))), dir: Math.random() < 0.5 ? -1 : 1, a: news[Math.floor(Math.random() * news.length)], big: true, shown: false });
         } else if (roll < 0.56) {
           // 大魚跳起來說名言（在左右兩側，不會被內容擋住）
-          fish.push({ x: side(true) * W + rnd(-40, 40), start: t, dur: rnd(2.2, 2.8), h: rnd(H * (bg ? 0.1 : 0.18), H * (bg ? 0.14 : 0.26)), dir: Math.random() < 0.5 ? -1 : 1, q: say(), big: true, shown: false });
-        } else if (roll < 0.64 && wins.length) {
+          fish.push({ x: fishX(50, t), start: t, dur: rnd(6, 6.8), h: (Math.random() < 0.3 ? rnd(H * (bg ? 0.2 : 0.26), H * (bg ? 0.36 : 0.4)) : rnd(H * (bg ? 0.08 : 0.14), H * (bg ? 0.14 : 0.22))), dir: Math.random() < 0.5 ? -1 : 1, q: say(), big: true, shown: false });
+        } else if (roll < 0.64 && wins.length && stickOK()) {
           surge = 1; act = { k: "fight", at: t }; caught = false; // 出金：大浪拍上來，火柴人釣到魚、放進釣魚箱
           const wr = wins[Math.floor(Math.random() * wins.length)]; catchAmt = wr.usd;
           pop({ x: side(true), y: top - 0.06, r: wr, big: true }, 4600, 3300);
-        } else if (roll < 0.76 && (resets.length || exams.length)) {
+        } else if (roll < 0.76 && (resets.length || exams.length) && stickOK()) {
+          stickFree = t + 99; // 浪打過來前先占住火柴人
           // 浪打上岸淋濕火柴人：帶出一筆重置費（沒有就用其他花費）
           splash = 1;
           const pool = resets.length ? resets : exams;
@@ -565,8 +616,10 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
           const sS = bg ? Math.max(0.85, Math.min(1.25, H / 760)) : Math.max(1, Math.min(1.6, H / 600));
           const hx0 = W * (bg ? 0.08 : 0.14) + 30 * sS, hy0 = H * (top - 0.035) - 150 * sS;
           pop({ x: hx0 / W, y: hy0 / H, r, big: false }, 3800, bg ? 900 : 1300);
+        } else if (stickOK() && Math.random() < 0.3) {
+          act = { k: "gift", at: t }; // 魚自己跳上岸送到火柴人手上
         } else if (exams.length) {
-          fish.push({ x: side(true) * W + rnd(-60, 60), start: t, dur: rnd(1.6, 2.2), h: rnd(H * (bg ? 0.06 : 0.12), H * (bg ? 0.1 : 0.2)), dir: Math.random() < 0.5 ? -1 : 1, rec: exams[Math.floor(Math.random() * exams.length)], shown: false });
+          fish.push({ x: fishX(70, t), start: t, dur: rnd(2.4, 3), h: (Math.random() < 0.25 ? rnd(H * (bg ? 0.16 : 0.2), H * (bg ? 0.26 : 0.3)) : rnd(H * (bg ? 0.06 : 0.1), H * (bg ? 0.1 : 0.16))), dir: Math.random() < 0.5 ? -1 : 1, rec: exams[Math.floor(Math.random() * exams.length)], shown: false });
         }
         if (fish.length > 8) fish.shift();
       }
@@ -579,16 +632,16 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
   const ov = (
     <div className={"tide-ov" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true">
       <div ref={carryRef} className={"tide-pop carry" + (carry?.q ? " quote" : "") + (carry?.a ? " news" : "") + (carry?.ad ? " adpop" : "")} style={{ opacity: 0, visibility: carry ? "visible" : "hidden" }}>
-        {carry?.a ? <><small className="pay-meta"><i className="pay-date">{carry.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">TA 認證出金</i></small><span className="ann"><b>{carry.a.trader}</b> 在 <b>{carry.a.firm}</b> 出金了</span><b className="pos">{usd(carry.a.usd)} USD</b></>
+        {carry?.a ? <><small className="pay-meta"><i className="pay-date">{carry.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b>{carry.a.trader}</b> · {carry.a.firm} Payout</span><b className="pos">{usd(carry.a.usd)} USD</b></>
           : carry?.ad ? <><span className="ad-tag">AD</span><span className="ann"><b>{carry.ad.brand}</b> {carry.ad.text}{carry.ad.code ? <> <b className="ad-code">{carry.ad.code}</b></> : null}</span>{carry.ad.badge ? <span className="ad-badge">{carry.ad.badge}</span> : null}</>
           : carry?.q ? <><span>{carry.q[0]}</span><small>— {carry.q[1]}</small></> : null}
       </div>
       {pops.map((p) => (
         <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "") + (p.a ? " news" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
-          {p.a ? <><small className="pay-meta"><i className="pay-date">{p.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">TA 認證出金</i></small><span className="ann"><b>{p.a.trader}</b> 在 <b>{p.a.firm}</b> 出金了</span><b className="pos">{usd(p.a.usd)} USD</b></>
+          {p.a ? <><small className="pay-meta"><i className="pay-date">{p.a.date.slice(5).replace("-", "/")}</i><i className="pay-tag">VERIFIED PAYOUT</i></small><span className="ann"><b>{p.a.trader}</b> · {p.a.firm} Payout</span><b className="pos">{usd(p.a.usd)} USD</b></>
           : p.q ? <><span>{p.q[0]}</span><small>— {p.q[1]}</small></> : p.r ? <>
             <small>{demo ? <span className="demo-mini">示範帳本</span> : null}{p.r.date.slice(5).replace("-", "/")} · {p.r.company}</small>
-            <b className={p.r.usd < 0 ? "neg" : "pos"}>{p.big || p.r.usd > 0 ? "出金 " : p.r.type + " "}{usd(p.r.usd)}</b>
+            <b className={p.r.usd < 0 ? "neg" : "pos"}>{p.big || p.r.usd > 0 ? "Payout " : p.r.type + " "}{usd(p.r.usd)}</b>
           </> : null}
         </div>
       ))}

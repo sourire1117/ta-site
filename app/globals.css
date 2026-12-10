@@ -864,3 +864,10 @@ html:not([data-theme=dark]) .tide-pop.carry .pay-tag{color:#9a7420;border-color:
 html:not([data-theme=dark]) .tide-pop.carry .pay-date{color:#5a6678}
 .ok-mark{color:#1f9e6e;font-weight:700}.no-mark{color:#e5484d;font-weight:700}
 html[data-theme=dark] .ok-mark{color:#4fd1a0}html[data-theme=dark] .no-mark{color:#ff7b84}
+.tide-pop.news:not(.carry){animation-duration:5s}
+.tide-pop.quote:not(.carry){animation-duration:5.4s}
+.fold-btn{width:32px;height:32px;padding:0;justify-content:center}
+/* 帳本三張總覽卡：說明貼齊底部、底部留白縮小 */
+.grid3 .tile{display:flex;flex-direction:column;padding-bottom:14px}
+.grid3 .tile>small:last-child{margin-top:auto;padding-top:8px;line-height:1.55}
+.grid3 .tile i{margin-bottom:10px}

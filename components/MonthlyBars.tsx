@@ -11,7 +11,7 @@ const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US") + " USD";
 const twd = (v: number) => "NT$" + Math.round(v * TWD_RATE).toLocaleString("en-US");
 const short = (v: number) => (v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : "$" + Math.round(v));
 
-export default function MonthlyBars({ months, costLabel, payoutLabel }: { months: Month[]; costLabel: string; payoutLabel: string }) {
+export default function MonthlyBars({ months, costLabel, payoutLabel, rangeText }: { months: Month[]; costLabel: string; payoutLabel: string; rangeText?: string }) {
   const shown = months;
   const [hov, setHov] = useState<{ i: number; x: number; k: "cost" | "soft" | "payout" | null } | null>(null);
   if (!months.length) return <p className="mut">這段期間沒有資料。</p>;
@@ -60,24 +60,47 @@ export default function MonthlyBars({ months, costLabel, payoutLabel }: { months
           );
         })}
         {hov ? (() => {
+          // 滑鼠移到某個月：綠色＝出金、紅色＝成本、藍色＝輔助軟體，分組列出（指著哪根柱子，那組排第一個）
           const m = shown[hov.i];
-          const all = (m.items ?? []).filter((it) => !hov.k || it.k === hov.k).sort((a, b) => a.d.localeCompare(b.d));
-          const list = all.slice(0, 8);
+          const items = m.items ?? [];
+          const order: ("payout" | "cost" | "soft")[] = hov.k ? [hov.k, ...(["payout", "cost", "soft"] as const).filter((x) => x !== hov.k)] : ["payout", "cost", "soft"];
           const lab = { cost: costLabel, soft: "交易輔助軟體", payout: payoutLabel };
           const col = { cost: "#d0525f", soft: "#3f6fc4", payout: "#2f9e7a" };
-          const bw2 = 250, lh = 19, bh = 34 + Math.max(1, list.length) * lh + (all.length > 8 ? lh : 0);
+          const dot = { cost: COST, soft: SOFT, payout: PAY };
+          const tot = { cost: m.cost, soft: m.soft, payout: m.payout };
+          const groups = order.map((k) => ({ k, list: items.filter((it) => it.k === k).sort((a, b) => a.d.localeCompare(b.d)) })).filter((g) => g.list.length || tot[g.k]);
+          const PER = 4, lh = 18;
+          const rows: { kind: "h" | "i" | "more"; k: "payout" | "cost" | "soft"; it?: (typeof items)[number]; n?: number }[] = [];
+          for (const g of groups) { rows.push({ kind: "h", k: g.k }); g.list.slice(0, PER).forEach((it) => rows.push({ kind: "i", k: g.k, it })); if (g.list.length > PER) rows.push({ kind: "more", k: g.k, n: g.list.length - PER }); }
+          const bw2 = 268, bh = 34 + Math.max(1, rows.length) * lh + groups.length * 4 + 6;
           const bx = hov.x + 14 + bw2 > W ? hov.x - 14 - bw2 : hov.x + 14;
+          let yy = T + 26;
+          const net = m.payout - m.cost - m.soft;
           return (
             <g pointerEvents="none">
-              <rect x={bx} y={T} width={bw2} height={bh} rx="8" fill="var(--card, #fff)" stroke="#d7dde6" style={{ filter: "drop-shadow(0 4px 12px rgba(31,39,51,.16))" }} />
-              <text x={bx + 12} y={T + 20} fill="#6b7686" fontSize="12">{m.m}{hov.k ? ` · ${lab[hov.k]}` : " · 全部"}（{all.length} 筆）</text>
-              {list.length ? list.map((it, j) => (
-                <text key={j} x={bx + 12} y={T + 40 + j * lh} fontSize="12" fill="#1f2733">
-                  <tspan fill="#8a94a3">{it.d.slice(5).replace("-", "/")}</tspan> {it.c.length > 12 ? it.c.slice(0, 12) + "…" : it.c} <tspan fill="#8a94a3">{it.t}</tspan>
-                  <tspan x={bx + bw2 - 12} textAnchor="end" fontWeight="600" fill={col[it.k]}>{it.v < 0 ? "−" : "+"}${Math.round(Math.abs(it.v)).toLocaleString("en-US")}</tspan>
-                </text>
-              )) : <text x={bx + 12} y={T + 40} fontSize="12" fill="#8a94a3">這個月沒有紀錄</text>}
-              {all.length > 8 ? <text x={bx + 12} y={T + 40 + 8 * lh} fontSize="11.5" fill="#8a94a3">…還有 {all.length - 8} 筆</text> : null}
+              <rect x={bx} y={T} width={bw2} height={bh} rx="10" fill="var(--card, #fff)" stroke="#d7dde6" style={{ filter: "drop-shadow(0 6px 16px rgba(31,39,51,.18))" }} />
+              <text x={bx + 12} y={T + 20} fill="#1f2733" fontSize="12.5" fontWeight="600">{m.m.replace("-", " 年 ")} 月</text>
+              <text x={bx + bw2 - 12} y={T + 20} textAnchor="end" fontSize="12" fontWeight="600" fill={net >= 0 ? "#2f9e7a" : "#d0525f"}>當月淨額 {net >= 0 ? "+" : "−"}${Math.round(Math.abs(net)).toLocaleString("en-US")}</text>
+              {rows.length ? rows.map((r, j) => {
+                if (r.kind === "h") yy += 4;
+                yy += lh;
+                const y0 = yy;
+                if (r.kind === "h") return (
+                  <g key={j} opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>
+                    <rect x={bx + 12} y={y0 - 9} width={9} height={9} rx={2} fill={dot[r.k]} />
+                    <text x={bx + 26} y={y0} fontSize="12" fontWeight="600" fill={col[r.k]}>{lab[r.k]}</text>
+                    <text x={bx + bw2 - 12} y={y0} textAnchor="end" fontSize="12" fontWeight="700" fill={col[r.k]}>{r.k === "payout" ? "+" : "−"}${Math.round(tot[r.k]).toLocaleString("en-US")}</text>
+                  </g>
+                );
+                if (r.kind === "more") return <text key={j} x={bx + 26} y={y0} fontSize="11" fill="#8a94a3" opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>…還有 {r.n} 筆</text>;
+                const it = r.it!;
+                return (
+                  <text key={j} x={bx + 26} y={y0} fontSize="11.5" fill="#4a5566" opacity={hov.k && hov.k !== r.k ? 0.55 : 1}>
+                    <tspan fill="#8a94a3">{it.d.slice(5).replace("-", "/")}</tspan> {it.c.length > 14 ? it.c.slice(0, 14) + "…" : it.c}
+                    <tspan x={bx + bw2 - 12} textAnchor="end" fill={col[it.k]}>{it.v < 0 ? "−" : "+"}${Math.round(Math.abs(it.v)).toLocaleString("en-US")}</tspan>
+                  </text>
+                );
+              }) : <text x={bx + 12} y={T + 44} fontSize="12" fill="#8a94a3">這個月沒有紀錄</text>}
             </g>
           );
         })() : null}
@@ -89,11 +112,11 @@ export default function MonthlyBars({ months, costLabel, payoutLabel }: { months
     <div>
       <Zoomable height={H} axisWidth={AX} axis={axis} plot={plot} />
       <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 13 }}>
-        <li className="mut">{shown[0]?.m} ～ {shown[shown.length - 1]?.m}</li>
+        <li className="mut">{rangeText ?? `${shown[0]?.m} ～ ${shown[shown.length - 1]?.m}`}</li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: COST, borderRadius: 3 }} />{costLabel}<span className="num neg">{usd(totC)}</span><span className="num mut">（{twd(totC)}）</span></li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: SOFT, borderRadius: 3 }} />交易輔助軟體<span className="num neg">{usd(totS)}</span><span className="num mut">（{twd(totS)}）</span></li>
         <li style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 12, height: 12, background: PAY, borderRadius: 3 }} />{payoutLabel}<span className="num pos">{usd(totP)}</span><span className="num mut">（{twd(totP)}）</span></li>
-        <li className="mut">出金 ÷ 花費 = <span className="num" style={{ color: "var(--ink)" }}>{totC ? Math.round((totP / totC) * 100) : 0}%</span></li>
+        <li className="mut">回本率（出金 ÷ 花費）= <span className="num" style={{ color: "var(--ink)" }}>{totC + totS ? Math.round((totP / (totC + totS)) * 100) : 0}%</span><span style={{ marginLeft: 6 }}>：每花 $100，拿回 ${totC + totS ? Math.round((totP / (totC + totS)) * 100) : 0}；超過 100% 才算回本</span></li>
       </ul>
     </div>
   );
