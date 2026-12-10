@@ -7,6 +7,8 @@ export type Broker = {
   intro: string;              // 一句話介紹
   checks: [boolean, string][]; // ✔️／❌ 重點
   tier: BTier;                // OP～T4，同 PropFirm 分級
+  partner?: boolean;          // 與 TA 合作：卡片標「TA 合作」
+  invite?: string;            // TA 邀請碼（合作券商才有）
   rating?: { source: string; score: number | null; count: number; url: string; note: string }; // 以 Trustpilot 為主；評分隱藏或評價太少時改用 App Store／Google Play，每週更新
 };
 

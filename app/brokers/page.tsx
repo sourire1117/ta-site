@@ -16,6 +16,11 @@ export default async function Brokers({ searchParams }: { searchParams: Promise<
       </div>
       <div className="wrap band">
         <BrokerList key={tag ?? ""} list={BROKERS} initial={tag} />
+        <div className="partner-note">
+          <b>TA 合作券商</b>
+          <span>部分券商與 TA 有合作，用 TA 的邀請碼開戶，入出金、驗證、帳戶等大大小小的客服問題都可以找 TA 幫你處理。有合作的會標示「TA 合作」。</span>
+          <a href="/help#contact">聯絡我們 →</a>
+        </div>
         <div className="note">
           2026 年 12 月整理，監管、價格與功能會變動，開戶前請以官網與監管機關查詢結果為準。海外券商與交易所多數不是台灣金管會核准或登記的業者，糾紛時較難透過台灣管道處理，請自行評估風險。本頁不構成投資建議。
         </div>

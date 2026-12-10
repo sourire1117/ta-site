@@ -1,0 +1,8 @@
+{
+  "_說明": "跑馬燈廣告：每 3 筆出金之間插一則。active 改成 false 就會隱藏；code 留空就不顯示折扣碼。",
+  "ads": [
+    { "active": false, "brand": "Vest", "text": "最新折扣碼", "code": "", "badge": "半價優惠", "href": "/firms" },
+    { "active": true, "brand": "TA", "text": "各家 PropFirm 規則與折扣碼一次看", "code": "", "badge": "免費", "href": "/firms" },
+    { "active": true, "brand": "TA", "text": "有出金紀錄？申請 TA 認證，出金上榜", "code": "", "badge": "認證", "href": "/traders" }
+  ]
+}

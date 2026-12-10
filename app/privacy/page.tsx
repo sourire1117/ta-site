@@ -43,7 +43,7 @@ export default function Privacy() {
       <h2>八、政策修改</h2>
       <p>本政策若有修改，會在此頁更新日期；重大修改會在網站上公告。</p>
       <h2>九、聯絡方式</h2>
-      <p>對隱私有任何疑問，請到 <Link href="/help">Support & FAQ</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
+      <p>對隱私有任何疑問，請到 <Link href="/help">聯絡我們</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
     </LegalPage>
   );
 }

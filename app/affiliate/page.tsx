@@ -18,7 +18,7 @@ export default function Affiliate() {
       <h2>四、若未來有合作</h2>
       <p>若日後 TA 與任何公司有付費合作或收取佣金，會先更新本頁並在相關頁面清楚標示。</p>
       <h2>五、資訊有誤怎麼辦</h2>
-      <p>發現折扣碼失效或規則有誤，歡迎到 <Link href="/help#contact">Support & FAQ</Link> 告訴我們。</p>
+      <p>發現折扣碼失效或規則有誤，歡迎到 <Link href="/help#contact">聯絡我們</Link> 告訴我們。</p>
     </LegalPage>
   );
 }

@@ -33,7 +33,8 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="mono" style={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "none" }}><img src={`/brokers/${b.logo}.png`} alt={`${b.name} logo`} width={46} height={46} style={{ objectFit: "contain" }} /></div>
               <div style={{ minWidth: 0 }}>
-                <h3 style={{ fontSize: 18 }}><Link href={`/brokers/${b.logo}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{b.name}</Link></h3>
+                <h3 style={{ fontSize: 18 }}><Link href={`/brokers/${b.logo}`} style={{ color: "var(--ink)", textDecoration: "none" }}>{b.name}</Link>{b.partner ? <span className="partner-tag">TA 合作</span> : null}</h3>
+                {b.partner && b.invite ? <div className="invite">邀請碼 <b>{b.invite}</b> · 客服問題可找 TA 協助</div> : null}
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}><span className={`tier-pill ${b.tier}`}>{b.tier}</span>{b.tags.map((g) => <span key={g} className="pill">{g}</span>)}</div>
                 <div style={{ marginTop: 4 }}><Stars r={b.rating} compact /></div>
               </div>

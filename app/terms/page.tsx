@@ -33,7 +33,7 @@ export default function Terms() {
       <h2>八、條款修改與準據法</h2>
       <p>本條款若有修改會在此頁更新日期。本條款以中華民國法律為準據法。</p>
       <h2>九、聯絡方式</h2>
-      <p>有任何問題，請到 <Link href="/help">Support & FAQ</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
+      <p>有任何問題，請到 <Link href="/help">聯絡我們</Link> 留言，或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a>。</p>
     </LegalPage>
   );
 }

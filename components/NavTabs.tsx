@@ -76,7 +76,7 @@ export default function NavTabs({ payoutTimes = [], loggedIn = false }: { payout
       </div>
       {tab("/calculator", "倉位換算", "倉位換算")}
       {tab("/traders", "出金論壇", "出金論壇", href_badge(unread))}
-      {tab("/help", "FAQ", "FAQ")}
+      {tab("/help", "聯絡我們", "聯絡")}
     </nav>
   );
 }
