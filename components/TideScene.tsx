@@ -520,8 +520,8 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         if (!f.shown && p > (f.big ? 0.14 : 0.45)) {
           f.shown = true;
           const pid = ++id;
-          if (f.a) { // 金色的魚跳起來：論壇的認證出金
-            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 5000), a: f.a, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5000);
+          if (f.a) { // 金色的魚跳起來：論壇的認證出金（字幕貼近魚的最高點）
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * 12) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.06, (yAt(1, f.x, t) - f.h - 12) / H), 5000), a: f.a, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5000);
           } else if (f.big && f.r) { // 大魚帶來一筆自己帳本的紀錄
             { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 4600), r: f.r, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4600);
           } else if (f.big) { // 大魚跳起來說一句名言
