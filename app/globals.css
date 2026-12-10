@@ -1035,3 +1035,11 @@ html[data-theme=dark] .tide-pop .pay-tag::before{background-color:#f2d27a;backgr
 html[data-theme=dark] .tide-pop .pay-trader{background-image:linear-gradient(100deg,#ff8fb1 0%,#ffa48f 55%,#ffc58a 100%)!important;filter:drop-shadow(0 0 6px rgba(255,140,160,.4))}
 .tide-pop.carry .pay-date,.tide-pop .pay-date{color:#6b7a90!important}
 html[data-theme=dark] .tide-pop .pay-date{color:#aab6ca!important}
+/* 魚跳起來的字幕：貼近魚、不要往上飄太遠 */
+@keyframes popnear{0%{opacity:0;transform:translate(-50%,-88%)}12%{opacity:1;transform:translate(-50%,-100%)}82%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-108%)}}
+.tide-pop:not(.carry):not(.slang){animation-name:popnear}
+/* 跟著星星／隕石掉落的字幕：不要雲、不要框 */
+.tide-pop.fall{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;filter:none!important;padding:4px 8px!important;transition:none}
+html:not([data-theme=dark]) .tide-pop.fall{text-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.8)}
+html[data-theme=dark] .tide-pop.fall{text-shadow:0 0 10px rgba(0,0,0,.9),0 0 18px rgba(255,210,120,.35)}
+html:not([data-theme=dark]) .tide-pop.fall::before,html:not([data-theme=dark]) .tide-pop.fall::after{display:none!important}
