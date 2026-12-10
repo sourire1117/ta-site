@@ -13,7 +13,7 @@ export default async function Login() {
     <main className="login-tide">
       <TideScene records={recs} news={news} demo />
       <div className="login-card">
-        <img src="/brand/ta-sign.webp" alt="TA" width={900} height={494} className="login-logo" />
+        <img src="/brand/ta-sign-navy.webp" alt="TA" width={900} height={494} className="login-logo for-light" /><img src="/brand/ta-sign.webp" alt="" aria-hidden="true" width={900} height={494} className="login-logo for-dark" />
         <div className="login-eyebrow">TRADING ASSISTANT</div>
         <h1>TA PropFirm 交易助教</h1>
         <p className="login-tag">每一次考試的潮起潮落，都將會記錄在這裡</p>

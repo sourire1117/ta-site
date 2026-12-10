@@ -423,7 +423,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         const p = (t - f.start) / f.dur;
         if (p < 0 || t - f.start > f.dur + 2.8) continue;
         // 水花與漣漪：跳出水面、落回水面時各有一圈水波，跳起時帶起一道水柱
-        const sc = f.big ? 1.6 : 1, x0 = f.x, x1 = f.x + f.dir * 70;
+        const sc = f.big ? 1.6 : 1, x0 = f.x, x1 = f.x + f.dir * (f.big ? 170 : 120);
         const waterC = f.a ? "255,214,120" : P.line;
         const ripple = (cx: number, age: number, n = 3) => {
           if (age < 0 || age > 1) return;
@@ -453,37 +453,44 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
         // 大魚／金魚在最高點多停一下（跟字幕一樣久），小魚照一般拋物線
         const hang = f.big ? 0.4 : 1;
         const arc = (q: number) => Math.pow(Math.max(0, Math.sin(q * Math.PI)), hang);
-        const x = f.x + f.dir * p * 70, y = yAt(1, f.x, t) - arc(p) * f.h;
+        const D = f.big ? 170 : 120; // 跳躍的水平距離：真的往前跳出去再落下
+        if ((f.x < W * 0.2 && f.dir < 0) || (f.x > W * 0.8 && f.dir > 0)) f.dir = -f.dir as 1 | -1; // 靠邊的魚往畫面內跳
+        const x = f.x + f.dir * p * D, y = yAt(1, f.x + f.dir * p * D, t) - arc(p) * f.h;
         // 魚身後甩出的一串水滴
         ctx.fillStyle = isDark() ? "rgba(220,232,255,.7)" : "rgba(80,130,190,.7)";
-        for (let i = 1; i <= 5; i++) { const pp = p - i * 0.035; if (pp <= 0) continue; const tx = f.x + f.dir * pp * 70, ty = yAt(1, f.x, t) - Math.sin(pp * Math.PI) * f.h + i * i * 0.8; ctx.globalAlpha = 1 - i / 6; ctx.beginPath(); ctx.arc(tx, ty, (2.2 - i * 0.3) * sc, 0, 6.28); ctx.fill(); }
+        for (let i = 1; i <= 5; i++) { const pp = p - i * 0.035; if (pp <= 0) continue; const tx = f.x + f.dir * pp * D, ty = yAt(1, f.x + f.dir * pp * D, t) - arc(pp) * f.h + i * i * 0.8; ctx.globalAlpha = 1 - i / 6; ctx.beginPath(); ctx.arc(tx, ty, (2.2 - i * 0.3) * sc, 0, 6.28); ctx.fill(); }
         ctx.globalAlpha = 1;
-        const ang = Math.atan2(-(arc(Math.min(1, p + 0.01)) - arc(Math.max(0, p - 0.01))) / 0.02 * f.h, f.dir * 70);
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
+        const ang = Math.atan2(-(arc(Math.min(1, p + 0.01)) - arc(Math.max(0, p - 0.01))) / 0.02 * f.h, D);
+        // 只畫水面以上的部分：魚從水裡鑽出來、最後鑽回水裡
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yAt(1, x, t) + 1); ctx.clip();
+        ctx.translate(x, y); ctx.rotate(ang * f.dir); if (f.dir < 0) ctx.scale(-1, 1); if (f.big) ctx.scale(2.3, 2.3);
+        const flap = Math.sin(t * 24 + f.x) * (0.25 + 0.25 * Math.abs(Math.cos(p * Math.PI))); // 甩尾巴：出水和落水時甩得最用力
+        const bend = flap * 3;
         ctx.fillStyle = f.a ? "#e7b04a" : P.ink; ctx.shadowColor = f.a ? "#ffd36b" : P.ink; ctx.shadowBlur = f.a ? 16 : P.glow ? 10 : 0;
         // 魚：跟火柴人一樣用線條畫（身體一個弧形、尾巴兩條線），不畫眼睛
         ctx.shadowBlur = f.a ? 12 : P.glow ? 8 : 0;
         ctx.strokeStyle = f.a ? "#e7b04a" : P.ink; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
         ctx.beginPath();
         ctx.moveTo(12, 0);
-        ctx.quadraticCurveTo(2, -8, -8, 0);
-        ctx.quadraticCurveTo(2, 8, 12, 0);
-        ctx.moveTo(-8, 0); ctx.lineTo(-15, -6);
-        ctx.moveTo(-8, 0); ctx.lineTo(-15, 6);
+        ctx.quadraticCurveTo(2, -8 + bend, -8, bend * 0.6);
+        ctx.quadraticCurveTo(2, 8 + bend, 12, 0);
+        const tx0 = -8, ty0 = bend * 0.6, ta = flap * 1.1;
+        ctx.moveTo(tx0, ty0); ctx.lineTo(tx0 - 7 * Math.cos(ta - 0.7), ty0 + 7 * Math.sin(ta - 0.7));
+        ctx.moveTo(tx0, ty0); ctx.lineTo(tx0 - 7 * Math.cos(ta + 0.7), ty0 + 7 * Math.sin(ta + 0.7));
         ctx.stroke();
         ctx.restore();
         if (!f.shown && p > (f.big ? 0.14 : 0.45)) {
           f.shown = true;
           const pid = ++id;
           if (f.a) { // 金色的魚跳起來：論壇的認證出金
-            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * 35) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 5000), a: f.a, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5000);
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 5000), a: f.a, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5000);
           } else if (f.big && f.r) { // 大魚帶來一筆自己帳本的紀錄
-            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * 35) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 4600), r: f.r, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4600);
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 4600), r: f.r, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 4600);
           } else if (f.big) { // 大魚跳起來說一句名言
-            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * 35) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 5400), q: f.q, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5400);
+            { const px = Math.min(1 - 150 / W, Math.max(150 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.1, (yAt(1, f.x, t) - f.h - 8) / H), 5400), q: f.q, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 5400);
           } else { // 小魚跑了＝又花了一筆考試費，火柴人懊惱
             if (act.k === "fish" && t > stickFree) act = { k: "sad", at: t };
-            { const px = Math.min(1 - 120 / W, Math.max(120 / W, (f.x + f.dir * 35) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.06, (yAt(1, f.x, t) - f.h - 6) / H), 3400), r: f.rec, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 3400);
+            { const px = Math.min(1 - 120 / W, Math.max(120 / W, (f.x + f.dir * (f.big ? 85 : 60)) / W)); setPops((ps) => [...ps.slice(-2), { id: pid, x: px, y: place(px, Math.min(top - 0.06, (yAt(1, f.x, t) - f.h - 6) / H), 3400), r: f.rec, big: false }]); } setTimeout(() => setPops((ps) => ps.filter((q) => q.id !== pid)), 3400);
           }
         }
       }

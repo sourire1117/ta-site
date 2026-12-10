@@ -14,7 +14,7 @@ export default async function Firms({ searchParams }: { searchParams: Promise<{ 
     <main>
       <div className="hero">
         <div className="wrap">
-          <img className="hero-logo" src="/brand/ta-sign.webp" alt="TA" width={900} height={494} style={{ width: "min(180px,45vw)" }} />
+          <img className="hero-logo for-light" src="/brand/ta-sign-navy.webp" alt="TA" width={900} height={494} style={{ width: "min(180px,45vw)" }} /><img className="hero-logo for-dark" src="/brand/ta-sign.webp" alt="" aria-hidden="true" width={900} height={494} style={{ width: "min(180px,45vw)" }} />
           <h1>PropFirm 資助考試整理</h1>
           <p>華語交易員最常用的考試公司，規則、帳戶規模與出金條件用 <span className="ok-mark">✔</span> <span className="no-mark">✘</span> 一眼看懂</p>
         </div>
