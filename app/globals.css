@@ -1132,3 +1132,22 @@ html[data-theme=dark] .tier-list .firm:hover,html[data-theme=dark] .bcard:hover{
 .tier-list .side .btn.pri::before{content:"→";position:absolute;right:12px;opacity:0;transform:translateX(-6px);transition:all .2s}
 .tier-list .side .btn.pri:hover{padding-right:28px}
 .tier-list .side .btn.pri:hover::before{opacity:1;transform:none}
+/* 全站按鈕觸感：滑上去微微浮起，按下去壓一下 */
+button:not(:disabled),.btn,.chip,.clink,a.btn,.link-btn,.lm-x,.like-btn,.rep-btn,.fold-btn,.mup-add{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease,background-color .18s,border-color .18s,color .18s}
+.btn:not(:disabled):hover,.chip:not(:disabled):hover,a.clink:hover,.like-btn:not(:disabled):hover,.rep-btn:not(:disabled):hover,.fold-btn:hover,.mup-add:hover{transform:translateY(-1.5px)}
+.btn:not(:disabled):active,.chip:not(:disabled):active,.clink:active,.like-btn:not(:disabled):active,.rep-btn:not(:disabled):active,.fold-btn:active,.mup-add:active,.link-btn:active{transform:translateY(1px) scale(.95);transition-duration:.06s}
+/* 關閉 X：滑上去轉一下、按下去縮 */
+.lm-x{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s;border-radius:50%}
+.lm-x:hover{transform:rotate(90deg);background:var(--soft);color:var(--ink)}
+.lm-x:active{transform:rotate(90deg) scale(.85)}
+/* 愛心：滑上去心跳、按下去彈一下，按了之後愛心跳出來 */
+.like-btn span{display:inline-block;transition:transform .2s}
+.like-btn:not(:disabled):hover span{animation:heartBeat .8s ease infinite}
+.like-btn:not(:disabled):active span{transform:scale(.7)}
+.like-btn.on span{animation:heartPop .45s cubic-bezier(.34,1.56,.64,1)}
+.like-btn.on:hover span{animation:heartBeat .8s ease infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
+@keyframes heartPop{0%{transform:scale(.4)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+/* 社群媒體按鈕：圖示晃一下 */
+a.clink:hover svg{animation:logoWiggle .5s ease}
+@media (prefers-reduced-motion:reduce){.btn:hover,.chip:hover,.like-btn:hover span,.lm-x:hover,a.clink:hover svg{animation:none!important;transform:none!important}}
