@@ -739,3 +739,4 @@ html:not([data-theme=dark]) .site-tide-ph{background:linear-gradient(180deg,#cfe
 html[data-theme=dark] .lux-lock .cc-ic.lock{background:linear-gradient(135deg,#8db0f2,#5b7fd0)}
 .lux-lock{border-left:4px solid #2c3a55}
 .brand-slogan{font-weight:300;letter-spacing:.18em!important;color:var(--ink)!important;opacity:.78}
+.demo-mini{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff;background:#5b677a;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}

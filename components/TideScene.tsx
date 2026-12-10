@@ -41,7 +41,7 @@ const LIGHT: Pal[] = [
 ];
 const usd = (v: number) => (v < 0 ? "−" : "+") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
 
-export default function TideScene({ records, news = [], mode = "hero" }: { records: TideRec[]; news?: TideNews[]; mode?: "hero" | "bg" }) {
+export default function TideScene({ records, news = [], mode = "hero", demo = false }: { records: TideRec[]; news?: TideNews[]; mode?: "hero" | "bg"; demo?: boolean }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [pops, setPops] = useState<Pop[]>([]);
   const carryRef = useRef<HTMLDivElement>(null);
@@ -410,7 +410,7 @@ export default function TideScene({ records, news = [], mode = "hero" }: { recor
         <div key={p.id} className={"tide-pop" + (p.big ? " big" : "") + (p.q ? " quote" : "") + (p.a ? " news" : "")} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
           {p.a ? <><small>{p.a.date.slice(5).replace("-", "/")} · TA 認證出金</small><span className="ann"><b>{p.a.trader}</b> 在 <b>{p.a.firm}</b> 出金了</span><b className="pos">{usd(p.a.usd)} USD</b></>
           : p.q ? <><span>{p.q[0]}</span><small>— {p.q[1]}</small></> : p.r ? <>
-            <small>{p.r.date.slice(5).replace("-", "/")} · {p.r.company}</small>
+            <small>{demo ? <span className="demo-mini">示範帳本</span> : null}{p.r.date.slice(5).replace("-", "/")} · {p.r.company}</small>
             <b className={p.r.usd < 0 ? "neg" : "pos"}>{p.big || p.r.usd > 0 ? "出金 " : p.r.type + " "}{usd(p.r.usd)}</b>
           </> : null}
         </div>

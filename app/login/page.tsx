@@ -11,7 +11,7 @@ export default async function Login() {
   const recs = DEMO.map((r) => ({ date: r.date, company: r.company, type: r.type, usd: r.usd })).filter((r) => r.type !== "訂閱費");
   return (
     <main className="login-tide">
-      <TideScene records={recs} news={news} />
+      <TideScene records={recs} news={news} demo />
       <div className="login-card">
         <img src="/brand/ta-sign.webp" alt="TA" width={900} height={494} className="login-logo" />
         <div className="login-eyebrow">TRADING ASSISTANT</div>

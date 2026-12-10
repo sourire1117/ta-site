@@ -12,6 +12,7 @@ export default function SiteTide() {
   const path = usePathname();
   const [recs, setRecs] = useState<TideRec[] | null>(null);
   const [news, setNews] = useState<TideNews[]>([]);
+  const [isDemo, setIsDemo] = useState(true); // 沒登入、或帳本還是空的：用示範資料，並在字上標「示範帳本」
   useEffect(() => {
     let off = false;
     (async () => {
@@ -24,11 +25,11 @@ export default function SiteTide() {
         if (!u.user) { if (!off) setRecs(demo()); return; }
         const { data } = await sb.from("records").select("date,company,type,usd").neq("type", "訂閱費").neq("type", "券商餘額").order("date", { ascending: false }).limit(300);
         const list = ((data ?? []) as TideRec[]).map((r) => ({ ...r, usd: Number(r.usd) }));
-        if (!off) setRecs(list.length ? list : demo());
+        if (!off) { setIsDemo(!list.length); setRecs(list.length ? list : demo()); }
       } catch { if (!off) setRecs(demo()); }
     })();
     return () => { off = true; };
   }, []);
   if (path.startsWith("/login") || !recs) return <div className="site-tide-ph" aria-hidden="true" />;
-  return <TideScene records={recs} news={news} mode="bg" />;
+  return <TideScene records={recs} news={news} mode="bg" demo={isDemo} />;
 }
