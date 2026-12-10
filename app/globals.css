@@ -578,3 +578,75 @@ button.trader-item:hover{background:color-mix(in srgb,var(--card) 70%,transparen
 .partner-note span{flex:1 1 420px;color:var(--mut);line-height:1.7}
 @media (prefers-reduced-motion:reduce){.faq-row,.lux-rows li{animation:none;opacity:1;transform:none}}
 .faq-row summary::after,.faq-row summary::before{display:none!important;content:none!important}
+/* ===== 登入頁：潮汐火柴人 ===== */
+.login-tide{position:relative;min-height:max(680px,calc(100vh - 110px));display:grid;place-items:center;overflow:hidden;background:#04060b;isolation:isolate}
+.tidescene{position:absolute;inset:0;z-index:-1}
+.tidescene canvas{width:100%;height:100%;display:block}
+.tide-pop{position:absolute;transform:translate(-50%,-100%);background:rgba(8,12,20,.72);border:1px solid rgba(220,232,255,.28);backdrop-filter:blur(6px);color:#e9eefc;border-radius:10px;padding:7px 12px;font-size:12px;line-height:1.35;white-space:nowrap;animation:popin 3.6s ease forwards;pointer-events:none;text-align:center}
+.tide-pop small{display:block;color:#9fb0cc;letter-spacing:.06em}
+.tide-pop b{font:500 15px/1.3 "IBM Plex Mono",ui-monospace,monospace}
+.tide-pop .neg{color:#ff9aa6}.tide-pop .pos{color:#8fe3c3}
+.tide-pop.big{padding:12px 20px;border-color:rgba(143,227,195,.6);animation-duration:4.2s}
+.tide-pop.big b{font-size:24px}
+@keyframes popin{0%{opacity:0;transform:translate(-50%,-80%)}12%{opacity:1;transform:translate(-50%,-100%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-125%)}}
+.login-card{position:relative;text-align:center;color:#eef2fa;padding:40px 24px;max-width:520px;align-self:start;margin-top:7vh}
+.login-logo{width:132px;height:auto;filter:drop-shadow(0 8px 30px rgba(160,190,255,.25))}
+.login-eyebrow{font:400 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.42em;color:#9fb0cc;margin:14px 0 12px}
+.login-card h1{font-size:clamp(28px,4vw,40px);font-weight:300;letter-spacing:.08em;margin:0}
+.login-tag{color:#b9c5da;font-weight:300;letter-spacing:.12em;margin:14px 0 28px}
+.login-card .btn{background:#fff!important;color:#111!important;border:0;min-height:48px;padding:0 26px;border-radius:999px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.login-fine{font-size:12.5px;color:#9fb0cc;letter-spacing:.04em;margin:18px 0 0}
+.login-fine.dim{color:#6f7d96;margin-top:6px}
+.login-tide ~ footer{display:none}
+.login-card .gbtn{background:#fff;color:#111;border:0;border-radius:999px;min-height:50px;padding:0 30px;font-weight:500;letter-spacing:.04em;box-shadow:0 10px 34px rgba(0,0,0,.4)}
+.login-card .consent{color:#9fb0cc;font-size:12.5px;max-width:30em;margin-top:0}
+.login-card .consent a{color:#cfdcf2}
+.login-card .mut{color:#6f7d96!important}
+
+/* =====================================================================
+   高奢簡約改版：暖白底、近黑字、細線、細字大標、等寬數字
+   ===================================================================== */
+:root{--bg:#f7f7f5;--ink:#15181d;--mut:#70757e;--line:#e4e4e0;--card:#ffffff;--panel:#ffffff;--soft:#f0f0ec;--acc:#2c3a55;--acc2:#15181d}
+body{letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+h1,h2,h3{font-weight:500}
+.num{font-family:"IBM Plex Sans","Noto Sans TC",sans-serif}
+/* 標題區：細字大標 */
+.hero h1{font-weight:300;letter-spacing:.05em;font-size:clamp(30px,4.6vw,52px);line-height:1.2}
+.hero h1 .num{font-weight:400}
+.hero p{letter-spacing:.04em}
+/* 卡片：細線、去陰影、小圓角 */
+.card{border-radius:12px;box-shadow:none;border-color:var(--line)}
+.card:hover{border-color:#d6d6d0}
+/* 按鈕：主要按鈕近黑 */
+.btn{border-radius:999px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:#000}
+.btn.light{background:transparent;border:1px solid var(--ink);color:var(--ink);font-weight:500}
+.btn.light:hover{background:var(--ink);color:#fff}
+input,select,textarea{border-radius:8px}
+/* 頁首與選單：去膠囊，改底線 */
+header.top{background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom-color:var(--line)}
+nav.tabs{background:transparent!important;padding:0;gap:4px}
+nav.tabs a,nav.tabs button.tab-link{border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--mut);position:relative;letter-spacing:.06em}
+nav.tabs a[aria-current=page],nav.tabs button.tab-link[aria-current=page]{color:var(--ink);font-weight:500}
+nav.tabs a[aria-current=page]::after,nav.tabs button.tab-link[aria-current=page]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:1px;background:var(--ink)}
+nav.tabs a:hover,nav.tabs button.tab-link:hover{color:var(--ink)}
+.gear,.umenu-btn,.btn.light.sm.login-g{border-radius:999px}
+/* 區塊標題：細線分隔 */
+.sec-head h2,.sec-h{font-weight:400;letter-spacing:.06em}
+.sec-h{border-left:0;padding-left:0;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.sec-sub{margin-left:0}
+.tile::before{width:2px}
+.tile b{font-weight:400;letter-spacing:.01em}
+.pill{background:transparent;border:1px solid var(--line);color:var(--mut)}
+table th{letter-spacing:.08em;font-size:12px;text-transform:uppercase}
+/* 心理小語 */
+.mindset blockquote{font-weight:400}
+/* 深色模式沿用原本的配色（只換字重與線條） */
+html[data-theme=dark]{--acc:#8db0f2}
+html[data-theme=dark] .btn.pri{background:#e9edf4;color:#0f141c}
+html[data-theme=dark] .btn.light{border-color:#e3e9f2;color:#e3e9f2}
+html[data-theme=dark] .btn.light:hover{background:#e3e9f2;color:#0f141c}
+html[data-theme=dark] nav.tabs a[aria-current=page]::after{background:#e3e9f2}
+html[data-theme=dark] .sec-h,html[data-theme=dark] .lux-h{border-bottom-color:#e3e9f2}

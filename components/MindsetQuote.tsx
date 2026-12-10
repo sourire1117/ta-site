@@ -42,7 +42,7 @@ export default function MindsetQuote() {
     try { sessionStorage.setItem("ta-quote", String(i)); } catch {}
     setQ(QUOTES[i]);
   }, [path]);
-  if (!ready) return null;
+  if (!ready || path.startsWith("/login")) return null;
   const fig = (
     <figure className="mindset" aria-live="polite" style={{ minHeight: 58 }}>
       {q ? (
