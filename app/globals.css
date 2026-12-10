@@ -980,3 +980,4 @@ html[data-theme=dark] .ptag.fm{background:rgba(80,200,150,.1);color:#8fe3c3;bord
 .trader-item .trader-title{font-size:13px;color:var(--mut);font-style:italic;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .trader-item .trader-tags{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}
 html[data-theme=dark] .trader-item{box-shadow:none}
+.write-modal{max-width:640px}

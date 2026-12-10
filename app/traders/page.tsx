@@ -2,9 +2,10 @@ import { TWD_RATE } from "@/lib/constants";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import Carousel from "@/components/Carousel";
+import WriteButton from "./WriteButton";
 import TraderGrid from "./TraderGrid";
 import { latestPayouts } from "@/lib/payouts";
-import { getMe, listPosts, ago, type Post } from "@/lib/forum";
+import { getMe, listPosts, myPayouts, ago, type Post } from "@/lib/forum";
 
 export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
 
@@ -28,6 +29,7 @@ export default async function Traders() {
   const sumOf = new Map<string, { n: number; usd: number }>();
   for (const p of payouts) if (p.user_id) { const o = sumOf.get(p.user_id) ?? { n: 0, usd: 0 }; sumOf.set(p.user_id, { n: o.n + 1, usd: o.usd + p.amount_usd }); }
   const myIntro = me.user ? introOf.get(me.user.id) : undefined;
+  const mine = me.trader && me.user ? await myPayouts(me.user.id) : [];
   return (
     <main>
       <div className="hero">
@@ -49,7 +51,7 @@ export default async function Traders() {
               {me.trader ? (
                 <>
                   {myIntro ? <Link className="btn light" href={`/traders/post/${myIntro}`}>我的自我介紹</Link> : <Link className="btn pri" href="/traders/new?kind=intro">寫自我介紹</Link>}
-                  <Link className={myIntro ? "btn pri" : "btn light"} href="/traders/new">書寫論壇</Link>
+                  <WriteButton name={me.trader.display_name} payouts={mine} className={myIntro ? "btn pri" : "btn light"} />
                 </>
               ) : (
                 <a className="btn pri" href="/help?type=trader">申請認證</a>
@@ -113,7 +115,7 @@ export default async function Traders() {
 
         {/* 最新文章 */}
         <section>
-          <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />論壇區</h2>{me.trader ? <Link className="btn sm pri" href="/traders/new"><Icon name="pen" size={14} className="ic-in" />書寫論壇</Link> : null}</div>
+          <div className="sec-head"><h2><Icon name="book" size={22} className="h-ic" />論壇區</h2>{me.trader ? <WriteButton name={me.trader.display_name} payouts={mine} /> : null}</div>
           {posts.length ? (
             <div className="post-list">
               {posts.map((p) => (

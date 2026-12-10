@@ -12,7 +12,7 @@ const POST_HINT = "例如：這次在哪家出金、花了多久過關、遇到�
 type P = { id: number; firm: string; amount_usd: number; payout_date: string; used: boolean };
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 
-export default function PostForm({ name, initial, payouts = [] }: { name: string; hasIntro?: boolean; initial: Init; payouts?: P[] }) {
+export default function PostForm({ name, initial, payouts = [], onCancel, bare = false }: { name: string; hasIntro?: boolean; initial: Init; payouts?: P[]; onCancel?: () => void; bare?: boolean }) {
   const free = payouts.filter((p) => !p.used);
   const [payoutId, setPayoutId] = useState<number | undefined>(free[0]?.id);
   const blocked = !initial.id && !free.length;
@@ -33,7 +33,7 @@ export default function PostForm({ name, initial, payouts = [] }: { name: string
     });
   };
   return (
-    <form className="card" onSubmit={submit} style={{ display: "grid", gap: 14 }}>
+    <form className={bare ? "" : "card"} onSubmit={submit} style={{ display: "grid", gap: 14 }}>
       <div className="mut" style={{ fontSize: 14 }}>以 <b style={{ color: "var(--ink)" }}>{name}</b> <span className="ok-pill">✔ TA 已認證</span> 的身分發文</div>
       {!editing ? (
         free.length ? (
@@ -67,7 +67,7 @@ export default function PostForm({ name, initial, payouts = [] }: { name: string
       {err ? <p role="alert" style={{ color: "var(--neg)", margin: 0 }}>{err}</p> : null}
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn pri" disabled={pending || blocked}>{pending ? "送出中…" : editing ? "儲存修改" : "發布"}</button>
-        <button type="button" className="btn light" onClick={() => router.back()}>取消</button>
+        <button type="button" className="btn light" onClick={() => (onCancel ? onCancel() : router.back())}>取消</button>
       </div>
     </form>
   );
