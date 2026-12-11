@@ -32,7 +32,7 @@ export default async function FirmDetailView({ slug, modal = false }: { slug: st
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {f.code && f.deal ? <DealBadge code={f.code} deal={f.deal} size="lg" /> : <CopyCode code={f.code} />}
-            {f.partner ? <span className="ref-note">TA 合作・按鈕與折扣碼含推薦連結，TA 可能獲得回饋，不會讓你多付費用</span> : null}
+            {f.partner ? <span className="ref-note">💙 用 TA 的專屬連結或折扣碼，你的價格不會變高、還多一份折扣；TA 也會獲得一點推廣回饋，讓這個網站能持續免費更新</span> : null}
             <a className="btn light" href={f.url} target="_blank" rel={f.code ? "noopener sponsored" : "noopener noreferrer"}>{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
           </div>
         </div>

@@ -52,7 +52,7 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
               </Link>
             ) : null}
             <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="btn sm pri" href={`/brokers/${b.logo}`}>看詳細</Link><a className={"btn sm " + (b.partner ? "perk-btn" : "light")} href={b.url} target="_blank" rel={b.partner ? "noopener sponsored" : "noopener noreferrer nofollow"}>{b.partner ? (b.tags.includes("下單軟體／輔助程式") ? "用 TA 專屬連結註冊 ↗" : "用 TA 專屬連結開戶 ↗") : "前往官網 ↗"}</a></div>
-            {b.partner ? <span className="ref-note">含推薦連結，TA 可能獲得回饋，不會讓你多付費用</span> : null}
+            {b.partner ? <span className="ref-note">💙 透過 TA 專屬連結，你的價格不變、還能享有專屬優惠；TA 也會獲得一點推廣回饋，用來支持網站持續免費更新</span> : null}
           </article>
         ))}
       </div>
