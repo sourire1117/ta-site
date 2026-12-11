@@ -96,12 +96,15 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
     type Fish = { x: number; start: number; dur: number; h: number; dir: number; rec?: TideRec; r?: TideRec; q?: [string, string]; a?: TideNews; big?: boolean; shown: boolean };
     const fish: Fish[] = [];
     const resize = () => {
-      const d = Math.min(bg ? 1.5 : 2, devicePixelRatio || 1);
+      const d = Math.min(bg ? (c.clientWidth < 760 ? 1 : 1.5) : 2, devicePixelRatio || 1); // 手機背景用 1 倍解析度，省電也比較順
       W = c.clientWidth; H = c.clientHeight;
       c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
     };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(c);
+    let scrollAt = -1e9;
+    const onScroll = () => { scrollAt = performance.now(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
     // 字盡量出現在左右兩側（避開中間的內容欄 1180px）；畫面太窄時靠邊
     // 登入頁（滿版）沒有內容會擋住，字可以出現在海面任何地方
     const side = (right: boolean) => { if (!bg) return right ? 0.45 + Math.random() * 0.45 : 0.12 + Math.random() * 0.2; const g = Math.max(0, (W - 1180) / 2); const x = g > 210 ? (right ? W - g / 2 : g / 2) : right ? W - 120 : 120; return x / W; };
@@ -358,7 +361,8 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
     };
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
-      if (bg && now - last < 33) return; // 背景模式約 30fps，省電
+      // 背景模式：桌機約 30fps、手機約 24fps；使用者正在滑頁面時先不重畫，讓捲動更順
+      if (bg && (now - last < (W < 760 ? 42 : 33) || now - scrollAt < 160)) return;
       last = now;
       const t = (now - t0) / 1000;
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -709,7 +713,7 @@ export default function TideScene({ records, news = [], mode = "hero", demo = fa
     };
     timer = setTimeout(spawn, bg ? 1500 : 1200);
     if (reduce) { requestAnimationFrame((n0) => { draw(n0); cancelAnimationFrame(raf); }); } else raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); clearTimeout(timer); ro.disconnect(); mo.disconnect(); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); ro.disconnect(); mo.disconnect(); window.removeEventListener("scroll", onScroll); };
   }, [records, news, mode]);
   const ov = (
     <div className={"tide-ov" + (mode === "bg" ? " is-bg" : "")} aria-hidden="true">

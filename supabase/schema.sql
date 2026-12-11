@@ -678,3 +678,10 @@ begin
 end $$;
 revoke all on function public.close_stale_tickets() from public;
 grant execute on function public.close_stale_tickets() to anon, authenticated;
+-- 2026-12-11：上傳檔案的大小與類型在伺服器端也限制（不只靠網頁檢查），擋掉惡意檔案
+update storage.buckets set file_size_limit = 52428800,
+  allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime']
+  where id = 'media';
+update storage.buckets set file_size_limit = 52428800,
+  allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif','application/pdf','video/mp4','video/webm','video/quicktime']
+  where id = 'reports';
