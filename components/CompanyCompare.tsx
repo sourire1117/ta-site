@@ -39,15 +39,16 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
   }, [rows, period]);
 
   const { cos, kinds, gross, refunds } = useMemo(() => {
-    const m = new Map<string, { name: string; cost: number; payout: number; n: number; rows: Row[] }>();
+    const m = new Map<string, { name: string; cost: number; payout: number; n: number; rows: Row[]; broker: boolean; dep: number; wd: number; bal: number }>();
     const k = new Map<string, { name: string; v: number; n: number; rows: Row[] }>();
     const refunds: Row[] = [];
     let gross = 0;
     for (const r of R) {
-      const c = m.get(r.company) ?? { name: r.company, cost: 0, payout: 0, n: 0, rows: [] };
+      const c = m.get(r.company) ?? { name: r.company, cost: 0, payout: 0, n: 0, rows: [] as Row[], broker: false, dep: 0, wd: 0, bal: 0 };
       c.n++; c.rows.push(r);
-      if (r.broker) { // 券商：入金算成本，出金＋目前餘額算拿回來的錢
-        if (r.usd < 0) c.cost += -r.usd; else c.payout += r.usd;
+      if (r.broker) { // 券商：入金算成本，出金＋目前餘額算拿回來的錢（分開記，顯示時寫入金／出金／餘額）
+        c.broker = true;
+        if (r.usd < 0) { c.cost += -r.usd; c.dep += -r.usd; } else { c.payout += r.usd; if (r.type === "券商餘額") c.bal += r.usd; else c.wd += r.usd; }
         m.set(r.company, c); continue;
       }
       if (r.type === PAYOUT) c.payout += r.usd;
@@ -107,14 +108,14 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
                     {logos[c.name] ? <span className="cmp-badge img"><img src={logos[c.name]} alt="" /></span> : <span className="cmp-badge">{initials(c.name)}</span>}
                     <span className="cmp-main">
                       <b>{c.name}</b>
-                      <small>成本 {$(c.cost)} · 出金 {$(c.payout)}</small>
+                      <small>{c.broker ? <>入金 {$(c.dep)} · 出金 {$(c.wd)} · 餘額 {$(c.bal)}</> : <>成本 {$(c.cost)} · 出金 {$(c.payout)}</>}</small>
                       <span className="cmp-bar"><i style={{ width: `${Math.min(100, pct ?? 100)}%`, background: c.net >= 0 ? "#3d8a6a" : "#c2a27a" }} /></span>
-                      <small>回本 {pct == null ? "∞" : `${pct}%`} · {c.n} 筆紀錄</small>
+                      <small>{c.broker ? (c.dep > 0 ? `（出金＋餘額）÷ 入金 ${pct}%` : "還沒有入金紀錄") : `回本 ${pct == null ? "∞" : `${pct}%`}`} · {c.n} 筆紀錄</small>
                     </span>
                     <span className="cmp-side">
                       <b className={"num cmp-amt " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{$(c.net)}<em>USD</em></b>
                       <small className={"num " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{fmtTWD(Math.abs(c.net))}</small>
-                      <small>{c.net >= 0 ? "淨收入" : `還差 ${$(c.net)}`}</small>
+                      <small>{c.broker ? (c.net >= 0 ? "帳面獲利" : "帳面虧損") : c.net >= 0 ? "淨收入" : `還差 ${$(c.net)}`}</small>
                       <span className="cmp-arrow" aria-hidden="true">↗</span>
                     </span>
                   </button>
