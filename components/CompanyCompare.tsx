@@ -115,7 +115,6 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
                     <span className="cmp-side">
                       <b className={"num cmp-amt " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{$(c.net)}<em>USD</em></b>
                       <small className={"num " + (c.net >= 0 ? "pos" : "neg")}>{c.net >= 0 ? "+" : "-"}{fmtTWD(Math.abs(c.net))}</small>
-                      <small>{c.broker ? (c.net >= 0 ? "帳面獲利" : "帳面虧損") : c.net >= 0 ? "淨收入" : `還差 ${$(c.net)}`}</small>
                       <span className="cmp-arrow" aria-hidden="true">↗</span>
                     </span>
                   </button>
