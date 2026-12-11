@@ -28,12 +28,12 @@ export default function RangeBar({ from, to, min, max }: { from: string; to: str
   const on = (a: string, b: string) => a === from && b === to;
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
   return (
-    <div className="card" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16, padding: "14px 18px" }}>
+    <div className="card range-bar" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16, padding: "14px 18px" }}>
       <b style={{ fontSize: 15, marginRight: 4 }}>時間範圍</b>
       {presets.map(([label, a, b]) => (
         <button key={label} type="button" className="btn sm" aria-pressed={on(a, b)} onClick={() => go(a, b)} style={on(a, b) ? active : undefined}>{label}</button>
       ))}
-      <span style={{ display: "flex", gap: 6, alignItems: "center", marginLeft: "auto", flexWrap: "wrap" }}>
+      <span className="range-custom" style={{ display: "flex", gap: 6, alignItems: "center", marginLeft: "auto", flexWrap: "wrap" }}>
         <span className="mut" style={{ fontSize: 14 }}>自訂</span>
         <input type="month" aria-label="從哪個月" value={f} min={min} max={max} onChange={(e) => setF(e.target.value)} style={{ width: 150, minHeight: 36 }} />
         <span className="mut">～</span>

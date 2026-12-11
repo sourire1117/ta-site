@@ -15,7 +15,7 @@ export default function BrokerList({ list, initial }: { list: Broker[]; initial?
   const active = { background: "var(--acc)", borderColor: "var(--acc)", color: "#fff", fontWeight: 600 };
   return (
     <>
-      <div role="group" aria-label="分類" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+      <div role="group" aria-label="分類" className="filter-row" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <button type="button" className="btn sm" aria-pressed={tag === "全部"} onClick={() => setTag("全部")} style={tag === "全部" ? active : undefined}>全部（{list.length}）</button>
         <button type="button" className="btn sm" aria-pressed={tag === "券商"} onClick={() => setTag("券商")} style={tag === "券商" ? active : undefined}>外匯／期貨券商（{list.filter((b) => b.tags.includes("期貨") || b.tags.includes("外匯 CFD")).length}）</button>
         {(["加密貨幣", "下單軟體／輔助程式"] as Tag[]).map((t) => (

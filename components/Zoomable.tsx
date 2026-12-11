@@ -92,7 +92,7 @@ export default function Zoomable({ height, axisWidth, axis, plot, start = "left"
   return (
     <div>
       <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "flex-end", marginBottom: 6, fontSize: 13 }}>
-        <span className="mut" style={{ marginRight: "auto" }}>滾輪縮放 · 拖曳移動 · 雙擊回全貌</span>
+        <span className="mut zoom-hint" style={{ marginRight: "auto" }}>滾輪縮放 · 拖曳移動 · 雙擊回全貌</span>
         <button type="button" className="btn sm" aria-label="縮小" disabled={!zoomed} onClick={() => zoomAt(1 / 1.5, cw / 2)} style={{ minWidth: 34, padding: "0 10px" }}>−</button>
         <span className="num mut" style={{ minWidth: 38, textAlign: "center" }}>{view.z.toFixed(1)}×</span>
         <button type="button" className="btn sm" aria-label="放大" disabled={view.z >= MAX} onClick={() => zoomAt(1.5, cw / 2)} style={{ minWidth: 34, padding: "0 10px" }}>＋</button>

@@ -24,7 +24,7 @@ export default function FirmList({ firms, loggedIn = true, initial }: { firms: F
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋公司或規則，例如 FTMO、靜態回撤、無每日虧損、一致性" aria-label="搜尋 PropFirm" />
         {q ? <button type="button" onClick={() => setQ("")} aria-label="清除">×</button> : null}
       </label>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14, alignItems: "center" }} role="group" aria-label="類別">
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14, alignItems: "center" }} role="group" aria-label="類別" className="filter-row">
         {([["all", "全部"], ["期貨", "期貨"], ["CFD", "CFD／外匯"], ["加密貨幣", "加密貨幣"]] as const).map(([k, l]) => (
           <button key={k} className="btn sm" aria-pressed={f === k} onClick={() => setF(k)}
             style={f === k ? { background: "var(--acc)", color: "#fff", borderColor: "var(--acc)" } : undefined}>{l}（{k === "all" ? firms.length : firms.filter((x) => x.cat === k).length}）</button>
