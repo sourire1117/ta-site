@@ -1,6 +1,7 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "退款與訂閱政策 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/refund", "退款與訂閱政策", "TA PropFirm 交易助教的訂閱、退款與付費方案說明");
 
 export default function Refund() {
   return (

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { supabaseServer } from "@/lib/supabase/server";
 import { fmtTWD, fmtUSD, INCOME, staleIds, TWD_RATE, FX_UPDATED, type Rec } from "@/lib/constants";
 import MonthlyLine, { type MSeries } from "@/components/MonthlyLine";
@@ -16,6 +17,8 @@ import { DEMO } from "@/lib/demo";
 import { greeting } from "@/lib/greetings";
 import LoginGate from "@/components/LoginGate";
 import DemoBanner from "./DemoBanner";
+
+export const metadata = pageMeta("/ledger", "我的帳本", "記錄每一筆 PropFirm 考試費、重置費與出金，看各家公司回本了沒；可上傳發票讓 AI 自動辨識");
 
 export const dynamic = "force-dynamic";
 

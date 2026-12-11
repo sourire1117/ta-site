@@ -1,6 +1,7 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "服務條款 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/terms", "服務條款", "TA PropFirm 交易助教的服務條款");
 
 export default function Terms() {
   return (
@@ -16,7 +17,7 @@ export default function Terms() {
       </ul>
       <h2>三、折扣碼說明</h2>
       <p>完整說明請見 <Link href="/affiliate">折扣碼說明</Link></p>
-      <p>本站整理華語區目前能找到最划算的折扣碼與資源，讓大家自由使用。部分公司與 TA 有合作，TA 可能因此獲得回饋，合作對象會清楚標示。排行依折扣碼使用量排序，並不代表本站推薦或保證該公司</p>
+      <p>本站整理華語區目前能找到最划算的折扣碼與資源，讓大家自由使用。部分公司與 TA 有合作：透過 TA 的推薦連結、折扣碼或邀請碼註冊或購買，TA 可能因此獲得回饋，合作對象會標示「TA 合作」與「含推薦連結」。排行依折扣碼使用量排序，並不代表本站推薦或保證該公司</p>
       <h2>四、帳號與使用規範</h2>
       <ul>
         <li>只能用自己的 Google 帳號登入，請妥善保管你的 Google 帳號</li>

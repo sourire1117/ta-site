@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { TWD_RATE } from "@/lib/constants";
 import Link from "next/link";
 import Icon from "@/components/Icon";
@@ -9,7 +10,7 @@ import TraderGrid from "./TraderGrid";
 import { latestPayouts } from "@/lib/payouts";
 import { getMe, listPosts, myPayouts, ago, type Post } from "@/lib/forum";
 
-export const metadata = { title: "出金論壇 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/traders", "出金論壇", "TA 認證的 PropFirm 出金紀錄與交易員分享，看大家在哪家考過、出金多少");
 
 // 置頂：認證流程（前後時間接起來）
 const STEPS: [string, string, string, string][] = [

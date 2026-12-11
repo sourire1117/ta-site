@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import AccountActions from "./AccountActions";
@@ -6,7 +7,7 @@ import AvatarUpload from "@/components/AvatarUpload";
 import { avatarOf } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "帳戶與資料 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/account", "帳戶與資料", "管理你的 TA 帳戶、帳本資料與個人資料", { noindex: true });
 
 export default async function Account() {
   const supabase = await supabaseServer();

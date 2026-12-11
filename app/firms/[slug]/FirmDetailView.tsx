@@ -23,14 +23,16 @@ export default async function FirmDetailView({ slug, modal = false }: { slug: st
         <div className="card" style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <FirmLogo firm={f} size={64} />
           <div style={{ flex: 1, minWidth: 200 }}>
-            <h1 style={{ fontSize: 26 }}>{f.name}</h1>
+            <h1 style={{ fontSize: 26 }}>{f.name}{f.partner ? <span className="partner-tag">TA 合作</span> : null}</h1>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
               <span className="pill">{f.cat}</span><span className="pill">{f.plan}</span><span className={`tier-pill ${f.tier}`}>{f.tier}</span>
             </div>
+            {f.tierNote ? <div className="tier-note">ⓘ {f.tierNote}</div> : null}
             <div style={{ marginTop: 6 }}><Stars r={f.rating} />{f.rating.note ? <span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>（{f.rating.note}）</span> : null}</div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {f.code && f.deal ? <DealBadge code={f.code} deal={f.deal} size="lg" /> : <CopyCode code={f.code} />}
+            {f.partner ? <span className="ref-note">TA 合作・按鈕與折扣碼含推薦連結，TA 可能獲得回饋，不會讓你多付費用</span> : null}
             <a className="btn light" href={f.url} target="_blank" rel={f.code ? "noopener sponsored" : "noopener noreferrer"}>{f.official === false ? "查看更多資料 ↗" : "前往官網 ↗"}</a>
           </div>
         </div>
@@ -41,7 +43,7 @@ export default async function FirmDetailView({ slug, modal = false }: { slug: st
             <table><tbody>
               <tr><th style={{ width: "32%", fontSize: 14 }}>公司所在地</th><td>{f.pfm.country}</td></tr>
               <tr><th style={{ fontSize: 14 }}>營運年數</th><td>{f.pfm.years ? `${f.pfm.years} 年` : "未滿 1 年（新公司）"}</td></tr>
-              <tr><th style={{ fontSize: 14 }}>最高資金上限</th><td className="num">{f.pfm.alloc}</td></tr>
+              <tr><th style={{ fontSize: 14 }}>最高資金上限</th><td><span className="num">{f.pfm.alloc}</span><span className="mut" style={{ fontSize: 12, marginLeft: 8 }}>同時持有多個帳戶的合計上限（單一帳戶規模見下方方案表），資料來源 PropFirmMatch</span></td></tr>
               {f.code ? <tr><th style={{ fontSize: 14 }}>TA 折扣碼</th><td><b className="num">{f.code}</b>{f.deal ? <span className="deal-tag" style={{ marginLeft: 8 }}>{f.deal}</span> : <span className="mut" style={{ marginLeft: 8, fontSize: 13 }}>減免力度確認中，以結帳頁為準</span>}</td></tr> : null}
               <tr><th style={{ fontSize: 14 }}>台灣交易員</th><td>✔ 可以報名（官方未將台灣列入限制國家）</td></tr>
             </tbody></table>
@@ -80,7 +82,7 @@ export default async function FirmDetailView({ slug, modal = false }: { slug: st
                   <tbody>{p.sizes.map((r) => <tr key={r[0]}>{r.map((v, j) => <td key={j} className={j ? "num" : undefined} style={j ? undefined : { fontWeight: 600 }}>{v}</td>)}</tr>)}</tbody>
                 </table>
               </div>
-            ) : null}
+            ) : <p className="unverified">這個方案的帳戶規模與價格 TA 還在查證，請先以官網為準</p>}
             <h4 style={{ fontSize: 15, margin: "16px 0 4px" }}><Icon name="list" size={16} className="ic-in" />考試與交易規則</h4>
             <table>
               <tbody>{p.rules.map(([key, v]) => <tr key={key}><th style={{ width: "32%", fontSize: 14 }}>{key}</th><td>{v}</td></tr>)}</tbody>
@@ -97,7 +99,7 @@ export default async function FirmDetailView({ slug, modal = false }: { slug: st
         </>)}
 
         <Refs updated={FIRMS_UPDATED} items={[
-          ...(f.official !== false ? [{ label: `${f.name} 官方網站`, href: f.url, note: "考試規則、帳戶規模、價格與限制國家" }] : []),
+          ...(f.official !== false ? [{ label: `${f.name} 官方網站`, href: f.site ?? f.url, note: "考試規則、帳戶規模、價格與限制國家" }] : []),
           ...(f.pfm ? [{ label: "PropFirmMatch", href: f.pfm.url, note: "認證交易員評論與規則整理" }] : []),
           ...(f.rating.source === "Trustpilot" ? [{ label: "Trustpilot", href: f.rating.url, note: "使用者評價" }] : []),
           ...(f.rating.source === "PropFirmMatch" && f.pfm?.url !== f.rating.url.replace(/\/reviews$/, "") ? [{ label: "PropFirmMatch 評論", href: f.rating.url }] : []),

@@ -1,6 +1,7 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "Cookie 政策 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/cookies", "Cookie 政策", "TA PropFirm 交易助教使用的 Cookie 與追蹤技術說明");
 
 export default function Cookies() {
   return (

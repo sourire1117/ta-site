@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMe, getPost, myPayouts, MARKETS } from "@/lib/forum";
@@ -7,7 +8,7 @@ import PostForm from "./PostForm";
 import { avatarOf } from "@/lib/avatar";
 import IntroForm from "./IntroForm";
 
-export const metadata = { title: "發表文章 · 出金論壇 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/traders/new", "發表文章", "在出金論壇發表文章", { noindex: true });
 
 export default async function NewPost({ searchParams }: { searchParams: Promise<{ kind?: string; edit?: string }> }) {
   const sp = await searchParams;

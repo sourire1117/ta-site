@@ -1,13 +1,14 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "折扣碼說明 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/affiliate", "折扣碼說明", "TA 整理的 PropFirm、券商與工具折扣碼，以及推薦連結與合作回饋的說明");
 
 export default function Affiliate() {
   return (
     <LegalPage title="折扣碼說明" updated="2026-12-10">
       <h2>一、折扣碼與合作</h2>
       <p>網站上的折扣碼與資源，是 TA 幫大家整合華語區目前能找到最划算的 code，讓大家用更低的價格購買考試、訂閱或工具。使用折扣碼不會讓你多付任何費用</p>
-      <p>部分券商、PropFirm 或工具與 TA 有合作（卡片上會標示「TA 合作」），TA 可能因此獲得回饋，這是支持網站免費營運的方式之一；合作關係不會影響我們整理資訊的方式</p>
+      <p>部分券商、PropFirm 或工具與 TA 有合作（卡片上會標示「TA 合作」，按鈕旁也會寫「含推薦連結」）。透過這些推薦連結、折扣碼或邀請碼註冊或購買，TA 可能因此獲得回饋，這是支持網站免費營運的方式之一；合作關係不會影響我們整理資訊的方式</p>
       <p><b>歡迎合作：</b>PropFirm、券商、交易工具或 KOL 想談合作、提供專屬折扣碼或刊登廣告，歡迎到 <Link href="/help">聯絡我們</Link> 或寄信到 <a href="mailto:taansupport@gmail.com">taansupport@gmail.com</a></p>
       <h2>二、排名代表什麼</h2>
       <p>PropFirm 資助考試整理的排名依折扣碼使用量排序，反映的是大家實際使用的多寡，不是品質評分，也不是推薦或保證</p>

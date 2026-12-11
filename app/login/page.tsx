@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/seo";
 import GoogleButton from "./GoogleButton";
 import TideScene from "@/components/TideScene";
 import { DEMO } from "@/lib/demo";
 import { latestPayouts } from "@/lib/payouts";
 
-export const metadata = { title: "登入 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/login", "登入", "用 Google 登入 TA PropFirm 交易助教，開始記錄你的考試成本與出金");
 
 // 登入頁：潮汐主視覺（浪每次不一樣，魚跳出來帶出示範紀錄、出金時大浪拍上來）
 export default async function Login() {

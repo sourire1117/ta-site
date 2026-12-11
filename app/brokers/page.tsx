@@ -1,7 +1,8 @@
+import { pageMeta } from "@/lib/seo";
 import { BROKERS } from "@/lib/brokers";
 import BrokerList from "./BrokerList";
 
-export const metadata = { title: "交易所與輔助工具 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/brokers", "交易所與輔助工具", "外匯／期貨券商、加密貨幣交易所、下單軟體與輔助程式的評價、分級與 TA 專屬優惠");
 
 export default async function Brokers({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
   const { tag } = await searchParams;

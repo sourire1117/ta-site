@@ -366,6 +366,14 @@
           ],
           "sizes": [
             [
+              "$10K",
+              "$1,000",
+              "$500",
+              "$500",
+              "$1,000",
+              "€89"
+            ],
+            [
               "$25K",
               "$2,500",
               "$1,250",
@@ -434,8 +442,50 @@
               "最佳單日規則（Best Day Rule）"
             ]
           ],
-          "cols": [],
-          "sizes": [],
+          "cols": [
+            "規模",
+            "獲利目標",
+            "每日虧損",
+            "最大回撤",
+            "價格"
+          ],
+          "sizes": [
+            [
+              "$10K",
+              "$1,000",
+              "$300",
+              "$1,000",
+              "€79"
+            ],
+            [
+              "$25K",
+              "$2,500",
+              "$750",
+              "$2,500",
+              "€199"
+            ],
+            [
+              "$50K",
+              "$5,000",
+              "$1,500",
+              "$5,000",
+              "€319"
+            ],
+            [
+              "$100K",
+              "$10,000",
+              "$3,000",
+              "$10,000",
+              "€499"
+            ],
+            [
+              "$200K",
+              "$20,000",
+              "$6,000",
+              "$20,000",
+              "€999"
+            ]
+          ],
           "payout": [
             [
               "分潤",
@@ -444,6 +494,10 @@
             [
               "注意",
               "有最佳單日規則（Best Day Rule），出金前要符合"
+            ],
+            [
+              "退費",
+              "1 階段考試費不退還（2 階段才會在第一次出金退費）"
             ]
           ]
         }
@@ -2070,7 +2124,7 @@
         "source": "PropFirmMatch",
         "score": null,
         "count": 0,
-        "url": "https://propfirmmatch.com/crypto/prop-firms/vest-markets/reviews",
+        "url": "https://propfirmmatch.com/prop-firms/vest-markets",
         "note": "PropFirmMatch 認證評論未滿 10 則",
         "few": true
       },
@@ -2081,7 +2135,10 @@
         "url": "https://propfirmmatch.com/crypto/prop-firms/vest-markets"
       },
       "official": true,
-      "deal": "5–10% off"
+      "deal": "5–10% off",
+      "site": "https://www.vestmarkets.com",
+      "partner": true,
+      "tierNote": "評論數還不夠計分；分級依 TA 實際使用與出金紀錄，評論滿門檻後會重新檢視"
     },
     {
       "slug": "blueberry",
@@ -17752,6 +17809,11 @@
       },
       "checks": [
         [
+          "沒有最少天數就能出金",
+          true,
+          "PRO 帳戶出金規則寬鬆，通過後第一天就能申請出金。"
+        ],
+        [
           "盤中追蹤回撤",
           false,
           "部分方案回撤會隨帳戶最高點上移，獲利後可用空間不會變大。"
@@ -17759,12 +17821,12 @@
         [
           "有一致性規則",
           false,
-          "部分方案出金或過關時，單日獲利不能佔總獲利太高比例。"
+          "考試期間單日獲利不能佔總獲利太高比例。"
         ],
         [
-          "過關要付啟用費",
+          "過關後有啟用費",
           false,
-          "部分方案通過考試後還要再付一筆啟用費。"
+          "通過考試轉 PRO 帳戶要付一次性 $130 啟用費；用 TA 折扣碼 VTA 可免啟用費（以結帳頁為準）。"
         ]
       ],
       "programs": [
@@ -17900,7 +17962,9 @@
         "url": "https://propfirmmatch.com/futures/prop-firms/take-profit-trader"
       },
       "official": true,
-      "deal": "40% off＋免啟用費"
+      "deal": "40% off＋免啟用費",
+      "site": "https://takeprofittrader.com",
+      "partner": true
     },
     {
       "slug": "futureselite",

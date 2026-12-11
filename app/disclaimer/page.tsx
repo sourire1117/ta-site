@@ -1,6 +1,7 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-export const metadata = { title: "風險揭露與免責聲明 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/disclaimer", "風險揭露與免責聲明", "交易風險揭露、資訊整理的限制與合作關係說明");
 
 export default function Disclaimer() {
   return (
@@ -22,7 +23,7 @@ export default function Disclaimer() {
       </ul>
       <h2>四、第三方與合作關係</h2>
       <ul>
-        <li>本站與文中提到的 PropFirm、券商、交易所與軟體公司沒有隸屬關係。部分券商標示「TA 合作」，代表 TA 可以協助處理客服問題；是否開戶、是否使用折扣碼或邀請碼，都由你自行決定</li>
+        <li>本站與文中提到的 PropFirm、券商、交易所與軟體公司沒有隸屬關係。標示「TA 合作」的公司與 TA 有推薦合作：透過 TA 的推薦連結、折扣碼或邀請碼註冊或購買，TA 可能獲得回饋（不會讓你多付費用），部分合作券商 TA 也能協助處理客服問題；是否開戶、是否使用折扣碼或邀請碼，都由你自行決定</li>
         <li>論壇與 KOL 發布的推廣內容由發布者自行負責，TA 不保證其內容</li>
         <li>點擊外部連結後，請依該網站的條款與隱私權政策為準</li>
       </ul>

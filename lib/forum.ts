@@ -15,7 +15,7 @@ export type Post = {
 };
 export type Comment = { id: number; post_id: number; user_id: string; author_name: string; body: string; hidden: boolean; created_at: string };
 
-const POST_COLS = "id, user_id, kind, title, summary, body, media, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms), forum_comments(count), forum_likes(count)";
+const POST_COLS = "id, user_id, kind, title, summary, body, media, hidden, created_at, updated_at, payout_id, payout_feed(amount_usd, firm, payout_date), verified_traders(display_name, contact, avatar_url, markets, firms, is_test), forum_comments(count), forum_likes(count)";
 
 export async function getMe() {
   const supabase = await supabaseServer();
@@ -31,7 +31,9 @@ export async function listPosts(kind: "intro" | "post", limit = 50): Promise<Pos
   try {
     const supabase = await supabaseServer();
     const { data } = await supabase.from("forum_posts").select(POST_COLS).eq("kind", kind).eq("hidden", false).order("created_at", { ascending: false }).limit(limit);
-    return (data ?? []) as unknown as Post[];
+    // 測試帳號的文章只有本人看得到（正式站不顯示測試資料）
+    const { data: me } = await supabase.auth.getUser();
+    return ((data ?? []) as unknown as (Post & { verified_traders?: { is_test?: boolean } | null })[]).filter((p) => !p.verified_traders?.is_test || p.user_id === me.user?.id) as Post[];
   } catch {
     return [];
   }

@@ -1,6 +1,7 @@
 import type { Rec } from "./constants";
 
 // 未登入看到的示範帳本：全部是 TEST 假資料，只用來展示功能長什麼樣子
+// 刻意做成有賺有賠、整體接近打平，避免讓人誤以為是獲利暗示
 type Row = [string, string, Rec["category"], Rec["type"], number, string?];
 const ROWS: Row[] = [
   ["2025-11-03", "FTMO", "CFD考試", "考試費", -155, "100K"],
@@ -20,10 +21,9 @@ const ROWS: Row[] = [
   ["2026-02-27", "Fintrix", "券商Live", "券商出金", 300],
   ["2026-03-06", "The5ers", "CFD考試", "考試費", -95, "60K"],
   ["2026-03-10", "TradingView", "交易輔助程式", "訂閱費", -30],
-  ["2026-03-19", "Lucid Trading", "期貨考試", "Propfirm出金", 1100, "50K"],
-  ["2026-04-02", "Apex", "期貨考試", "考試費", -35, "50K"],
+    ["2026-04-02", "Apex", "期貨考試", "考試費", -35, "50K"],
   ["2026-04-10", "TradingView", "交易輔助程式", "訂閱費", -30],
-  ["2026-04-24", "FTMO", "CFD考試", "Propfirm出金", 1450, "100K"],
+  ["2026-04-24", "FTMO", "CFD考試", "Propfirm出金", 400, "100K"],
   ["2026-05-07", "Apex", "期貨考試", "重置費", -35, "50K"],
   ["2026-05-10", "TradingView", "交易輔助程式", "訂閱費", -30],
   ["2026-05-20", "FundedNext", "CFD考試", "考試費", -199, "100K"],
@@ -32,9 +32,8 @@ const ROWS: Row[] = [
   ["2026-06-28", "The5ers", "CFD考試", "Propfirm出金", 820, "60K"],
   ["2026-07-10", "TradingView", "交易輔助程式", "訂閱費", -30],
   ["2026-07-15", "Lucid Trading", "期貨考試", "考試費", -60, "100K"],
-  ["2026-08-04", "Topstep", "期貨考試", "Propfirm出金", 900, "50K"],
   ["2026-08-10", "TradingView", "交易輔助程式", "訂閱費", -30],
-  ["2026-08-30", "Fintrix", "券商Live", "券商餘額", 860],
+  ["2026-08-30", "Fintrix", "券商Live", "券商餘額", 500],
 ];
 
 export const DEMO: Rec[] = ROWS.map(([date, company, category, type, usd, size], i) => ({

@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/seo";
 import Icon from "@/components/Icon";
 import ContactForm from "./ContactForm";
 import { supabaseServer } from "@/lib/supabase/server";
 import { FAQ } from "@/lib/faq";
 
-export const metadata = { title: "聯絡我們 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/help", "聯絡我們", "常見問題、論壇使用規範與聯絡 TA 客服的方式");
 
 // 社群與網站使用規範
 const RULES: [string, string][] = [

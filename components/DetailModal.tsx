@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Portal from "@/components/Portal";
 
 // 詳細規則的跳出視窗：按背景、× 或 Esc 關閉（等於按上一頁，網址會回到列表）
 export default function DetailModal({ children, full }: { children: React.ReactNode; full: string }) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
+  const path = usePathname();
   const close = () => router.back();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -17,6 +18,8 @@ export default function DetailModal({ children, full }: { children: React.ReactN
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // 從視窗裡點到其他頁面時，視窗自己收起來
+  if (path !== full) return null;
   return (
     <Portal>
       <div className="dm-back" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

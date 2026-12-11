@@ -19,9 +19,9 @@ export async function middleware(req: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getUser();
-  // 沒登入可看 FAQ、倉位換算、示範帳本、交易大統整（PropFirm／交易所）與法律頁；其他（PropFirm 整理、交易所、出金論壇、帳戶）要先登入
+  // 論壇開放訪客瀏覽（與隱私權政策一致）；發文、留言、按讚、帳戶與管理員才要登入
   const p = req.nextUrl.pathname;
-  const members = ["/account", "/traders"];
+  const members = ["/account", "/traders/new", "/admin"];
   const gated = members.some((m) => p === m || p.startsWith(m + "/"));
   if (!data.user && gated) {
     const url = req.nextUrl.clone();

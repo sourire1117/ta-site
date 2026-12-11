@@ -1,7 +1,8 @@
+import { pageMeta } from "@/lib/seo";
 import Icon from "@/components/Icon";
 import Prefs from "./Prefs";
 
-export const metadata = { title: "設定 · TA PropFirm 交易助教" };
+export const metadata = pageMeta("/settings", "設定", "TA PropFirm 交易助教的顯示與帳戶設定", { noindex: true });
 
 export default function Settings() {
   return (
