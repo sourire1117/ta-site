@@ -8,7 +8,7 @@ const KEY = "ta-traders-seen"; // 上次看出金論壇的時間
 
 // 第一排：帳本、交易大統整（下拉）、倉位換算、出金論壇、FAQ
 const OPEN = ["/ledger", "/firms", "/brokers", "/calculator", "/help"]; // 沒登入也能看的（帳本是示範資料、PropFirm 只看排名）
-const MENU: { group: string; items: [string, string, string][] }[] = [
+export const MENU: { group: string; items: [string, string, string][] }[] = [
   { group: "PropFirm 資助考試", items: [
     ["/firms", "全部 PropFirm", "依 OP～T4 分級的考試公司"],
     ["/firms?cat=期貨", "期貨考試", "Topstep、Lucid、Apex…"],
