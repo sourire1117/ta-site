@@ -1650,3 +1650,6 @@ html[data-theme=dark] .unverified{background:rgba(255,180,0,.12);color:#ffd27a}
 .firm-search button{border:0;background:var(--soft);width:26px;height:26px;border-radius:50%;cursor:pointer;color:var(--ink);font-size:16px;line-height:1}
 @media (max-width:760px){header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}}
 @media (max-width:760px){.lg-long{display:none}}
+.dm-x.float{position:absolute;top:12px;right:12px;z-index:3;background:var(--card);box-shadow:0 2px 10px rgba(20,38,77,.18)}
+.dm-body .wrap{padding-left:20px!important;padding-right:20px!important}
+.dm-body .wrap.band{padding-top:20px!important}

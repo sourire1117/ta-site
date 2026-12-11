@@ -24,10 +24,7 @@ export default function DetailModal({ children, full }: { children: React.ReactN
     <Portal>
       <div className="dm-back" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <div className="dm-box" role="dialog" aria-modal="true" tabIndex={-1} ref={box}>
-          <div className="dm-bar">
-            <a href={full} className="dm-full">開成完整頁面 ↗</a>
-            <button type="button" className="dm-x" onClick={close} aria-label="關閉">×</button>
-          </div>
+          <button type="button" className="dm-x float" onClick={close} aria-label="關閉">×</button>
           <div className="dm-scroll">{children}</div>
         </div>
       </div>
