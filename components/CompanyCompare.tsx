@@ -22,7 +22,6 @@ const initials = (name: string) => {
   return w.slice(0, 3).map((x) => x[0]).join("").toUpperCase();
 };
 const $ = (v: number) => fmtUSD(Math.abs(v));
-const day = (d: string) => d.slice(5).replace("-", "/");
 
 // 帳本：各家公司回本了嗎＋成本組成（點公司或費用種類展開相關紀錄）
 export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logos?: Record<string, string> }) {
@@ -80,17 +79,7 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
   const pages = Math.max(1, Math.ceil(cos.length / PER));
   const pg = Math.min(page, pages - 1);
   const go = (n: number) => { setPage(Math.max(0, Math.min(pages - 1, n))); setOpenCo(null); };
-  const list = (rs: Row[]) => (
-    <div className="cmp-recs">
-      {[...rs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30).map((r) => (
-        <div key={r.id} className="cmp-rec">
-          <span className="mut">{day(r.date)}</span><span>{r.company}</span><span className="mut">{r.type}{r.note ? ` · ${r.note}` : ""}</span>
-          <b className={"num " + (r.usd < 0 ? "neg" : "pos")}>{r.usd < 0 ? "-" : "+"}{$(r.usd)}</b>
-        </div>
-      ))}
-      {rs.length > 30 ? <div className="mut cmp-more">還有 {rs.length - 30} 筆，請到下方資金紀錄查看</div> : null}
-    </div>
-  );
+  const list = (rs: Row[]) => <RecList rows={rs} />;
 
   return (
     <section className="cmp">
@@ -105,7 +94,7 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
         </select>
       </div>
       {!R.length ? <div className="card mut" style={{ marginTop: 12 }}>這段期間沒有考試或券商紀錄</div> : (
-        <div className="cmp-grid">
+        <div className={"cmp-grid" + (openCo || openKind ? " opened" : "")}>
           <div className="card cmp-card">
             <div className="cmp-card-h"><b>各家公司回本了嗎</b><span className="mut">{cos.length} 家 · 依淨結果排序</span></div>
             <div className="cmp-page" key={`${period}-${pg}`}>
@@ -177,5 +166,39 @@ export default function CompanyCompare({ rows, logos = {} }: { rows: Row[]; logo
         </div>
       )}
     </section>
+  );
+}
+
+// 展開後的資金紀錄：新到舊，每頁 5 筆，可以翻頁
+function RecList({ rows }: { rows: Row[] }) {
+  const [pg, setPg] = useState(0);
+  const PER = 5;
+  const sorted = useMemo(() => [...rows].sort((a, b) => b.date.localeCompare(a.date)), [rows]);
+  const pages = Math.max(1, Math.ceil(sorted.length / PER));
+  const p = Math.min(pg, pages - 1);
+  if (!sorted.length) return <div className="cmp-recs"><p className="mut cmp-empty">這段期間沒有紀錄</p></div>;
+  return (
+    <div className="cmp-recs">
+      <div className="cmp-recs-h"><span>資金紀錄</span><span className="mut">共 {sorted.length} 筆</span></div>
+      <div className="cmp-recs-list" key={p}>
+        {sorted.slice(p * PER, p * PER + PER).map((r) => (
+          <div key={r.id} className="cmp-rec">
+            <span className="cmp-rd num">{r.date.replaceAll("-", "/")}</span>
+            <span className="cmp-rm"><b>{r.company}</b><small>{r.type}{r.note ? ` · ${r.note}` : ""}</small></span>
+            <span className="cmp-rv">
+              <b className={"num " + (r.usd < 0 ? "neg" : "pos")}>{r.usd < 0 ? "-" : "+"}{fmtUSD(Math.abs(r.usd))}<em>USD</em></b>
+              <small className="num">{r.usd < 0 ? "-" : "+"}{fmtTWD(Math.abs(r.usd))}</small>
+            </span>
+          </div>
+        ))}
+      </div>
+      {pages > 1 ? (
+        <div className="cmp-pager mini">
+          <button type="button" onClick={(e) => { e.stopPropagation(); setPg(p - 1); }} disabled={p === 0} aria-label="上一頁">‹</button>
+          <span className="cmp-pnum">{p + 1} / {pages}</span>
+          <button type="button" onClick={(e) => { e.stopPropagation(); setPg(p + 1); }} disabled={p === pages - 1} aria-label="下一頁">›</button>
+        </div>
+      ) : null}
+    </div>
   );
 }

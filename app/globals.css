@@ -1600,3 +1600,22 @@ html[data-theme=dark] .cmp-dots button.on{background:#6f9bff}
 .cmp-total{display:grid;justify-items:end;gap:1px}
 .cmp-total b{font-size:15px}
 .cmp-total small{font-size:11.5px;color:var(--mut)}
+/* 展開的資金紀錄（每頁 5 筆） */
+.cmp-recs{padding:10px 18px 12px;gap:0;background:var(--soft);border-top:1px solid var(--line);animation:none}
+.cmp-recs-h{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;padding:2px 4px 8px}
+.cmp-recs-list{display:grid;gap:6px;animation:cmpPage .22s ease}
+.cmp-rec{display:grid;grid-template-columns:82px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:0;font-size:13px;box-shadow:0 1px 2px rgba(20,38,77,.05)}
+.cmp-rd{color:var(--mut);font-size:12.5px}
+.cmp-rm{display:grid;gap:1px;min-width:0}
+.cmp-rm b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-rm small{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-rv{display:grid;justify-items:end;gap:1px}
+.cmp-rv b{font-size:14px}
+.cmp-rv em{font-style:normal;font-size:10.5px;margin-left:3px;opacity:.75}
+.cmp-rv small{font-size:11.5px;color:var(--mut)}
+.cmp-pager.mini{border-top:0;padding:10px 0 2px;gap:10px}
+.cmp-pager.mini>button{width:28px;height:28px;font-size:17px}
+.cmp-empty{margin:4px;font-size:13px}
+.cmp-krow:focus-visible,.cmp-row:focus-visible{outline:2px solid #3b6fd8;outline-offset:-2px}
+.cmp-krow:focus:not(:focus-visible),.cmp-row:focus:not(:focus-visible){outline:none}
+.cmp-grid.opened{align-items:start}
